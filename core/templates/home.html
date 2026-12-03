@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h1>Welcome to MED-Reminder</h1>
+  <p>Keep track of your medications.</p>
+
+  {% if user.is_authenticated %}
+    <p>Hello, {{ user.username }}</p>
+    <form action="{% url 'logout' %}" method="post">
+      {% csrf_token %}
+      <button type="submit">Sign Out</button>
+    </form>
+  {% else %}
+    <a href="{% url 'login' %}"><button type="button">Sign In</button></a>
+    <a href="{% url 'signup' %}"><button type="button">Sign Up</button></a>
+  {% endif %}
+{% endblock %}
