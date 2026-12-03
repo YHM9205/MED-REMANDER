@@ -37,3 +37,19 @@ class DoseLog(models.Model):
         return f'{self.medicine} at {self.scheduled_time:%Y-%m-%d %H:%M}'
     
     
+    
+
+class Appointment(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='appointments')
+    doctor_name = models.CharField(max_length=100)
+    appointment_time = models.DateTimeField()
+    location = models.CharField(max_length=100)
+    notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['appointment_time']
+
+    def __str__(self):
+        return f'{self.doctor_name} on {self.appointment_time:%Y-%m-%d %H:%M}'
+    
