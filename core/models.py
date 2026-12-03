@@ -1,6 +1,3 @@
-from django.db import models
-
-# Create your models here.
 from django.conf import settings
 from django.db import models
 
@@ -22,5 +19,21 @@ class Medicine(models.Model):
 
     def __str__(self):
         return self.name
+    
+    
+    
+    
+
+class DoseLog(models.Model):
+    medicine = models.ForeignKey(Medicine, on_delete=models.CASCADE, related_name='doses')
+    scheduled_time = models.DateTimeField()
+    taken = models.BooleanField(default=False)
+    taken_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['scheduled_time']
+
+    def __str__(self):
+        return f'{self.medicine} at {self.scheduled_time:%Y-%m-%d %H:%M}'
     
     
