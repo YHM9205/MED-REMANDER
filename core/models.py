@@ -16,10 +16,11 @@ class Medicine(models.Model):
     first_dose_time = models.TimeField()
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
-
-    def __str__(self):
+    @property
+    def days_left(self):
+        return self.quantity // max(self.dose_amount * self.times_per_day, 1)  
         return self.name
-    
+
     
     
     
