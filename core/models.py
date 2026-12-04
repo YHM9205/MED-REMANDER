@@ -16,10 +16,13 @@ class Medicine(models.Model):
     first_dose_time = models.TimeField()
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+       
+    def __str__(self):
+        return self.name
+
     @property
     def days_left(self):
-        return self.quantity // max(self.dose_amount * self.times_per_day, 1)  
-        return self.name
+        return self.quantity // max(self.dose_amount * self.times_per_day, 1)
 
     
     
@@ -47,10 +50,3 @@ class Appointment(models.Model):
     location = models.CharField(max_length=100)
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ['appointment_time']
-
-    def __str__(self):
-        return f'{self.doctor_name} on {self.appointment_time:%Y-%m-%d %H:%M}'
-    
