@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h1>My Medicines</h1>
+  {% for m in object_list %}
+    <p><b>{{ m.name }}</b> - {{ m.dosage }} - {{ m.days_left }} days left</p>
+  {% empty %}
+    <p>No medicines yet.</p>
+  {% endfor %}
+{% endblock %}
