@@ -1,3 +1,25 @@
 from django.contrib import admin
+from .models import Medicine, DoseLog, Appointment
 
-# Register your models here.
+
+class DoseLogInline(admin.TabularInline):
+    model = DoseLog
+    extra = 0
+
+
+@admin.register(Medicine)
+class MedicineAdmin(admin.ModelAdmin):
+    list_display = ('name', 'owner', 'quantity', 'dose_amount', 'times_per_day', 'days_left')
+    list_filter = ('owner', 'schedule_mode')
+    inlines = [DoseLogInline]
+
+
+@admin.register(DoseLog)
+class DoseLogAdmin(admin.ModelAdmin):
+    list_display = ('medicine', 'scheduled_time', 'taken')
+    list_filter = ('medicine', 'taken')
+
+
+@admin.register(Appointment)
+class AppointmentAdmin(admin.ModelAdmin):
+    list_display = ('doctor_name', 'owner', 'appointment_time', 'location')
