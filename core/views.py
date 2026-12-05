@@ -2,11 +2,12 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import render
 from django.urls import reverse_lazy
+from django.utils import timezone
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
-from django.http import HttpRequest
 
-from .forms import MedicineForm 
-from .models import Medicine
+from .forms import MedicineForm
+from .models import DoseLog, Medicine
+from .services import build_schedule
 
 
 def home(request):
@@ -20,7 +21,6 @@ class SignUp(CreateView):
 
 
 class OwnedMedicineMixin(LoginRequiredMixin):
-    request :HttpRequest
     def get_queryset(self):
         return Medicine.objects.filter(owner=self.request.user)
 
@@ -40,7 +40,9 @@ class MedicineCreate(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.owner = self.request.user
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        build_schedule(self.object)
+        return response
 
 
 class MedicineUpdate(OwnedMedicineMixin, UpdateView):
@@ -48,7 +50,23 @@ class MedicineUpdate(OwnedMedicineMixin, UpdateView):
     template_name = 'medicine_form.html'
     success_url = reverse_lazy('medicine-list')
 
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        build_schedule(self.object)
+        return response
+
 
 class MedicineDelete(OwnedMedicineMixin, DeleteView):
     template_name = 'medicine_confirm_delete.html'
     success_url = reverse_lazy('medicine-list')
+
+
+class TodayDoses(LoginRequiredMixin, ListView):
+    template_name = 'today.html'
+    context_object_name = 'doses'
+
+    def get_queryset(self):
+        return DoseLog.objects.filter(
+            medicine__owner=self.request.user,
+            scheduled_time__date=timezone.localdate(),
+        ).select_related('medicine')

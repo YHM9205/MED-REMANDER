@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h1>Today's doses</h1>
+  {% for d in doses %}
+    <p>{{ d.scheduled_time|time:"H:i" }} - <b>{{ d.medicine.name }}</b> ({{ d.medicine.dose_amount }} unit)</p>
+  {% empty %}
+    <p>No doses today.</p>
+  {% endfor %}
+{% endblock %}
