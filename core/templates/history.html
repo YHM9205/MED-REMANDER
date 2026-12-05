@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h1>Dose history</h1>
+  {% for d in doses %}
+    <p>
+      {{ d.scheduled_time|date:"d M Y, H:i" }} - <b>{{ d.medicine.name }}</b>
+      {% if d.taken %}✔ Taken{% else %}<span style="color:red">✘ Missed</span>{% endif %}
+    </p>
+  {% empty %}
+    <p>No history yet.</p>
+  {% endfor %}
+{% endblock %}

@@ -74,6 +74,17 @@ class TodayDoses(LoginRequiredMixin, ListView):
         ).select_related('medicine')
 
 
+class DoseHistory(LoginRequiredMixin, ListView):
+    template_name = 'history.html'
+    context_object_name = 'doses'
+
+    def get_queryset(self):
+        return DoseLog.objects.filter(
+            medicine__owner=self.request.user,
+            scheduled_time__lt=timezone.now(),
+        ).select_related('medicine').order_by('-scheduled_time')
+
+
 @login_required
 @require_POST
 def take_dose(request, pk):
