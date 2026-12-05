@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h1>{{ object.name }}</h1>
+  <p>Dosage: {{ object.dosage }}</p>
+  <p>Quantity in stock: {{ object.quantity }} ({{ object.days_left }} days left)</p>
+  <p>Takes {{ object.dose_amount }} unit(s), {{ object.times_per_day }} time(s) a day</p>
+  <p>Schedule mode: {{ object.get_schedule_mode_display }}</p>
+  <p>Starts: {{ object.start_date }} at {{ object.first_dose_time }}</p>
+  <p>Notes: {{ object.notes|default:"-" }}</p>
+  <p>
+    <a href="{% url 'medicine-update' object.pk %}">Edit</a> |
+    <a href="{% url 'medicine-delete' object.pk %}">Delete</a> |
+    <a href="{% url 'medicine-list' %}">Back</a>
+  </p>
+{% endblock %}

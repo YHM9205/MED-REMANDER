@@ -2,8 +2,14 @@
 
 {% block content %}
   <h1>My Medicines</h1>
+  <p><a href="{% url 'medicine-create' %}">+ Add medicine</a></p>
   {% for m in object_list %}
-    <p><b>{{ m.name }}</b> - {{ m.dosage }} - {{ m.days_left }} days left</p>
+    <p>
+      <a href="{% url 'medicine-detail' m.pk %}"><b>{{ m.name }}</b></a>
+      - {{ m.dosage }} - {{ m.days_left }} days left
+      | <a href="{% url 'medicine-update' m.pk %}">Edit</a>
+      | <a href="{% url 'medicine-delete' m.pk %}">Delete</a>
+    </p>
   {% empty %}
     <p>No medicines yet.</p>
   {% endfor %}
