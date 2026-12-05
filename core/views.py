@@ -1,12 +1,11 @@
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils import timezone
-from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
-from django.contrib.auth.decorators import login_required
-from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
 from .forms import MedicineForm
 from .models import DoseLog, Medicine
@@ -73,3 +72,17 @@ class TodayDoses(LoginRequiredMixin, ListView):
             medicine__owner=self.request.user,
             scheduled_time__date=timezone.localdate(),
         ).select_related('medicine')
+
+
+@login_required
+@require_POST
+def take_dose(request, pk):
+    dose = get_object_or_404(DoseLog, pk=pk, medicine__owner=request.user)
+    if not dose.taken:
+        dose.taken = True
+        dose.taken_at = timezone.now()
+        dose.save()
+        medicine = dose.medicine
+        medicine.quantity = max(medicine.quantity - medicine.dose_amount, 0)
+        medicine.save(update_fields=['quantity'])
+    return redirect('today')

@@ -2,7 +2,7 @@
 
 {% block content %}
   <h1>Today's doses</h1>
-   {% for d in doses %}
+  {% for d in doses %}
     <p>
       {{ d.scheduled_time|time:"H:i" }} - <b>{{ d.medicine.name }}</b> ({{ d.medicine.dose_amount }} unit)
       {% if d.taken %}
@@ -15,3 +15,6 @@
       {% endif %}
     </p>
   {% empty %}
+    <p>No doses today.</p>
+  {% endfor %}
+{% endblock %}
