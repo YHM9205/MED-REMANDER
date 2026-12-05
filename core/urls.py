@@ -10,4 +10,5 @@ urlpatterns = [
     path('medicines/<int:pk>/edit/', views.MedicineUpdate.as_view(), name='medicine-update'),
     path('medicines/<int:pk>/delete/', views.MedicineDelete.as_view(), name='medicine-delete'),
     path('today/', views.TodayDoses.as_view(), name='today'),
+    path('doses/<int:pk>/take/', views.take_dose, name='dose-take'),
 ]

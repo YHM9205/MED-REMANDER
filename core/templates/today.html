@@ -2,9 +2,16 @@
 
 {% block content %}
   <h1>Today's doses</h1>
-  {% for d in doses %}
-    <p>{{ d.scheduled_time|time:"H:i" }} - <b>{{ d.medicine.name }}</b> ({{ d.medicine.dose_amount }} unit)</p>
+   {% for d in doses %}
+    <p>
+      {{ d.scheduled_time|time:"H:i" }} - <b>{{ d.medicine.name }}</b> ({{ d.medicine.dose_amount }} unit)
+      {% if d.taken %}
+        ✔ Taken
+      {% else %}
+        <form method="post" action="{% url 'dose-take' d.pk %}" style="display:inline">
+          {% csrf_token %}
+          <button type="submit">Taken</button>
+        </form>
+      {% endif %}
+    </p>
   {% empty %}
-    <p>No doses today.</p>
-  {% endfor %}
-{% endblock %}
