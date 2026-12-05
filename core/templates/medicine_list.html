@@ -6,7 +6,9 @@
   {% for m in object_list %}
     <p>
       <a href="{% url 'medicine-detail' m.pk %}"><b>{{ m.name }}</b></a>
-      - {{ m.dosage }} - {{ m.days_left }} days left
+            - {{ m.dosage }} - {{ m.days_left }} days left
+      {% if m.days_left < 3 %}<b style="color:red">Low stock!</b>{% endif %}
+
       | <a href="{% url 'medicine-update' m.pk %}">Edit</a>
       | <a href="{% url 'medicine-delete' m.pk %}">Delete</a>
     </p>
