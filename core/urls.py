@@ -5,4 +5,8 @@ urlpatterns = [
     path('', views.home, name='home'),
     path('signup/', views.SignUp.as_view(), name='signup'),
     path('medicines/', views.MedicineList.as_view(), name='medicine-list'),
+    path('medicines/add/', views.MedicineCreate.as_view(), name='medicine-create'),
+    path('medicines/<int:pk>/', views.MedicineDetail.as_view(), name='medicine-detail'),
+    path('medicines/<int:pk>/edit/', views.MedicineUpdate.as_view(), name='medicine-update'),
+    path('medicines/<int:pk>/delete/', views.MedicineDelete.as_view(), name='medicine-delete'),
 ]
