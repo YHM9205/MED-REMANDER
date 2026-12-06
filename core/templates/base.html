@@ -1,13 +1,28 @@
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MED-Reminder</title>
+  <link rel="stylesheet" href="{% static 'core/style.css' %}">
 </head>
 <body>
-               <nav><a href="{% url 'home' %}">Home</a> | <a href="{% url 'today' %}">Today</a> | <a href="{% url 'medicine-list' %}">Medicines</a> | <a href="{% url 'history' %}">History</a> | <a href="{% url 'appointment-list' %}">Appointments</a></nav>
-        <hr>
-  {% block content %}{% endblock %}
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="{% url 'home' %}">MED-Reminder</a>
+      <input type="checkbox" id="nav-toggle" class="nav-toggle">
+      <label for="nav-toggle" class="nav-burger">&#9776;</label>
+      <nav class="nav-links">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'today' %}">Today</a>
+        <a href="{% url 'medicine-list' %}">Medicines</a>
+        <a href="{% url 'history' %}">History</a>
+        <a href="{% url 'appointment-list' %}">Appointments</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
 </body>
 </html>
