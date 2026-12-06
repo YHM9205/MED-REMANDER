@@ -12,4 +12,8 @@ urlpatterns = [
     path('today/', views.TodayDoses.as_view(), name='today'),
     path('doses/<int:pk>/take/', views.take_dose, name='dose-take'),
     path('history/', views.DoseHistory.as_view(), name='history'),
+    path('appointments/', views.AppointmentList.as_view(), name='appointment-list'),
+    path('appointments/add/', views.AppointmentCreate.as_view(), name='appointment-create'),
+    path('appointments/<int:pk>/edit/', views.AppointmentUpdate.as_view(), name='appointment-update'),
+    path('appointments/<int:pk>/delete/', views.AppointmentDelete.as_view(), name='appointment-delete'),
 ]

@@ -1,6 +1,22 @@
 from django import forms
 
-from .models import Medicine
+from .models import Appointment, Medicine
+
+
+class AppointmentForm(forms.ModelForm):
+    class Meta:
+        model = Appointment
+        fields = ['doctor_name', 'appointment_time', 'location', 'notes']
+        labels = {
+            'doctor_name': 'Doctor name',
+            'appointment_time': 'Date and time',
+            'location': 'Clinic or hospital',
+            'notes': 'Notes',
+        }
+        widgets = {
+            'appointment_time': forms.DateTimeInput(
+                attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
+        }
 
 
 class MedicineForm(forms.ModelForm):

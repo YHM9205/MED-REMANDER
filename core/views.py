@@ -7,8 +7,8 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
-from .forms import MedicineForm
-from .models import DoseLog, Medicine
+from .forms import AppointmentForm, MedicineForm
+from .models import Appointment, DoseLog, Medicine
 from .services import build_schedule
 
 
@@ -73,6 +73,35 @@ class TodayDoses(LoginRequiredMixin, ListView):
             medicine__owner=self.request.user,
             scheduled_time__date=timezone.localdate(),
         ).select_related('medicine')
+        
+class OwnedAppointmentMixin(LoginRequiredMixin):
+    def get_queryset(self):
+        return Appointment.objects.filter(owner=self.request.user).order_by('appointment_time')
+
+
+class AppointmentList(OwnedAppointmentMixin, ListView):
+    template_name = 'appointment_list.html'
+
+
+class AppointmentCreate(LoginRequiredMixin, CreateView):
+    form_class = AppointmentForm
+    template_name = 'appointment_form.html'
+    success_url = reverse_lazy('appointment-list')
+
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
+
+
+class AppointmentUpdate(OwnedAppointmentMixin, UpdateView):
+    form_class = AppointmentForm
+    template_name = 'appointment_form.html'
+    success_url = reverse_lazy('appointment-list')
+
+
+class AppointmentDelete(OwnedAppointmentMixin, DeleteView):
+    template_name = 'appointment_confirm_delete.html'
+    success_url = reverse_lazy('appointment-list')
 
 
 class DoseHistory(LoginRequiredMixin, ListView):

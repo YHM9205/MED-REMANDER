@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h1>My Appointments</h1>
+  <p><a href="{% url 'appointment-create' %}">+ Add appointment</a></p>
+  {% for a in object_list %}
+    <p>
+      <b>{{ a.doctor_name }}</b> - {{ a.appointment_time|date:"d M Y, H:i" }} - {{ a.location }}
+      | <a href="{% url 'appointment-update' a.pk %}">Edit</a>
+      | <a href="{% url 'appointment-delete' a.pk %}">Delete</a>
+    </p>
+  {% empty %}
+    <p>No appointments yet.</p>
+  {% endfor %}
+{% endblock %}
