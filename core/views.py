@@ -12,6 +12,7 @@ from .models import DoseLog, Medicine
 from .services import build_schedule
 
 
+
 def home(request):
     return render(request, 'home.html')
 
