@@ -68,3 +68,6 @@ form input[type=datetime-local], form input[type=password], form select, form te
 }
 .card h2 { margin: 0 0 0.4rem; font-size: 1.1rem; color: var(--blue-dark); }
 .card.tip { border-left-color: var(--accent); }
+
+/* spacing */
+main form { margin: 0 0 1.5rem; }
