@@ -1,9 +1,6 @@
 {% extends 'base.html' %}
-{% load static %}
 
 {% block content %}
-  <img class="hero-logo" src="{% static 'core/logo.png' %}" alt="Medicine Reminder: never miss a dose">
-
   {% if user.is_authenticated %}
     <h1>Hello, {{ user.username }}</h1>
 
