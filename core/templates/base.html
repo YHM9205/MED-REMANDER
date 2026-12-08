@@ -4,12 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MED-Reminder</title>
+  <link rel="icon" type="image/png" href="{% static 'core/favicon.png' %}">
   <link rel="stylesheet" href="{% static 'core/style.css' %}">
 </head>
 <body>
   <header class="navbar">
     <div class="navbar-inner">
-      <a class="brand" href="{% url 'home' %}">MED-Reminder</a>
+      <a class="brand" href="{% url 'home' %}"><img src="{% static 'core/logo-icon.png' %}" alt="" width="40" height="40">MED-Reminder</a>
       <input type="checkbox" id="nav-toggle" class="nav-toggle">
       <label for="nav-toggle" class="nav-burger">&#9776;</label>
       <nav class="nav-links">

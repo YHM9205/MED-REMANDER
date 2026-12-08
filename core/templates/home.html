@@ -1,6 +1,8 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block content %}
+  <img class="hero-logo" src="{% static 'core/logo.png' %}" alt="Medicine Reminder: never miss a dose">
   <h1>Welcome to MED-Reminder</h1>
   <p>Keep track of your medications.</p>
 
