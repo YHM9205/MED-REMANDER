@@ -103,3 +103,22 @@ class FormTests(TestCase):
         })
         self.assertFalse(form.is_valid())
         self.assertIn('quantity', form.errors)
+
+class HomePageTests(TestCase):
+    def setUp(self):
+        self.alice = User.objects.create_user('alice', password='pass12345')
+        self.bob = User.objects.create_user('bob', password='pass12345')
+
+    def test_home_shows_tip_for_visitors(self):
+        response = self.client.get(reverse('home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Tip of the day')
+
+    def test_home_shows_only_my_next_appointment(self):
+        soon = timezone.now() + timedelta(days=1)
+        Appointment.objects.create(owner=self.alice, doctor_name='Dr Mine', appointment_time=soon, location='A')
+        Appointment.objects.create(owner=self.bob, doctor_name='Dr Other', appointment_time=soon, location='B')
+        self.client.login(username='alice', password='pass12345')
+        response = self.client.get(reverse('home'))
+        self.assertContains(response, 'Dr Mine')
+        self.assertNotContains(response, 'Dr Other')

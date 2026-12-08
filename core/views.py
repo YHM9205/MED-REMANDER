@@ -13,8 +13,29 @@ from .services import build_schedule
 
 
 
+TIPS = [
+    'Drink water with your medicine unless your doctor says otherwise.',
+    'Keep your medicines in a cool, dry place, away from direct sun.',
+    'Rest is part of getting better. Try to sleep early tonight.',
+    'Take your medicine at the same time every day, it becomes a habit.',
+    'Never stop an antibiotic early, even if you feel better.',
+    'A short walk can lift your mood and your energy.',
+    'Write down any question for your doctor before the appointment.',
+]
+
+
 def home(request):
-    return render(request, 'home.html')
+    context = {'tip': TIPS[timezone.localdate().toordinal() % len(TIPS)]}
+    if request.user.is_authenticated:
+        context['next_appointment'] = Appointment.objects.filter(
+            owner=request.user, appointment_time__gte=timezone.now()
+        ).order_by('appointment_time').first()
+        context['doses_left'] = DoseLog.objects.filter(
+            medicine__owner=request.user,
+            scheduled_time__date=timezone.localdate(),
+            taken=False,
+        ).count()
+    return render(request, 'home.html', context)
 
 
 class SignUp(CreateView):
