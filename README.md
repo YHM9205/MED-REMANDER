@@ -21,12 +21,12 @@ Built for General Assembly, Project 4.
 - Add, view, edit and delete your doctor appointments (full CRUD)
 - Every page requires login, and users only see their own data (other users get a 404)
 - Responsive layout for PC and phone
-- Automated tests for ownership, scheduling and taking doses
+- First page with doses left today, your next appointment and a tip of the day
+- Automated tests for ownership, scheduling, taking doses and the first page
 
 ### Coming next
 
 - Manual schedule: add your own doses
-- Next appointment and wellbeing tips on the first page
 - Arabic and English, with right-to-left support
 
 ## How the schedule works

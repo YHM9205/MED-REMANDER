@@ -3,17 +3,45 @@
 
 {% block content %}
   <img class="hero-logo" src="{% static 'core/logo.png' %}" alt="Medicine Reminder: never miss a dose">
-  <h1>Welcome to MED-Reminder</h1>
-  <p>Keep track of your medications.</p>
 
   {% if user.is_authenticated %}
-    <p>Hello, {{ user.username }}</p>
+    <h1>Hello, {{ user.username }}</h1>
+
+    <div class="card">
+      <h2>Today</h2>
+      {% if doses_left %}
+        <p>You have <strong>{{ doses_left }}</strong> dose{{ doses_left|pluralize }} left to take today.</p>
+        <a href="{% url 'today' %}"><button type="button">See today's doses</button></a>
+      {% else %}
+        <p>No doses left for today.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2>Next appointment</h2>
+      {% if next_appointment %}
+        <p><strong>{{ next_appointment.doctor_name }}</strong><br>
+          {{ next_appointment.appointment_time|date:"D j M Y, H:i" }}<br>
+          {{ next_appointment.location }}</p>
+      {% else %}
+        <p>No upcoming appointments.</p>
+      {% endif %}
+      <a href="{% url 'appointment-list' %}"><button type="button">All appointments</button></a>
+    </div>
+
     <form action="{% url 'logout' %}" method="post">
       {% csrf_token %}
       <button type="submit">Sign Out</button>
     </form>
   {% else %}
+    <h1>Welcome to MED-Reminder</h1>
+    <p>Keep track of your medications.</p>
     <a href="{% url 'login' %}"><button type="button">Sign In</button></a>
     <a href="{% url 'signup' %}"><button type="button">Sign Up</button></a>
   {% endif %}
+
+  <div class="card tip">
+    <h2>Tip of the day</h2>
+    <p>{{ tip }}</p>
+  </div>
 {% endblock %}

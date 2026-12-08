@@ -60,3 +60,11 @@ form input[type=datetime-local], form input[type=password], form select, form te
 }
 .helptext { display: block; color: #667; font-size: 0.85rem; }
 .errorlist { color: var(--red); margin: 0 0 0.25rem; padding-left: 1rem; }
+
+/* cards */
+.card {
+  background: #fff; border: 1px solid #dde3e8; border-left: 4px solid var(--blue);
+  border-radius: 0.5rem; padding: 0.9rem 1rem; margin: 0 0 1rem;
+}
+.card h2 { margin: 0 0 0.4rem; font-size: 1.1rem; color: var(--blue-dark); }
+.card.tip { border-left-color: var(--accent); }
