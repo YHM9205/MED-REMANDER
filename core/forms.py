@@ -6,9 +6,9 @@ from .models import Appointment, Medicine
 class AppointmentForm(forms.ModelForm):
     class Meta:
         model = Appointment
-        fields = ['doctor_name', 'appointment_time', 'location', 'notes']
+        fields = ['doctor', 'appointment_time', 'location', 'notes']
         labels = {
-            'doctor_name': 'Doctor name',
+            'doctor': 'Doctor',
             'appointment_time': 'Date and time',
             'location': 'Clinic or hospital',
             'notes': 'Notes',

@@ -6,7 +6,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .forms import MedicineForm
-from .models import Appointment, DoseLog, Medicine
+from .models import Appointment, Doctor, DoseLog, Medicine
 
 User = get_user_model()
 
@@ -22,8 +22,9 @@ class BaseCase(TestCase):
         )
         self.dose = DoseLog.objects.create(
             medicine=self.med, scheduled_time=timezone.now() + timedelta(hours=1))
+        self.doctor = Doctor.objects.create(name='Dr A')
         self.appt = Appointment.objects.create(
-            owner=self.alice, doctor_name='Dr A',
+            owner=self.alice, doctor=self.doctor,
             appointment_time=timezone.now() + timedelta(days=1), location='Clinic')
 
 
@@ -116,8 +117,10 @@ class HomePageTests(TestCase):
 
     def test_home_shows_only_my_next_appointment(self):
         soon = timezone.now() + timedelta(days=1)
-        Appointment.objects.create(owner=self.alice, doctor_name='Dr Mine', appointment_time=soon, location='A')
-        Appointment.objects.create(owner=self.bob, doctor_name='Dr Other', appointment_time=soon, location='B')
+        mine = Doctor.objects.create(name='Dr Mine')
+        other = Doctor.objects.create(name='Dr Other')
+        Appointment.objects.create(owner=self.alice, doctor=mine, appointment_time=soon, location='A')
+        Appointment.objects.create(owner=self.bob, doctor=other, appointment_time=soon, location='B')
         self.client.login(username='alice', password='pass12345')
         response = self.client.get(reverse('home'))
         self.assertContains(response, 'Dr Mine')

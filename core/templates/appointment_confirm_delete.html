@@ -2,7 +2,7 @@
 
 {% block content %}
   <h1>Delete appointment</h1>
-  <p>Delete the appointment with {{ object.doctor_name }}?</p>
+  <p>Delete the appointment with {{ object.doctor }}?</p>
   <form method="post">
     {% csrf_token %}
     <button type="submit">Yes, delete</button>

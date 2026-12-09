@@ -17,7 +17,7 @@
     <div class="card">
       <h2>Next appointment</h2>
       {% if next_appointment %}
-        <p><strong>{{ next_appointment.doctor_name }}</strong><br>
+        <p><strong>{{ next_appointment.doctor }}</strong><br>
           {{ next_appointment.appointment_time|date:"D j M Y, H:i" }}<br>
           {{ next_appointment.location }}</p>
       {% else %}
