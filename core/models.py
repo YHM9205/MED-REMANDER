@@ -17,6 +17,7 @@ class Medicine(models.Model):
     first_dose_time = models.TimeField()
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    prescribed_by = models.ForeignKey('Doctor', on_delete=models.SET_NULL, null=True, blank=True, related_name='medicines')
        
     def __str__(self):
         return self.name
@@ -41,7 +42,13 @@ class DoseLog(models.Model):
     def __str__(self):
         return f'{self.medicine} at {self.scheduled_time:%Y-%m-%d %H:%M}'
     
-    
+class Doctor(models.Model):
+    name = models.CharField(max_length=100)
+    specialty = models.CharField(max_length=100, blank=True)
+    contact_info = models.TextField(blank=True)
+
+    def __str__(self):
+        return self.name  
     
 
 class Appointment(models.Model):
@@ -51,6 +58,7 @@ class Appointment(models.Model):
     location = models.CharField(max_length=100)
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    doctor = models.ForeignKey('Doctor', on_delete=models.SET_NULL, null=True, blank=True, related_name='appointments')
     
     
 class Profile(models.Model):

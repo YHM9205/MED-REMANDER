@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Medicine, DoseLog, Appointment, Medicine, Profile   
+from .models import Doctor, Medicine, DoseLog, Appointment, Medicine, Profile   
 
 
 class DoseLogInline(admin.TabularInline):
@@ -22,4 +22,15 @@ class DoseLogAdmin(admin.ModelAdmin):
 
 @admin.register(Appointment)
 class AppointmentAdmin(admin.ModelAdmin):
-    list_display = ('doctor_name', 'owner', 'appointment_time', 'location')
+    list_display = ('doctor', 'owner', 'appointment_time', 'location')
+    
+
+@admin.register(Profile)
+class ProfileAdmin(admin.ModelAdmin):
+    list_display = ('user', 'birth_date', 'age')
+    search_fields = ('user__username', 'user__email')
+
+@admin.register(Doctor)
+class DoctorAdmin(admin.ModelAdmin):
+    list_display = ('name', 'specialty', 'contact_info')
+    
