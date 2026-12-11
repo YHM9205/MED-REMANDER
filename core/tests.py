@@ -29,7 +29,7 @@ class BaseCase(TestCase):
 
 
 class LoginRequiredTests(BaseCase):
-    def test_anonymous_is_redirected(self):
+    def test_visitor_is_redirected(self):
         for name in ['medicine-list', 'today', 'history', 'appointment-list']:
             response = self.client.get(reverse(name))
             self.assertEqual(response.status_code, 302, name)
@@ -92,7 +92,7 @@ class ScheduleTests(BaseCase):
         })
         medicine = Medicine.objects.get(name='Test')
         self.assertEqual(medicine.owner, self.alice)
-        self.assertEqual(medicine.doses.count(), 6)
+        self.assertEqual(medicine.doses.count(), 6) # type: ignore
 
 
 class FormTests(TestCase):
