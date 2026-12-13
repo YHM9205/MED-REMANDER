@@ -7,9 +7,11 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
-from .forms import AppointmentForm, MedicineForm
-from .models import Appointment, DoseLog, Medicine
+from .forms import AppointmentForm, MedicineForm, SignUpForm, DoctorForm
+from .models import Appointment, DoseLog, Medicine, Doctor, BotAnswer
 from .services import build_schedule
+from django.http import JsonResponse
+
 
 
 
@@ -25,7 +27,7 @@ TIPS = [
 
 
 def home(request):
-    context = {'tip': TIPS[timezone.localdate().toordinal() % len(TIPS)]}
+    context: dict[str, object] = {'tip': TIPS[timezone.localdate().toordinal() % len(TIPS)]}
     if request.user.is_authenticated:
         context['next_appointment'] = Appointment.objects.filter(
             owner=request.user, appointment_time__gte=timezone.now()
@@ -39,10 +41,9 @@ def home(request):
 
 
 class SignUp(CreateView):
-    form_class = UserCreationForm
+    form_class = SignUpForm
     template_name = 'registration/signup.html'
     success_url = reverse_lazy('login')
-
 
 class OwnedMedicineMixin(LoginRequiredMixin):
     def get_queryset(self):
@@ -62,12 +63,15 @@ class MedicineCreate(LoginRequiredMixin, CreateView):
     template_name = 'medicine_form.html'
     success_url = reverse_lazy('medicine-list')
 
+    def form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
     def form_valid(self, form):
         form.instance.owner = self.request.user
         response = super().form_valid(form)
         build_schedule(self.object)
         return response
-
 
 class MedicineUpdate(OwnedMedicineMixin, UpdateView):
     form_class = MedicineForm
@@ -75,15 +79,46 @@ class MedicineUpdate(OwnedMedicineMixin, UpdateView):
     success_url = reverse_lazy('medicine-list')
 
     def form_valid(self, form):
+        kwargs = self.get_form_kwargs()
+        kwargs['user'] = self.request.user
+        form.instance.owner = self.request.user
         response = super().form_valid(form)
         build_schedule(self.object)
         return response
-
 
 class MedicineDelete(OwnedMedicineMixin, DeleteView):
     template_name = 'medicine_confirm_delete.html'
     success_url = reverse_lazy('medicine-list')
 
+
+class OwnedDoctorMixin(LoginRequiredMixin):
+    def get_queryset(self):
+        return Doctor.objects.filter(owner=self.request.user).order_by('name')
+
+
+class DoctorList(OwnedDoctorMixin, ListView):
+    template_name = 'doctor_list.html'
+
+
+class DoctorCreate(LoginRequiredMixin, CreateView):
+    form_class = DoctorForm
+    template_name = 'doctor_form.html'
+    success_url = reverse_lazy('doctor-list')
+
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
+
+
+class DoctorUpdate(OwnedDoctorMixin, UpdateView):
+    form_class = DoctorForm
+    template_name = 'doctor_form.html'
+    success_url = reverse_lazy('doctor-list')
+
+
+class DoctorDelete(OwnedDoctorMixin, DeleteView):
+    template_name = 'doctor_confirm_delete.html'
+    success_url = reverse_lazy('doctor-list')
 
 class TodayDoses(LoginRequiredMixin, ListView):
     template_name = 'today.html'
@@ -109,6 +144,11 @@ class AppointmentCreate(LoginRequiredMixin, CreateView):
     template_name = 'appointment_form.html'
     success_url = reverse_lazy('appointment-list')
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
+
     def form_valid(self, form):
         form.instance.owner = self.request.user
         return super().form_valid(form)
@@ -118,6 +158,11 @@ class AppointmentUpdate(OwnedAppointmentMixin, UpdateView):
     form_class = AppointmentForm
     template_name = 'appointment_form.html'
     success_url = reverse_lazy('appointment-list')
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
 
 
 class AppointmentDelete(OwnedAppointmentMixin, DeleteView):
@@ -148,3 +193,15 @@ def take_dose(request, pk):
         medicine.quantity = max(medicine.quantity - medicine.dose_amount, 0)
         medicine.save(update_fields=['quantity'])
     return redirect('today')
+
+def bot_reply(user, message):
+    for answer in BotAnswer.objects.filter(approved=True):
+        if answer.matches(user, message):
+            return answer.content
+    return "Sorry, I don't know that yet."
+
+
+@require_POST
+def chatbot(request):
+    message = request.POST.get('message', '')[:300]
+    return JsonResponse({'reply': bot_reply(request.user, message)})

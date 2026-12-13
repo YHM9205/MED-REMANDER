@@ -1,9 +1,26 @@
 from django import forms
+from django.contrib.auth.forms import UserCreationForm
+from .models import Appointment, Doctor, Medicine, Profile
 
-from .models import Appointment, Medicine
+class SignUpForm(UserCreationForm):
+    birth_date = forms.DateField(
+        widget=forms.DateInput(attrs={'type': 'date'})
+    )
+    
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        if commit:
+            user.save()
+            Profile.objects.create(user=user, birth_date=self.cleaned_data['birth_date'])
+        return user
 
 
 class AppointmentForm(forms.ModelForm):
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        doctor_field = self.fields['doctor']
+        if isinstance(doctor_field, forms.ModelChoiceField):
+            doctor_field.queryset = Doctor.objects.filter(owner=user)
     class Meta:
         model = Appointment
         fields = ['doctor', 'appointment_time', 'location', 'notes']
@@ -18,6 +35,10 @@ class AppointmentForm(forms.ModelForm):
                 attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
         }
 
+class DoctorForm(forms.ModelForm):
+    class Meta:
+        model = Doctor
+        fields = ['name', 'specialty', 'contact_info']
 
 class MedicineForm(forms.ModelForm):
     class Meta:
