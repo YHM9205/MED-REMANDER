@@ -22,7 +22,7 @@ class BaseCase(TestCase):
         )
         self.dose = DoseLog.objects.create(
             medicine=self.med, scheduled_time=timezone.now() + timedelta(hours=1))
-        self.doctor = Doctor.objects.create(name='Dr A')
+        self.doctor = Doctor.objects.create(owner=self.alice, name='Dr A')
         self.appt = Appointment.objects.create(
             owner=self.alice, doctor=self.doctor,
             appointment_time=timezone.now() + timedelta(days=1), location='Clinic')
@@ -117,8 +117,8 @@ class HomePageTests(TestCase):
 
     def test_home_shows_only_my_next_appointment(self):
         soon = timezone.now() + timedelta(days=1)
-        mine = Doctor.objects.create(name='Dr Mine')
-        other = Doctor.objects.create(name='Dr Other')
+        mine = Doctor.objects.create(owner=self.alice, name='Dr Mine')
+        other = Doctor.objects.create(owner=self.bob, name='Dr Other')
         Appointment.objects.create(owner=self.alice, doctor=mine, appointment_time=soon, location='A')
         Appointment.objects.create(owner=self.bob, doctor=other, appointment_time=soon, location='B')
         self.client.login(username='alice', password='pass12345')
