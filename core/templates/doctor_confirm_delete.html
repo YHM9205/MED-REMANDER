@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h1>Delete doctor</h1>
+  <p>Delete the doctor with {{ object.name }}?</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit">Yes, delete</button>
+    <a href="{% url 'doctor-list' %}">Cancel</a>
+  </form>
+{% endblock %}

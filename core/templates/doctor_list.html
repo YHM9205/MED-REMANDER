@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h1>My Doctors</h1>
+  <p><a href="{% url 'doctor-create' %}">+ Add doctor</a></p>
+  {% for d in object_list %}
+    <p>
+      <b>{{ d.name }}</b> - {{ d.specialty }} - {{ d.contact_info }}
+      | <a href="{% url 'doctor-update' d.pk %}">Edit</a>
+      | <a href="{% url 'doctor-delete' d.pk %}">Delete</a>
+    </p>
+  {% empty %}
+    <p>No doctors yet.</p>
+  {% endfor %}
+{% endblock %}

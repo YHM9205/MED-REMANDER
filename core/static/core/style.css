@@ -71,3 +71,8 @@ form input[type=datetime-local], form input[type=password], form select, form te
 
 /* spacing */
 main form { margin: 0 0 1.5rem; }
+
+html.big-ui { font-size: 125%; }
+
+.nav-logout { display: inline; }
+.nav-logout button { background: none; border: none; color: inherit; font: inherit; cursor: pointer; }

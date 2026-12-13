@@ -1,0 +1,33 @@
+<div class="chatbot">
+  <button type="button" id="chatbot-toggle">💬</button>
+  <div id="chatbot-box" hidden>
+    <div id="chatbot-messages"></div>
+    <form id="chatbot-form">
+      {% csrf_token %}
+      <input name="message" placeholder="Ask me..." autocomplete="off" required>
+      <button type="submit">Send</button>
+    </form>
+  </div>
+</div>
+<script>
+  const box = document.getElementById('chatbot-box');
+  const list = document.getElementById('chatbot-messages');
+  document.getElementById('chatbot-toggle').onclick = () => box.hidden = !box.hidden;
+
+  function addMessage(who, text) {
+    const div = document.createElement('div');
+    div.className = 'msg ' + who;
+    div.textContent = text;  // textContent, not innerHTML: protects from XSS
+    list.appendChild(div);
+  }
+
+  document.getElementById('chatbot-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    addMessage('user', form.message.value);
+    const res = await fetch("{% url 'chatbot' %}", { method: 'POST', body: new FormData(form) });
+    const data = await res.json();
+    addMessage('bot', data.reply);
+    form.message.value = '';
+  };
+</script>

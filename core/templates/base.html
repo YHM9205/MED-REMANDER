@@ -1,5 +1,5 @@
 {% load static %}<!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="{% if big_ui %}big-ui{% endif %}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,15 +15,27 @@
       <label for="nav-toggle" class="nav-burger">&#9776;</label>
       <nav class="nav-links">
         <a href="{% url 'home' %}">Home</a>
-        <a href="{% url 'today' %}">Today</a>
-        <a href="{% url 'medicine-list' %}">Medicines</a>
-        <a href="{% url 'history' %}">History</a>
-        <a href="{% url 'appointment-list' %}">Appointments</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'today' %}">Today</a>
+          <a href="{% url 'medicine-list' %}">Medicines</a>
+          <a href="{% url 'history' %}">History</a>
+          <a href="{% url 'appointment-list' %}">Appointments</a>
+          <a href="{% url 'doctor-list' %}">Doctors</a>
+          <form action="{% url 'logout' %}" method="post" class="nav-logout">
+            {% csrf_token %}
+            <button type="submit">Logout</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}">Login</a>
+          <a href="{% url 'signup' %}">Sign Up</a>
+        {% endif %}
       </nav>
     </div>
   </header>
   <main class="container">
     {% block content %}{% endblock %}
   </main>
+  {% include 'partials/chatbot.html' %}
 </body>
+
 </html>
