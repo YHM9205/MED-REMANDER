@@ -1,19 +1,24 @@
+from difflib import SequenceMatcher
+
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
-from .forms import AppointmentForm, MedicineForm, SignUpForm, DoctorForm
-from .models import Appointment, DoseLog, Medicine, Doctor, BotAnswer
+from .forms import AppointmentForm, DoctorForm, MedicineForm, SignUpForm
+from .models import (
+    Appointment,
+    BotAnswer,
+    Doctor,
+    DoseLog,
+    Medicine,
+    normalize_bot_text,
+)
 from .services import build_schedule
-from django.http import JsonResponse
-
-
-
 
 TIPS = [
     'Drink water with your medicine unless your doctor says otherwise.',
@@ -45,6 +50,7 @@ class SignUp(CreateView):
     template_name = 'registration/signup.html'
     success_url = reverse_lazy('login')
 
+
 class OwnedMedicineMixin(LoginRequiredMixin):
     def get_queryset(self):
         return Medicine.objects.filter(owner=self.request.user)
@@ -63,15 +69,12 @@ class MedicineCreate(LoginRequiredMixin, CreateView):
     template_name = 'medicine_form.html'
     success_url = reverse_lazy('medicine-list')
 
-    def form_kwargs(self):
-        kwargs = super().get_form_kwargs()
-        kwargs['user'] = self.request.user
-        return kwargs
     def form_valid(self, form):
         form.instance.owner = self.request.user
         response = super().form_valid(form)
         build_schedule(self.object)
         return response
+
 
 class MedicineUpdate(OwnedMedicineMixin, UpdateView):
     form_class = MedicineForm
@@ -79,12 +82,11 @@ class MedicineUpdate(OwnedMedicineMixin, UpdateView):
     success_url = reverse_lazy('medicine-list')
 
     def form_valid(self, form):
-        kwargs = self.get_form_kwargs()
-        kwargs['user'] = self.request.user
         form.instance.owner = self.request.user
         response = super().form_valid(form)
         build_schedule(self.object)
         return response
+
 
 class MedicineDelete(OwnedMedicineMixin, DeleteView):
     template_name = 'medicine_confirm_delete.html'
@@ -120,6 +122,7 @@ class DoctorDelete(OwnedDoctorMixin, DeleteView):
     template_name = 'doctor_confirm_delete.html'
     success_url = reverse_lazy('doctor-list')
 
+
 class TodayDoses(LoginRequiredMixin, ListView):
     template_name = 'today.html'
     context_object_name = 'doses'
@@ -129,7 +132,8 @@ class TodayDoses(LoginRequiredMixin, ListView):
             medicine__owner=self.request.user,
             scheduled_time__date=timezone.localdate(),
         ).select_related('medicine')
-        
+
+
 class OwnedAppointmentMixin(LoginRequiredMixin):
     def get_queryset(self):
         return Appointment.objects.filter(owner=self.request.user).order_by('appointment_time')
@@ -194,14 +198,85 @@ def take_dose(request, pk):
         medicine.save(update_fields=['quantity'])
     return redirect('today')
 
-def bot_reply(user, message):
+
+def _allowed_answers(user):
+    allowed = []
     for answer in BotAnswer.objects.filter(approved=True):
+        if answer.audience == 'guest' and user.is_authenticated:
+            continue
+        if answer.audience == 'user' and not user.is_authenticated:
+            continue
+        allowed.append(answer)
+    return allowed
+
+
+def _closest_answer(user, message):
+    allowed = _allowed_answers(user)
+    if not allowed:
+        return None
+
+    norm_msg = normalize_bot_text(message)
+    msg_words = set(norm_msg.split())
+
+    best_answer = None
+    best_score = -1.0
+
+    for answer in allowed:
+        candidate = normalize_bot_text(f'{answer.topic} {answer.keywords}')
+        cand_words = set(candidate.split())
+        union_words = msg_words | cand_words
+        overlap = len(msg_words & cand_words) / len(union_words) if union_words else 0.0
+        ratio = SequenceMatcher(None, norm_msg, candidate).ratio()
+        score = max(ratio, overlap * 0.9 + ratio * 0.2)
+
+        if score > best_score:
+            best_score = score
+            best_answer = answer
+
+    if best_score < 0.5:
+        return None
+    return best_answer
+
+
+def _clock_reply(message):
+    """Answer date/time questions with the real current time."""
+    text = normalize_bot_text(message)
+    words = set(text.split())
+    now = timezone.localtime()
+    asks_time = (
+        'ساعه كم' in text or 'كم الساعه' in text or 'الوقت' in words
+        or text in ('time', 'what time is it', 'what is the time')
+    )
+    asks_date = (
+        'تاريخ' in words or 'التاريخ' in words
+        or text in ('date', 'what is the date', 'today date', 'what is today date')
+    )
+    if asks_time:
+        return f'الساعة الحين {now:%I:%M %p}.'
+    if asks_date:
+        return f'تاريخ اليوم {now:%Y-%m-%d}.'
+    return None
+
+
+def bot_reply(user, message):
+    clock = _clock_reply(message)
+    if clock:
+        return clock
+
+    for answer in _allowed_answers(user):
         if answer.matches(user, message):
             return answer.content
-    return "Sorry, I don't know that yet."
+
+    closest = _closest_answer(user, message)
+    if closest:
+        return closest.content
+
+    return 'هلا والله طال عمرك، حاضرين نساعدك في الأدوية، الجرعات، والمواعيد (appointments).'
 
 
 @require_POST
 def chatbot(request):
-    message = request.POST.get('message', '')[:300]
+    message = request.POST.get('message', '').strip()
+    if not message:
+        return JsonResponse({'reply': 'Please write a message.'})
     return JsonResponse({'reply': bot_reply(request.user, message)})
