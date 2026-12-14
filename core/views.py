@@ -238,31 +238,7 @@ def _closest_answer(user, message):
     return best_answer
 
 
-def _clock_reply(message):
-    """Answer date/time questions with the real current time."""
-    text = normalize_bot_text(message)
-    words = set(text.split())
-    now = timezone.localtime()
-    asks_time = (
-        'ساعه كم' in text or 'كم الساعه' in text or 'الوقت' in words
-        or text in ('time', 'what time is it', 'what is the time')
-    )
-    asks_date = (
-        'تاريخ' in words or 'التاريخ' in words
-        or text in ('date', 'what is the date', 'today date', 'what is today date')
-    )
-    if asks_time:
-        return f'الساعة الحين {now:%I:%M %p}.'
-    if asks_date:
-        return f'تاريخ اليوم {now:%Y-%m-%d}.'
-    return None
-
-
 def bot_reply(user, message):
-    clock = _clock_reply(message)
-    if clock:
-        return clock
-
     for answer in _allowed_answers(user):
         if answer.matches(user, message):
             return answer.content
