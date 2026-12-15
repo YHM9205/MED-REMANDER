@@ -16,7 +16,8 @@ def build_schedule(medicine):
     first = timezone.make_aware(datetime.combine(medicine.start_date, medicine.first_dose_time))
     if first < now:
         first += gap * math.ceil((now - first) / gap)
-    total = medicine.quantity // max(medicine.dose_amount, 1)
+    dose = medicine.dose_amount or 1
+    total = int(medicine.quantity // dose)
     DoseLog.objects.bulk_create(
         DoseLog(medicine=medicine, scheduled_time=first + gap * i) for i in range(total)
     )

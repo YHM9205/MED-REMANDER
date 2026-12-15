@@ -53,7 +53,7 @@ class Medicine(models.Model):
 
     @property
     def days_left(self):
-        doses_left = self.quantity // max(self.dose_amount, 1)
+        doses_left = self.quantity // (self.dose_amount or 1)
         return int(doses_left // max(self.times_per_day, 1))
 
 
