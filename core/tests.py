@@ -6,7 +6,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .forms import MedicineForm
-from .models import Appointment, Doctor, DoseLog, Medicine
+from .models import Appointment, BotAnswer, Doctor, DoseLog, Medicine, Profile
 
 User = get_user_model()
 
@@ -125,3 +125,124 @@ class HomePageTests(TestCase):
         response = self.client.get(reverse('home'))
         self.assertContains(response, 'Dr Mine')
         self.assertNotContains(response, 'Dr Other')
+
+
+def years_ago(n):
+    today = timezone.localdate()
+    return date(today.year - n, today.month, min(today.day, 28))
+
+
+class ProfileTests(TestCase):
+    def make(self, birth_date):
+        user = User.objects.create_user('u%s' % User.objects.count(), password='pass12345')
+        return Profile.objects.create(user=user, birth_date=birth_date)
+
+    def test_age_is_calculated_from_birth_date(self):
+        self.assertEqual(self.make(years_ago(20)).age, 20)
+
+    def test_no_birth_date_means_no_age(self):
+        self.assertIsNone(self.make(None).age)
+
+    def test_age_groups(self):
+        self.assertEqual(self.make(years_ago(8)).age_group, 'child')
+        self.assertEqual(self.make(years_ago(15)).age_group, 'teen')
+        self.assertEqual(self.make(years_ago(30)).age_group, 'adult')
+        self.assertEqual(self.make(years_ago(70)).age_group, 'senior')
+
+
+class SignUpTests(TestCase):
+    data = {
+        'username': 'newuser', 'password1': 'Str0ngPass!234',
+        'password2': 'Str0ngPass!234',
+    }
+
+    def test_signup_creates_profile_with_birth_date(self):
+        birth = years_ago(25)
+        self.client.post(reverse('signup'), {**self.data, 'birth_date': birth.isoformat()})
+        user = User.objects.get(username='newuser')
+        self.assertEqual(user.profile.birth_date, birth)
+
+    def test_signup_requires_birth_date(self):
+        response = self.client.post(reverse('signup'), self.data)
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(User.objects.filter(username='newuser').exists())
+
+
+class DoctorOwnershipTests(BaseCase):
+    def test_other_user_gets_404_on_doctor_pages(self):
+        self.client.login(username='bob', password='pass12345')
+        for name in ('doctor-update', 'doctor-delete'):
+            response = self.client.get(reverse(name, args=[self.doctor.pk]))
+            self.assertEqual(response.status_code, 404)
+
+    def test_doctor_list_shows_only_my_doctors(self):
+        Doctor.objects.create(owner=self.bob, name='Dr Bob')
+        self.client.login(username='alice', password='pass12345')
+        response = self.client.get(reverse('doctor-list'))
+        self.assertContains(response, 'Dr A')
+        self.assertNotContains(response, 'Dr Bob')
+
+    def test_appointment_form_only_offers_my_doctors(self):
+        from .forms import AppointmentForm
+        Doctor.objects.create(owner=self.bob, name='Dr Bob')
+        form = AppointmentForm(user=self.alice)
+        self.assertEqual(list(form.fields['doctor'].queryset), [self.doctor])
+
+
+class ChatbotTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user('alice', password='pass12345')
+
+    def ask(self, message):
+        return self.client.post(reverse('chatbot'), {'message': message})
+
+    def test_get_is_not_allowed(self):
+        self.assertEqual(self.client.get(reverse('chatbot')).status_code, 405)
+
+    def test_approved_keyword_gets_its_answer(self):
+        BotAnswer.objects.create(topic='Zoo', keywords='zebra', content='Stripes!', approved=True)
+        response = self.ask('tell me about a zebra')
+        self.assertEqual(response.json()['reply'], 'Stripes!')
+
+    def test_unapproved_answer_is_ignored(self):
+        BotAnswer.objects.create(topic='Zoo', keywords='zebra', content='Stripes!', approved=False)
+        response = self.ask('tell me about a zebra')
+        self.assertNotEqual(response.json()['reply'], 'Stripes!')
+
+    def test_guest_only_answer_is_hidden_from_logged_in_users(self):
+        BotAnswer.objects.create(
+            topic='Zoo', keywords='zebra', content='Stripes!', audience='guest', approved=True)
+        self.client.login(username='alice', password='pass12345')
+        self.assertNotEqual(self.ask('zebra').json()['reply'], 'Stripes!')
+        self.client.logout()
+        self.assertEqual(self.ask('zebra').json()['reply'], 'Stripes!')
+
+    def test_empty_message_gets_a_reply(self):
+        self.assertIn('reply', self.ask('   ').json())
+
+
+class CalendarTests(BaseCase):
+    def test_calendar_requires_login(self):
+        response = self.client.get(reverse('calendar'))
+        self.assertEqual(response.status_code, 302)
+
+    def test_calendar_shows_my_appointments_but_not_other_users(self):
+        other_doctor = Doctor.objects.create(owner=self.bob, name='Dr Bob')
+        Appointment.objects.create(
+            owner=self.bob,
+            doctor=other_doctor,
+            appointment_time=timezone.now() + timedelta(days=2),
+            location='Other clinic',
+        )
+        self.client.login(username='alice', password='pass12345')
+
+        response = self.client.get(reverse('calendar'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Dr A')
+        self.assertNotContains(response, 'Dr Bob')
+
+    def test_calendar_rejects_invalid_month(self):
+        self.client.login(username='alice', password='pass12345')
+        response = self.client.get(reverse('calendar-month', args=[2026, 13]))
+        self.assertEqual(response.status_code, 404)

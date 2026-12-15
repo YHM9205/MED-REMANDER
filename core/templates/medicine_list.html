@@ -1,18 +1,68 @@
 {% extends 'base.html' %}
 
 {% block content %}
-  <h1>My Medicines</h1>
-  <p><a href="{% url 'medicine-create' %}">+ Add medicine</a></p>
-  {% for m in object_list %}
-    <p>
-      <a href="{% url 'medicine-detail' m.pk %}"><b>{{ m.name }}</b></a>
-            - {{ m.dosage }} - {{ m.days_left }} days left
-      {% if m.days_left < 3 %}<b style="color:red">Low stock!</b>{% endif %}
+  <section class="medicine-page">
+    <header class="medicine-page-header">
+      <div>
+        <p class="medicine-eyebrow">YOUR HEALTH, AT A GLANCE</p>
+        <h1>My medicines</h1>
+        <p class="medicine-intro">Keep your treatment and stock easy to manage.</p>
+      </div>
+      <a class="button medicine-add-button" href="{% url 'medicine-create' %}">
+        <span aria-hidden="true">+</span> Add medicine
+      </a>
+    </header>
 
-      | <a href="{% url 'medicine-update' m.pk %}">Edit</a>
-      | <a href="{% url 'medicine-delete' m.pk %}">Delete</a>
-    </p>
-  {% empty %}
-    <p>No medicines yet.</p>
-  {% endfor %}
+    {% if object_list %}
+      <div class="medicine-grid">
+        {% for m in object_list %}
+          <article class="medicine-card">
+            <div class="medicine-card-heading">
+              <div>
+                <h2><a href="{% url 'medicine-detail' m.pk %}">{{ m.name }}</a></h2>
+                <p class="medicine-dosage">{{ m.dosage }}</p>
+              </div>
+              {% if m.days_left < 3 %}
+                <span class="stock-badge stock-badge-low">Refill soon</span>
+              {% else %}
+                <span class="stock-badge">On track</span>
+              {% endif %}
+            </div>
+
+            <div class="medicine-stats">
+              <div class="medicine-stat">
+                <span>Stock remaining</span>
+                <strong>{{ m.quantity }} <small>tablets</small></strong>
+              </div>
+              <div class="medicine-stat">
+                <span>Estimated supply</span>
+                <strong>{{ m.days_left }} <small>days</small></strong>
+              </div>
+            </div>
+
+            <p class="medicine-routine">
+              {{ m.dose_amount }} tablet{{ m.dose_amount|pluralize }} per dose
+              <span aria-hidden="true">&middot;</span>
+              {{ m.times_per_day }} dose{{ m.times_per_day|pluralize }} per day
+            </p>
+
+            <footer class="medicine-card-actions">
+              <a class="medicine-details-link" href="{% url 'medicine-detail' m.pk %}">View details</a>
+              <div>
+                <a href="{% url 'medicine-update' m.pk %}">Edit</a>
+                <a class="medicine-delete-link" href="{% url 'medicine-delete' m.pk %}">Delete</a>
+              </div>
+            </footer>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="medicine-empty-state">
+        <span class="medicine-empty-icon" aria-hidden="true">+</span>
+        <h2>Your medicine list is empty</h2>
+        <p>Add a medicine to start keeping track of your doses and stock.</p>
+        <a class="button medicine-add-button" href="{% url 'medicine-create' %}">Add your first medicine</a>
+      </div>
+    {% endif %}
+  </section>
 {% endblock %}

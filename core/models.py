@@ -32,8 +32,6 @@ class Medicine(models.Model):
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='medicines')
     name = models.CharField(max_length=100)
     dosage = models.CharField(max_length=50)
-    quantity = models.PositiveIntegerField()
-    dose_amount = models.PositiveIntegerField(default=1)
     times_per_day = models.PositiveIntegerField(default=1)
     schedule_mode = models.CharField(max_length=6, choices=MODES, default='auto')
     start_date = models.DateField()
@@ -41,8 +39,14 @@ class Medicine(models.Model):
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     prescribed_by = models.ForeignKey(
-        Doctor, on_delete=models.SET_NULL, null=True, blank=True, related_name='medicines',
+        Doctor, on_delete=models.SET_NULL, null=True, blank=True, related_name='medicines'
     )
+
+    UNITS = [('tablet', 'Tablet'), ('capsule', 'Capsule'), ('ml', 'ml'),
+             ('drops', 'Drops'), ('spoon', 'Spoon'), ('puff', 'Puff'), ('injection', 'Injection')]
+    unit = models.CharField(max_length=10, choices=UNITS, default='tablet')
+    quantity = models.DecimalField(max_digits=7, decimal_places=2)
+    dose_amount = models.DecimalField(max_digits=6, decimal_places=2, default=1)
 
     def __str__(self):
         return self.name
@@ -50,7 +54,7 @@ class Medicine(models.Model):
     @property
     def days_left(self):
         doses_left = self.quantity // max(self.dose_amount, 1)
-        return doses_left // max(self.times_per_day, 1)
+        return int(doses_left // max(self.times_per_day, 1))
 
 
 class DoseLog(models.Model):
