@@ -2,27 +2,39 @@
 
 # MedReminder
 
-A Django web app where each user keeps a list of their medicines, sees today's doses, marks them as taken, and tracks their doctor appointments.
-
-Built for General Assembly, Project 4.
+A Django web app where each user keeps a list of their medicines, sees today's doses, marks them as taken, and tracks their doctors and appointments. A small chatbot answers common questions about the app.
 
 ## Screenshots
 
-<!-- TODO: add 3 screenshots after the pages are styled: medicine list, today's doses, appointments -->
+| Home | Today's doses |
+| --- | --- |
+| ![Home](docs/screenshots/home.png) | ![Today's doses](docs/screenshots/today.png) |
+
+| Medicines | Appointments |
+| --- | --- |
+| ![Medicines](docs/screenshots/medicines.png) | ![Appointments](docs/screenshots/appointments.png) |
+
+| Calendar | Chatbot |
+| --- | --- |
+| ![Calendar](docs/screenshots/calendar.png) | ![Chatbot](docs/screenshots/chatbot.png) |
 
 ## Features
 
-- Sign up, log in, log out
-- Add, view, edit and delete your own medicines (full CRUD)
+- Sign up (with birth date), log in and log out to keep every user's info protected
+- Add, view, edit and delete your own medicines, doctors and appointments (full CRUD)
+- Each medicine has a unit (tablet, capsule, ml, drops, spoon, puff or injection) and accepts decimal amounts, for example 1.5 per dose (a dose must be at least 1)
+- Appointments are linked to one of your doctors; the doctor list only shows your own doctors
+- Appointments calendar: a month view showing your appointments on their day, with previous and next month links
 - Auto schedule: the app builds the dose schedule from the quantity you have
 - Today's doses page with a "Taken" button; the stock goes down once per dose
-- Low-stock warning in the medicine list
+- A "Refill soon" badge in the medicine list when less than 3 days of supply are left
 - Dose history showing taken and missed doses
-- Add, view, edit and delete your doctor appointments (full CRUD)
-- Every page requires login, and users only see their own data (other users get a 404)
+- Medicines, doses, history, appointments, calendar and doctors require login, and users only see their own data (other users get a 404). The home page, login, sign up and the chatbot are open to everyone
 - Responsive layout for PC and phone
+- Age-based experience: users aged 60 and over get a larger interface (set from the birth date in the profile)
+- Floating chatbot on every page: answers come from the `BotAnswer` table, managed in the admin (only approved answers, each for guests, users or everyone), using keyword and close-match search
 - First page with doses left today, your next appointment and a tip of the day
-- Automated tests for ownership, scheduling, taking doses and the first page
+- Automated tests for ownership, scheduling, taking doses, profiles and age, sign up, doctors, the chatbot and the first page
 
 ### Coming next
 
@@ -40,7 +52,7 @@ Marking a dose as taken lowers the stock by `dose_amount`, once. If the medicine
 
 ## Tech stack
 
-- Python 3 and Django (with Django's translation system for languages)
+- Python 3 and Django
 - SQLite
 - HTML and CSS (rem units, responsive, no framework)
 - `python-dotenv` for settings kept out of the code
@@ -54,9 +66,12 @@ Marking a dose as taken lowers the stock by `dose_amount`, once. If the medicine
 | `User` | Django's built-in user, used for authentication |
 | `Medicine` | A medicine owned by a user, with its stock and schedule mode (full CRUD) |
 | `DoseLog` | One scheduled dose of a medicine, marked taken or not |
-| `Appointment` | A doctor visit owned by a user (full CRUD) |
+| `Doctor` | A doctor owned by a user, with specialty and contact info (full CRUD) |
+| `Appointment` | A doctor visit owned by a user, linked to a `Doctor` (full CRUD) |
+| `Profile` | One-to-one with `User`; stores the birth date used for the age-based experience |
+| `BotAnswer` | A chatbot answer with keywords, audience (guest, user or all) and an approved flag |
 
-Relationships: one `User` has many `Medicine` and many `Appointment`; one `Medicine` has many `DoseLog`.
+Relationships: one `User` has one `Profile`, many `Medicine`, many `Doctor` and many `Appointment`; one `Medicine` has many `DoseLog`; one `Doctor` has many `Appointment`.
 
 ## User stories
 
@@ -64,17 +79,21 @@ Relationships: one `User` has many `Medicine` and many `Appointment`; one `Medic
 2. As a user, I want to log in and log out, so that only I can reach my data.
 3. As a user, I want to add a medicine with its dosage, quantity and times per day, so that the app knows what I take and how much I have.
 4. As a user, I want the app to build my dose schedule from the quantity I have, so that I do not enter every dose myself.
-5. As a user, I want to add my own dose times manually, so that I can follow a routine the app cannot guess.
+5. (Planned) As a user, I want to add my own dose times manually, so that I can follow a routine the app cannot guess.
 6. As a user, I want to view, edit and delete my medicines, so that my list and stock stay correct.
 7. As a user, I want to see today's doses and mark each as taken, so that I know what to take and my stock goes down.
 8. As a user, I want a warning when a medicine is about to run out, so that I can refill it in time.
 9. As a user, I want to see my past doses marked as taken or missed, so that I can check my history.
 10. As a user, I want to add, edit and delete appointments with the doctor's name, time and place, so that I do not forget them.
-11. As a user, I want to see my next appointment and my full schedule, so that I know what is coming up.
+11. As a user, I want to see my next appointment and a calendar of all my appointments, so that I know what is coming up.
 12. As a user, I want to see short tips on the first page, so that I feel supported when I am unwell.
-13. As a user, I want to use the site in Arabic or English, so that I understand everything.
+13. (Planned) As a user, I want to use the site in Arabic or English, so that I understand everything.
 14. As a user, I want to see only my own data, and to be sent to the login page if I am not logged in, so that my health information stays private.
 15. As a user, I want the site to work on my PC and on my phone, so that I can use it anywhere.
+16. As a user, I want to save my doctors and pick one when I add an appointment, so that I do not retype their name.
+17. As an older user, I want a larger interface, so that I can read it easily.
+18. As a user, I want to ask a chatbot how to use the app, so that I get quick help.
+19. As an admin, I want to write and approve the chatbot answers in the admin site, so that I control what it says.
 
 ## Getting started
 
@@ -103,6 +122,7 @@ Then:
 
 ```bash
 python manage.py migrate
+python manage.py seed_bot          # optional: adds the default chatbot answers
 python manage.py createsuperuser   # optional, for /admin/
 python manage.py runserver
 ```
@@ -119,17 +139,18 @@ python manage.py test
 
 - Secrets live in `.env`, which is git-ignored.
 - Views filter by `owner=request.user`, so another user's object returns 404.
-- "Taken" only accepts POST requests and is protected by CSRF.
+- "Taken" and the chatbot only accept POST requests and are protected by CSRF.
 - Forms validate dose amounts against the stock.
+- `DEBUG` is off unless `DEBUG=True` is set in `.env`.
+- The chatbot writes replies with `textContent`, not `innerHTML`, and only shows answers marked as approved.
 
 ## Future features
 
-- A scripted chatbot that knows its user (local, no API)
+- Chatbot answers that use the user's own data (local, no API)
 - Email or Telegram reminders
-- Android app
-- PDF export for the doctor
+- phone app
+- PDF export reports to the doctor
 - Family accounts
-- Weekly adherence chart
 - More languages
 
 ## Author
