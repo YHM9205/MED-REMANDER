@@ -3,6 +3,7 @@ import re
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 ARABIC_DIACRITICS_RE = re.compile(r"[ً-ٰٟ]")
 
@@ -50,6 +51,21 @@ class Medicine(models.Model):
 
     def __str__(self):
         return self.name
+
+    UNIT_LABELS = {
+        'tablet': _('tablet(s)'), 'capsule': _('capsule(s)'), 'ml': _('ml'),
+        'drops': _('drop(s)'), 'spoon': _('spoon(s)'), 'puff': _('puff(s)'),
+        'injection': _('injection(s)'),
+    }
+    MODE_LABELS = {'auto': _('Auto'), 'manual': _('Manual')}
+
+    @property
+    def unit_label(self):
+        return self.UNIT_LABELS.get(self.unit, self.get_unit_display())
+
+    @property
+    def mode_label(self):
+        return self.MODE_LABELS.get(self.schedule_mode, self.get_schedule_mode_display())
 
     @property
     def days_left(self):

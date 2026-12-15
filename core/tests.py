@@ -86,7 +86,7 @@ class ScheduleTests(BaseCase):
     def test_creating_a_medicine_builds_doses(self):
         self.client.login(username='alice', password='pass12345')
         self.client.post(reverse('medicine-create'), {
-            'name': 'Test', 'dosage': '100 mg', 'quantity': 6, 'dose_amount': 1,
+            'name': 'Test', 'dosage': '100 mg', 'unit': 'tablet', 'quantity': 6, 'dose_amount': 1,
             'times_per_day': 2, 'schedule_mode': 'auto',
             'start_date': date.today().isoformat(), 'first_dose_time': '08:00',
         })
@@ -98,7 +98,7 @@ class ScheduleTests(BaseCase):
 class FormTests(TestCase):
     def test_quantity_smaller_than_one_dose_is_rejected(self):
         form = MedicineForm(data={
-            'name': 'X', 'dosage': '1 mg', 'quantity': 2, 'dose_amount': 900,
+            'name': 'X', 'dosage': '1 mg', 'unit': 'tablet', 'quantity': 2, 'dose_amount': 900,
             'times_per_day': 2, 'schedule_mode': 'auto',
             'start_date': '2026-12-06', 'first_dose_time': '08:00',
         })
@@ -246,3 +246,24 @@ class CalendarTests(BaseCase):
         self.client.login(username='alice', password='pass12345')
         response = self.client.get(reverse('calendar-month', args=[2026, 13]))
         self.assertEqual(response.status_code, 404)
+
+
+class LanguageAndThemeTests(TestCase):
+    def test_home_is_english_by_default(self):
+        response = self.client.get(reverse('home'))
+        self.assertContains(response, 'dir="ltr"')
+        self.assertContains(response, 'Welcome to MED-Reminder')
+
+    def test_home_in_arabic_is_right_to_left(self):
+        response = self.client.get(reverse('home'), headers={'accept-language': 'ar'})
+        self.assertContains(response, 'dir="rtl"')
+        self.assertNotContains(response, 'Welcome to MED-Reminder')
+
+    def test_language_switch_is_remembered(self):
+        self.client.post(reverse('set_language'), {'language': 'ar', 'next': '/'})
+        response = self.client.get(reverse('home'))
+        self.assertContains(response, 'dir="rtl"')
+
+    def test_theme_toggle_is_on_every_page(self):
+        response = self.client.get(reverse('home'))
+        self.assertContains(response, 'id="theme-toggle"')

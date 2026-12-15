@@ -1,20 +1,21 @@
 {% extends 'base.html' %}
+{% load i18n %}
 
 {% block content %}
-  <h1>Today's doses</h1>
+  <h1>{% trans "Today's doses" %}</h1>
   {% for d in doses %}
     <p>
-      {{ d.scheduled_time|time:"H:i" }} - <b>{{ d.medicine.name }}</b> ({{ d.medicine.dose_amount }} unit)
+      {{ d.scheduled_time|time:"H:i" }} - <b>{{ d.medicine.name }}</b> ({{ d.medicine.dose_amount|floatformat:"-2" }} {{ d.medicine.unit_label }})
       {% if d.taken %}
-        ✔ Taken
+        ✔ {% trans "Taken, well done" %}
       {% else %}
         <form method="post" action="{% url 'dose-take' d.pk %}" style="display:inline">
           {% csrf_token %}
-          <button type="submit">Taken</button>
+          <button type="submit">{% trans "Taken" %}</button>
         </form>
       {% endif %}
     </p>
   {% empty %}
-    <p>No doses today.</p>
+    <p>{% trans "No doses today. Enjoy the day." %}</p>
   {% endfor %}
 {% endblock %}

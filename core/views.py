@@ -1,4 +1,5 @@
 import calendar
+from datetime import date
 from difflib import SequenceMatcher
 
 from django.contrib.auth.decorators import login_required
@@ -7,6 +8,8 @@ from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
@@ -22,13 +25,17 @@ from .models import (
 from .services import build_schedule
 
 TIPS = [
-    'Drink water with your medicine unless your doctor says otherwise.',
-    'Keep your medicines in a cool, dry place, away from direct sun.',
-    'Rest is part of getting better. Try to sleep early tonight.',
-    'Take your medicine at the same time every day, it becomes a habit.',
-    'Never stop an antibiotic early, even if you feel better.',
-    'A short walk can lift your mood and your energy.',
-    'Write down any question for your doctor before the appointment.',
+    gettext_lazy('Drink water with your medicine unless your doctor says otherwise.'),
+    gettext_lazy('Keep your medicines in a cool, dry place, away from direct sun.'),
+    gettext_lazy('Rest is part of getting better. Try to sleep early tonight.'),
+    gettext_lazy('Take your medicine at the same time every day, it becomes a habit.'),
+    gettext_lazy('Never stop an antibiotic early, even if you feel better.'),
+    gettext_lazy('A short walk can lift your mood and your energy.'),
+    gettext_lazy('Write down any question for your doctor before the appointment.'),
+    gettext_lazy('Missed a dose? It happens to everyone. If you are unsure what to do next, ask your pharmacist.'),
+    gettext_lazy('Taking your medicine today is already a good day of looking after yourself.'),
+    gettext_lazy('Feeling tired of taking medicine every day is common. Telling someone you trust can make it lighter.'),
+    gettext_lazy('Getting better is rarely a straight line. A slow day does not undo your progress.'),
 ]
 
 
@@ -83,7 +90,8 @@ def calendar_view(request, year=None, month=None):
         'year': year,
         'month': month,
         'month_name': calendar.month_name[month],
-        'weekdays': calendar.day_abbr,
+        'month_date': date(year, month, 1),
+        'weekdays': [_('Mon'), _('Tue'), _('Wed'), _('Thu'), _('Fri'), _('Sat'), _('Sun')],
         'today': today,
         'prev': previous_month,
         'next': next_month,
@@ -293,5 +301,5 @@ def bot_reply(user, message):
 def chatbot(request):
     message = request.POST.get('message', '').strip()
     if not message:
-        return JsonResponse({'reply': 'Please write a message.'})
+        return JsonResponse({'reply': _('Please write a message.')})
     return JsonResponse({'reply': bot_reply(request.user, message)})

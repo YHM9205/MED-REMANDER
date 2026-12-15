@@ -1,11 +1,13 @@
 {% extends 'base.html' %}
+{% load i18n %}
 
 {% block content %}
-  <h1>Delete {{ object.name }}?</h1>
-  <p>This also deletes its dose history and cannot be undone.</p>
+  <h1>{% blocktrans with name=object.name %}Delete {{ name }}?{% endblocktrans %}</h1>
+  <p>{% trans "This also deletes its dose history and cannot be undone." %}</p>
+  <p>{% trans "It only removes the medicine from this app. It does not change your treatment, so if you are unsure about stopping, ask your doctor or pharmacist." %}</p>
   <form method="post">
     {% csrf_token %}
-    <button type="submit">Yes, delete</button>
-    <a href="{% url 'medicine-list' %}">Cancel</a>
+    <button type="submit">{% trans "Yes, delete" %}</button>
+    <a href="{% url 'medicine-list' %}">{% trans "Cancel" %}</a>
   </form>
 {% endblock %}

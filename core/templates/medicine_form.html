@@ -1,12 +1,13 @@
 {% extends 'base.html' %}
+{% load i18n %}
 
 {% block content %}
-  <h1>Medicine</h1>
-  <br>
+  <h1>{% trans "Medicine" %}</h1>
+  <p>{% trans "Take your time. You can change any of this later." %}</p>
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit">Save</button>
+    <button type="submit">{% trans "Save" %}</button>
   </form>
-  <p><a href="{% url 'medicine-list' %}">Back to list</a></p>
+  <p><a href="{% url 'medicine-list' %}">{% trans "Back to list" %}</a></p>
 {% endblock %}

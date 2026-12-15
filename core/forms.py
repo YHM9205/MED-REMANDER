@@ -1,9 +1,11 @@
 from django import forms
+from django.utils.translation import gettext_lazy as _
 from django.contrib.auth.forms import UserCreationForm
 from .models import Appointment, Doctor, Medicine, Profile
 
 class SignUpForm(UserCreationForm):
     birth_date = forms.DateField(
+        label=_('Birth date'),
         widget=forms.DateInput(attrs={'type': 'date'})
     )
     
@@ -25,10 +27,10 @@ class AppointmentForm(forms.ModelForm):
         model = Appointment
         fields = ['doctor', 'appointment_time', 'location', 'notes']
         labels = {
-            'doctor': 'Doctor',
-            'appointment_time': 'Date and time',
-            'location': 'Clinic or hospital',
-            'notes': 'Notes',
+            'doctor': _('Doctor'),
+            'appointment_time': _('Date and time'),
+            'location': _('Clinic or hospital'),
+            'notes': _('Notes'),
         }
         widgets = {
             'appointment_time': forms.DateTimeInput(
@@ -39,34 +41,45 @@ class DoctorForm(forms.ModelForm):
     class Meta:
         model = Doctor
         fields = ['name', 'specialty', 'contact_info']
+        labels = {
+            'name': _('Name'),
+            'specialty': _('Specialty'),
+            'contact_info': _('Contact info'),
+        }
 
 class MedicineForm(forms.ModelForm):
     class Meta:
         model = Medicine
-        fields = ['name', 'dosage', 'quantity', 'dose_amount', 'times_per_day',
+        fields = ['name', 'dosage', 'unit', 'quantity', 'dose_amount', 'times_per_day',
                   'schedule_mode', 'start_date', 'first_dose_time', 'notes']
         labels = {
-            'name': 'Medicine name',
-            'dosage': 'Strength of one tablet',
-            'quantity': 'Tablets in the box (total)',
-            'dose_amount': 'Tablets per dose',
-            'times_per_day': 'Doses per day',
-            'schedule_mode': 'Schedule mode',
-            'start_date': 'Start date',
-            'first_dose_time': 'First dose time',
-            'notes': 'Notes (what it is for)',
+            'name': _('Medicine name'),
+            'dosage': _('Strength'),
+            'unit': _('Unit'),
+            'quantity': _('Amount in the box (total)'),
+            'dose_amount': _('Amount per dose'),
+            'times_per_day': _('Doses per day'),
+            'schedule_mode': _('Schedule mode'),
+            'start_date': _('Start date'),
+            'first_dose_time': _('First dose time'),
+            'notes': _('Notes (what it is for)'),
         }
         help_texts = {
-            'dosage': 'Example: 500 mg',
-            'quantity': 'How many tablets you have now. Example: 20',
-            'dose_amount': 'How many tablets you take each time. Usually 1.',
-            'times_per_day': 'Example: 2 means every 12 hours.',
-            'first_dose_time': 'The time of your first dose each day.',
+            'dosage': _('Example: 500 mg'),
+            'quantity': _('How much you have now. Example: 20'),
+            'dose_amount': _('How much you take each time. Usually 1.'),
+            'times_per_day': _('Example: 2 means every 12 hours.'),
+            'first_dose_time': _('The time of your first dose each day.'),
         }
         widgets = {
             'start_date': forms.DateInput(attrs={'type': 'date'}),
             'first_dose_time': forms.TimeInput(attrs={'type': 'time'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['unit'].choices = [(code, Medicine.UNIT_LABELS[code]) for code, _label in Medicine.UNITS]
+        self.fields['schedule_mode'].choices = [(code, Medicine.MODE_LABELS[code]) for code, _label in Medicine.MODES]
 
     def clean(self):
         cleaned = super().clean()
@@ -74,9 +87,9 @@ class MedicineForm(forms.ModelForm):
         dose_amount = cleaned.get('dose_amount')
         times = cleaned.get('times_per_day')
         if dose_amount is not None and dose_amount < 1:
-            self.add_error('dose_amount', 'Must be at least 1.')
+            self.add_error('dose_amount', _('Must be at least 1.'))
         if times is not None and times < 1:
-            self.add_error('times_per_day', 'Must be at least 1.')
+            self.add_error('times_per_day', _('Must be at least 1.'))
         if quantity is not None and dose_amount and quantity < dose_amount:
-            self.add_error('quantity', 'The box has fewer tablets than one dose.')
+            self.add_error('quantity', _('The box has less than one dose.'))
         return cleaned

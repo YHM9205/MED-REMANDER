@@ -1,11 +1,12 @@
 {% extends 'base.html' %}
+{% load i18n %}
 
 {% block content %}
-  <h1>Delete doctor</h1>
-  <p>Delete the doctor with {{ object.name }}?</p>
+  <h1>{% trans "Delete doctor" %}</h1>
+  <p>{% blocktrans with name=object.name %}Remove {{ name }} from your doctors? Your appointments stay in your list.{% endblocktrans %}</p>
   <form method="post">
     {% csrf_token %}
-    <button type="submit">Yes, delete</button>
-    <a href="{% url 'doctor-list' %}">Cancel</a>
+    <button type="submit">{% trans "Yes, delete" %}</button>
+    <a href="{% url 'doctor-list' %}">{% trans "Cancel" %}</a>
   </form>
 {% endblock %}

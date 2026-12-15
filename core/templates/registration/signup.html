@@ -1,11 +1,13 @@
 {% extends 'base.html' %}
+{% load i18n %}
 
 {% block content %}
-  <h1>Sign Up</h1>
+  <h1>{% trans "Create your account" %}</h1>
+  <p>{% trans "It takes a minute, and what you add stays private to you." %}</p>
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit">Create account</button>
+    <button type="submit">{% trans "Create account" %}</button>
   </form>
-  <p>Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+  <p>{% trans "Already have an account?" %} <a href="{% url 'login' %}">{% trans "Log in" %}</a></p>
 {% endblock %}

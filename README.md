@@ -4,20 +4,6 @@
 
 A Django web app where each user keeps a list of their medicines, sees today's doses, marks them as taken, and tracks their doctors and appointments. A small chatbot answers common questions about the app.
 
-## Screenshots
-
-| Home | Today's doses |
-| --- | --- |
-| ![Home](docs/screenshots/home.png) | ![Today's doses](docs/screenshots/today.png) |
-
-| Medicines | Appointments |
-| --- | --- |
-| ![Medicines](docs/screenshots/medicines.png) | ![Appointments](docs/screenshots/appointments.png) |
-
-| Calendar | Chatbot |
-| --- | --- |
-| ![Calendar](docs/screenshots/calendar.png) | ![Chatbot](docs/screenshots/chatbot.png) |
-
 ## Features
 
 - Sign up (with birth date), log in and log out to keep every user's info protected
@@ -31,6 +17,8 @@ A Django web app where each user keeps a list of their medicines, sees today's d
 - Dose history showing taken and missed doses
 - Medicines, doses, history, appointments, calendar and doctors require login, and users only see their own data (other users get a 404). The home page, login, sign up and the chatbot are open to everyone
 - Responsive layout for PC and phone
+- English and Arabic, with right-to-left layout in Arabic; a button in the menu switches the language and the choice is remembered
+- Light and dark mode: a button in the menu switches it, the choice is remembered, and the first visit follows the device setting
 - Age-based experience: users aged 60 and over get a larger interface (set from the birth date in the profile)
 - Floating chatbot on every page: answers come from the `BotAnswer` table, managed in the admin (only approved answers, each for guests, users or everyone), using keyword and close-match search
 - First page with doses left today, your next appointment and a tip of the day
@@ -39,7 +27,6 @@ A Django web app where each user keeps a list of their medicines, sees today's d
 ### Coming next
 
 - Manual schedule: add your own doses
-- Arabic and English, with right-to-left support
 
 ## How the schedule works
 
@@ -52,9 +39,9 @@ Marking a dose as taken lowers the stock by `dose_amount`, once. If the medicine
 
 ## Tech stack
 
-- Python 3 and Django
+- Python 3 and Django, with Django's translation system for English and Arabic (`locale/ar`)
 - SQLite
-- HTML and CSS (rem units, responsive, no framework)
+- HTML and CSS (rem units, responsive, CSS variables for the light and dark themes, no framework)
 - `python-dotenv` for settings kept out of the code
 
 ## ERD
@@ -87,13 +74,14 @@ Relationships: one `User` has one `Profile`, many `Medicine`, many `Doctor` and 
 10. As a user, I want to add, edit and delete appointments with the doctor's name, time and place, so that I do not forget them.
 11. As a user, I want to see my next appointment and a calendar of all my appointments, so that I know what is coming up.
 12. As a user, I want to see short tips on the first page, so that I feel supported when I am unwell.
-13. (Planned) As a user, I want to use the site in Arabic or English, so that I understand everything.
+13. As a user, I want to use the site in Arabic or English, so that I understand everything.
 14. As a user, I want to see only my own data, and to be sent to the login page if I am not logged in, so that my health information stays private.
 15. As a user, I want the site to work on my PC and on my phone, so that I can use it anywhere.
 16. As a user, I want to save my doctors and pick one when I add an appointment, so that I do not retype their name.
 17. As an older user, I want a larger interface, so that I can read it easily.
 18. As a user, I want to ask a chatbot how to use the app, so that I get quick help.
 19. As an admin, I want to write and approve the chatbot answers in the admin site, so that I control what it says.
+20. As a user, I want a dark mode, so that the site is easy on my eyes at night.
 
 ## Getting started
 
@@ -151,7 +139,7 @@ python manage.py test
 - phone app
 - PDF export reports to the doctor
 - Family accounts
-- More languages
+- More languages besides English and Arabic
 
 ## Author
 

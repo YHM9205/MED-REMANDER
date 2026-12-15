@@ -1,19 +1,21 @@
 {% extends 'base.html' %}
+{% load i18n %}
 
 {% block content %}
+  {% get_current_language_bidi as BIDI %}
   <section class="calendar-page">
     <header class="calendar-header">
       <div>
-        <p class="medicine-eyebrow">YOUR SCHEDULE</p>
-        <h1>Appointments calendar</h1>
+        <p class="medicine-eyebrow">{% trans "YOUR SCHEDULE" %}</p>
+        <h1>{% trans "Appointments calendar" %}</h1>
       </div>
-      <a class="button" href="{% url 'appointment-create' %}">Add appointment</a>
+      <a class="button" href="{% url 'appointment-create' %}">{% trans "Add appointment" %}</a>
     </header>
 
     <div class="calendar-month-navigation">
-      <a href="{% url 'calendar-month' prev.0 prev.1 %}" aria-label="Previous month">&larr;</a>
-      <h2>{{ month_name }} {{ year }}</h2>
-      <a href="{% url 'calendar-month' next.0 next.1 %}" aria-label="Next month">&rarr;</a>
+      <a href="{% url 'calendar-month' prev.0 prev.1 %}" aria-label="{% trans "Previous month" %}">{% if BIDI %}&rarr;{% else %}&larr;{% endif %}</a>
+      <h2>{{ month_date|date:"F Y" }}</h2>
+      <a href="{% url 'calendar-month' next.0 next.1 %}" aria-label="{% trans "Next month" %}">{% if BIDI %}&larr;{% else %}&rarr;{% endif %}</a>
     </div>
 
     {% include 'partials/calendar_grid.html' %}

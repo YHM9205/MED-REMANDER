@@ -1,0 +1,453 @@
+# Arabic translation for MED-Reminder.
+msgid ""
+msgstr ""
+"Project-Id-Version: MED-Reminder\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+
+msgid "Home"
+msgstr "الرئيسية"
+
+msgid "Today"
+msgstr "اليوم"
+
+msgid "Medicines"
+msgstr "الأدوية"
+
+msgid "History"
+msgstr "السجل"
+
+msgid "Appointments"
+msgstr "المواعيد"
+
+msgid "Calendar"
+msgstr "التقويم"
+
+msgid "Doctors"
+msgstr "الأطباء"
+
+msgid "Logout"
+msgstr "تسجيل الخروج"
+
+msgid "Login"
+msgstr "تسجيل الدخول"
+
+msgid "Sign Up"
+msgstr "إنشاء حساب"
+
+msgid "Switch between light and dark mode"
+msgstr "التبديل بين الوضع الفاتح والداكن"
+
+msgid "Hello, %(name)s"
+msgstr "مرحباً %(name)s"
+
+msgid "Good to see you. Here is how today looks."
+msgstr "سعيدون برؤيتك. هذا ما ينتظرك اليوم."
+
+msgid "See today's doses"
+msgstr "عرض جرعات اليوم"
+
+msgid "Nothing left to take today. Rest easy."
+msgstr "لا شيء متبقٍ لك اليوم. ارتح بالك."
+
+msgid "Next appointment"
+msgstr "الموعد القادم"
+
+msgid "Nothing scheduled right now."
+msgstr "لا يوجد شيء مجدول حالياً."
+
+msgid "All appointments"
+msgstr "كل المواعيد"
+
+msgid "Sign Out"
+msgstr "تسجيل الخروج"
+
+msgid "Welcome to MED-Reminder"
+msgstr "أهلاً بك في MED-Reminder"
+
+msgid "A calm place to keep track of your medicines, so there is one less thing to remember."
+msgstr "مكان هادئ لمتابعة أدويتك، ليخفّ عنك عبء تذكّرها."
+
+msgid "Sign In"
+msgstr "تسجيل الدخول"
+
+msgid "Tip of the day"
+msgstr "نصيحة اليوم"
+
+msgid "Today's doses"
+msgstr "جرعات اليوم"
+
+msgid "Taken, well done"
+msgstr "تم، أحسنت"
+
+msgid "Taken"
+msgstr "تم أخذها"
+
+msgid "No doses today. Enjoy the day."
+msgstr "لا جرعات اليوم. استمتع بيومك."
+
+msgid "Dose history"
+msgstr "سجل الجرعات"
+
+msgid "A look back at your doses. A missed one here and there happens to everyone."
+msgstr "نظرة على جرعاتك السابقة. نسيان جرعة بين وقت وآخر يحدث للجميع."
+
+msgid "Not marked as taken"
+msgstr "لم تُسجَّل كمأخوذة"
+
+msgid "Nothing here yet. Your doses will show up as you go."
+msgstr "لا شيء هنا بعد. ستظهر جرعاتك هنا مع الوقت."
+
+msgid "My appointments"
+msgstr "مواعيدي"
+
+msgid "Add appointment"
+msgstr "إضافة موعد"
+
+msgid "Edit"
+msgstr "تعديل"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "No appointments yet. Add one here so you do not have to keep it in your head."
+msgstr "لا توجد مواعيد بعد. أضف موعداً هنا حتى لا تضطر لحمله في رأسك."
+
+msgid "Appointment"
+msgstr "موعد"
+
+msgid "Fill in what you know. You can change it later."
+msgstr "املأ ما تعرفه. يمكنك التعديل لاحقاً."
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "Back to list"
+msgstr "العودة إلى القائمة"
+
+msgid "Delete appointment"
+msgstr "حذف الموعد"
+
+msgid "Delete the appointment with %(doctor)s? You can always add it again."
+msgstr "هل تريد حذف الموعد مع %(doctor)s؟ يمكنك إضافته مجدداً في أي وقت."
+
+msgid "Yes, delete"
+msgstr "نعم، احذف"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "My doctors"
+msgstr "أطبائي"
+
+msgid "Add doctor"
+msgstr "إضافة طبيب"
+
+msgid "No doctors yet. Add the people who look after you, and pick them when you book an appointment."
+msgstr "لا يوجد أطباء بعد. أضف من يعتني بصحتك، واختره عند حجز موعد."
+
+msgid "Doctor"
+msgstr "طبيب"
+
+msgid "Only the name is needed. You can add the rest whenever you like."
+msgstr "الاسم وحده يكفي. يمكنك إضافة الباقي متى شئت."
+
+msgid "Delete doctor"
+msgstr "حذف الطبيب"
+
+msgid "Remove %(name)s from your doctors? Your appointments stay in your list."
+msgstr "هل تريد إزالة %(name)s من أطبائك؟ ستبقى مواعيدك في قائمتك."
+
+msgid "Dosage"
+msgstr "التركيز"
+
+msgid "Left in stock"
+msgstr "المتبقي في المخزون"
+
+msgid "Days of supply left"
+msgstr "أيام تكفيها الكمية المتبقية"
+
+msgid "Each dose"
+msgstr "كل جرعة"
+
+msgid "Doses per day"
+msgstr "الجرعات في اليوم"
+
+msgid "Schedule mode"
+msgstr "نمط الجدولة"
+
+msgid "Starts"
+msgstr "يبدأ في"
+
+msgid "Notes"
+msgstr "ملاحظات"
+
+msgid "Back"
+msgstr "رجوع"
+
+msgid "Medicine"
+msgstr "دواء"
+
+msgid "Take your time. You can change any of this later."
+msgstr "خذ وقتك. يمكنك تعديل أي شيء لاحقاً."
+
+msgid "Delete %(name)s?"
+msgstr "حذف %(name)s؟"
+
+msgid "This also deletes its dose history and cannot be undone."
+msgstr "سيحذف هذا سجل جرعاته أيضاً ولا يمكن التراجع عنه."
+
+msgid "It only removes the medicine from this app. It does not change your treatment, so if you are unsure about stopping, ask your doctor or pharmacist."
+msgstr "هذا يزيل الدواء من التطبيق فقط ولا يغيّر علاجك. إذا لم تكن متأكداً من التوقف عنه، فاسأل طبيبك أو الصيدلي."
+
+msgid "LOOKING AFTER YOURSELF"
+msgstr "اعتنِ بنفسك"
+
+msgid "My medicines"
+msgstr "أدويتي"
+
+msgid "Everything you take, in one place, so you do not have to hold it all in your head."
+msgstr "كل ما تتناوله في مكان واحد، فلا تحتاج أن تحمله كله في رأسك."
+
+msgid "Add medicine"
+msgstr "إضافة دواء"
+
+msgid "Refill soon"
+msgstr "يحتاج تعبئة قريباً"
+
+msgid "Well stocked"
+msgstr "مخزونه جيد"
+
+msgid "Stock remaining"
+msgstr "المخزون المتبقي"
+
+msgid "Estimated supply"
+msgstr "تكفي لنحو"
+
+msgid "days"
+msgstr "أيام"
+
+msgid "%(amount)s %(unit)s per dose"
+msgstr "%(amount)s %(unit)s في كل جرعة"
+
+msgid "%(times)s per day"
+msgstr "%(times)s في اليوم"
+
+msgid "View details"
+msgstr "عرض التفاصيل"
+
+msgid "Nothing here yet"
+msgstr "لا شيء هنا بعد"
+
+msgid "Add your first medicine and the app will keep track of the doses for you."
+msgstr "أضف أول دواء وسيتولى التطبيق متابعة جرعاتك عنك."
+
+msgid "Add your first medicine"
+msgstr "أضف أول دواء"
+
+msgid "Welcome back"
+msgstr "أهلاً بعودتك"
+
+msgid "Log in"
+msgstr "دخول"
+
+msgid "No account yet?"
+msgstr "ليس لديك حساب بعد؟"
+
+msgid "Sign up"
+msgstr "أنشئ حساباً"
+
+msgid "Create your account"
+msgstr "أنشئ حسابك"
+
+msgid "It takes a minute, and what you add stays private to you."
+msgstr "يستغرق دقيقة، وما تضيفه يبقى خاصاً بك."
+
+msgid "Create account"
+msgstr "إنشاء الحساب"
+
+msgid "Already have an account?"
+msgstr "لديك حساب بالفعل؟"
+
+msgid "YOUR SCHEDULE"
+msgstr "جدولك"
+
+msgid "Appointments calendar"
+msgstr "تقويم المواعيد"
+
+msgid "Previous month"
+msgstr "الشهر السابق"
+
+msgid "Next month"
+msgstr "الشهر التالي"
+
+msgid "Mon"
+msgstr "اثن"
+
+msgid "Tue"
+msgstr "ثلا"
+
+msgid "Wed"
+msgstr "أرب"
+
+msgid "Thu"
+msgstr "خمي"
+
+msgid "Fri"
+msgstr "جمع"
+
+msgid "Sat"
+msgstr "سبت"
+
+msgid "Sun"
+msgstr "أحد"
+
+msgid "Open the chat"
+msgstr "فتح المحادثة"
+
+msgid "Ask me anything about the app"
+msgstr "اسألني عن أي شيء في التطبيق"
+
+msgid "Send"
+msgstr "إرسال"
+
+msgid "Hi, I'm here if you need a hand with your medicines or appointments."
+msgstr "أهلاً! أنا هنا إن احتجت مساعدة في أدويتك أو مواعيدك."
+
+msgid "Please write a message."
+msgstr "اكتب رسالة من فضلك."
+
+msgid "Birth date"
+msgstr "تاريخ الميلاد"
+
+msgid "Date and time"
+msgstr "التاريخ والوقت"
+
+msgid "Clinic or hospital"
+msgstr "العيادة أو المستشفى"
+
+msgid "Name"
+msgstr "الاسم"
+
+msgid "Specialty"
+msgstr "التخصص"
+
+msgid "Contact info"
+msgstr "بيانات التواصل"
+
+msgid "Medicine name"
+msgstr "اسم الدواء"
+
+msgid "Strength"
+msgstr "التركيز"
+
+msgid "Unit"
+msgstr "الوحدة"
+
+msgid "Amount in the box (total)"
+msgstr "الكمية في العلبة (الإجمالي)"
+
+msgid "Amount per dose"
+msgstr "الكمية في كل جرعة"
+
+msgid "Start date"
+msgstr "تاريخ البدء"
+
+msgid "First dose time"
+msgstr "وقت أول جرعة"
+
+msgid "Notes (what it is for)"
+msgstr "ملاحظات (سبب استخدامه)"
+
+msgid "Example: 500 mg"
+msgstr "مثال: 500 ملغ"
+
+msgid "How much you have now. Example: 20"
+msgstr "كم لديك الآن. مثال: 20"
+
+msgid "How much you take each time. Usually 1."
+msgstr "كم تتناول في كل مرة. غالباً 1."
+
+msgid "Example: 2 means every 12 hours."
+msgstr "مثال: 2 تعني كل 12 ساعة."
+
+msgid "The time of your first dose each day."
+msgstr "وقت أول جرعة كل يوم."
+
+msgid "Must be at least 1."
+msgstr "يجب ألا يقل عن 1."
+
+msgid "The box has less than one dose."
+msgstr "العلبة فيها أقل من جرعة واحدة."
+
+msgid "tablet(s)"
+msgstr "حبة"
+
+msgid "capsule(s)"
+msgstr "كبسولة"
+
+msgid "ml"
+msgstr "مل"
+
+msgid "drop(s)"
+msgstr "قطرة"
+
+msgid "spoon(s)"
+msgstr "ملعقة"
+
+msgid "puff(s)"
+msgstr "بخّة"
+
+msgid "injection(s)"
+msgstr "حقنة"
+
+msgid "Auto"
+msgstr "تلقائي"
+
+msgid "Manual"
+msgstr "يدوي"
+
+msgid "Drink water with your medicine unless your doctor says otherwise."
+msgstr "اشرب الماء مع دوائك ما لم يخبرك طبيبك بغير ذلك."
+
+msgid "Keep your medicines in a cool, dry place, away from direct sun."
+msgstr "احفظ أدويتك في مكان بارد وجاف بعيداً عن الشمس المباشرة."
+
+msgid "Rest is part of getting better. Try to sleep early tonight."
+msgstr "الراحة جزء من التعافي. حاول أن تنام مبكراً الليلة."
+
+msgid "Take your medicine at the same time every day, it becomes a habit."
+msgstr "تناول دواءك في الوقت نفسه كل يوم، فيصبح عادة."
+
+msgid "Never stop an antibiotic early, even if you feel better."
+msgstr "لا توقف المضاد الحيوي مبكراً حتى لو شعرت بالتحسن."
+
+msgid "A short walk can lift your mood and your energy."
+msgstr "مشي قصير قد يرفع مزاجك وطاقتك."
+
+msgid "Write down any question for your doctor before the appointment."
+msgstr "دوّن أي سؤال لطبيبك قبل الموعد."
+
+msgid "Missed a dose? It happens to everyone. If you are unsure what to do next, ask your pharmacist."
+msgstr "فاتتك جرعة؟ يحدث هذا مع الجميع. إن لم تكن متأكداً مما تفعله بعدها، فاسأل الصيدلي."
+
+msgid "Taking your medicine today is already a good day of looking after yourself."
+msgstr "تناولك لدوائك اليوم هو بحد ذاته يوم جيد من العناية بنفسك."
+
+msgid "Feeling tired of taking medicine every day is common. Telling someone you trust can make it lighter."
+msgstr "الشعور بالتعب من تناول الدواء كل يوم أمر شائع. الحديث مع شخص تثق به قد يخفف عنك."
+
+msgid "Getting better is rarely a straight line. A slow day does not undo your progress."
+msgstr "التعافي نادراً ما يكون خطاً مستقيماً. يوم بطيء لا يلغي تقدمك."
+
+msgid "You have <strong>%(counter)s</strong> dose left today. One at a time is fine."
+msgid_plural "You have <strong>%(counter)s</strong> doses left today. One at a time is fine."
+msgstr[0] "لا جرعات متبقية لك اليوم."
+msgstr[1] "تبقّت لك جرعة واحدة اليوم. خذها على مهلك."
+msgstr[2] "تبقّت لك جرعتان اليوم. خذهما على مهلك، واحدة بعد الأخرى."
+msgstr[3] "تبقّت لك <strong>%(counter)s</strong> جرعات اليوم. خذها على مهلك، واحدة بعد الأخرى."
+msgstr[4] "تبقّت لك <strong>%(counter)s</strong> جرعة اليوم. خذها على مهلك، واحدة بعد الأخرى."
+msgstr[5] "تبقّت لك <strong>%(counter)s</strong> جرعة اليوم. خذها على مهلك، واحدة بعد الأخرى."

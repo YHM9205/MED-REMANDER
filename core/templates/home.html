@@ -1,44 +1,46 @@
 {% extends 'base.html' %}
+{% load i18n %}
 
 {% block content %}
   {% if user.is_authenticated %}
-    <h1>Hello, {{ user.username }}</h1>
+    <h1>{% blocktrans with name=user.username %}Hello, {{ name }}{% endblocktrans %}</h1>
+    <p>{% trans "Good to see you. Here is how today looks." %}</p>
 
     <div class="card">
-      <h2>Today</h2>
+      <h2>{% trans "Today" %}</h2>
       {% if doses_left %}
-        <p>You have <strong>{{ doses_left }}</strong> dose{{ doses_left|pluralize }} left to take today.</p>
-        <a href="{% url 'today' %}"><button type="button">See today's doses</button></a>
+        <p>{% blocktrans count counter=doses_left %}You have <strong>{{ counter }}</strong> dose left today. One at a time is fine.{% plural %}You have <strong>{{ counter }}</strong> doses left today. One at a time is fine.{% endblocktrans %}</p>
+        <a href="{% url 'today' %}"><button type="button">{% trans "See today's doses" %}</button></a>
       {% else %}
-        <p>No doses left for today.</p>
+        <p>{% trans "Nothing left to take today. Rest easy." %}</p>
       {% endif %}
     </div>
 
     <div class="card">
-      <h2>Next appointment</h2>
+      <h2>{% trans "Next appointment" %}</h2>
       {% if next_appointment %}
         <p><strong>{{ next_appointment.doctor }}</strong><br>
           {{ next_appointment.appointment_time|date:"D j M Y, H:i" }}<br>
           {{ next_appointment.location }}</p>
       {% else %}
-        <p>No upcoming appointments.</p>
+        <p>{% trans "Nothing scheduled right now." %}</p>
       {% endif %}
-      <a href="{% url 'appointment-list' %}"><button type="button">All appointments</button></a>
+      <a href="{% url 'appointment-list' %}"><button type="button">{% trans "All appointments" %}</button></a>
     </div>
 
     <form action="{% url 'logout' %}" method="post">
       {% csrf_token %}
-      <button type="submit">Sign Out</button>
+      <button type="submit">{% trans "Sign Out" %}</button>
     </form>
   {% else %}
-    <h1>Welcome to MED-Reminder</h1>
-    <p>Keep track of your medications.</p>
-    <a href="{% url 'login' %}"><button type="button">Sign In</button></a>
-    <a href="{% url 'signup' %}"><button type="button">Sign Up</button></a>
+    <h1>{% trans "Welcome to MED-Reminder" %}</h1>
+    <p>{% trans "A calm place to keep track of your medicines, so there is one less thing to remember." %}</p>
+    <a href="{% url 'login' %}"><button type="button">{% trans "Sign In" %}</button></a>
+    <a href="{% url 'signup' %}"><button type="button">{% trans "Sign Up" %}</button></a>
   {% endif %}
 
   <div class="card tip">
-    <h2>Tip of the day</h2>
+    <h2>{% trans "Tip of the day" %}</h2>
     <p>{{ tip }}</p>
   </div>
 {% endblock %}

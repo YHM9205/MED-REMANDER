@@ -1,0 +1,57 @@
+[33m5a99397[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m fixing the ChatBot scripts
+[33m2d3e59a[m Add seed_bot command with default chatbot answers
+[33mceb0490[m Add doctor pages, floating chatbot widget and styles
+[33m38b6e7c[m Add doctor CRUD, chatbot endpoint and age-based experience
+[33m83251c8[m Add Doctor, Profile and BotAnswer models with migrations
+[33m0ca9cbe[m Update tests for doctor ownership
+[33m638054a[m Register new models in admin and add age-based experience
+[33m6c8c269[m Add doctor pages, chatbot widget and navbar updates
+[33m62aaf7b[m Add doctor CRUD, birth-date signup and chatbot view
+[33mc52cc37[m Add Doctor, Profile and BotAnswer models with migrations
+[33m9a4be96[m update
+[33m2b4c575[m Link appointments to doctors and update tests
+[33mdef79c5[m Add Profile and Doctor models
+[33m90c7f51[m adding user info's to add some feachers
+[33ma716e15[m Keep logo in navbar only and add spacing
+[33m78a957e[m Keep logo in navbar
+[33m9fb8581[m Match Django version in requirements
+[33m4a63f99[m Style home page cards and update README
+[33m4ace2fc[m Add next appointment, doses left and daily tip to home view
+[33m7cc2d61[m Add logo, favicon and logo-based colors
+[33m5bd1b62[m Update README with logo
+[33md222a05[m Add updated ERD
+[33m7bbbefe[m Fix .gitignore
+[33m57f2294[m Add tests for ownership, schedule and taking doses
+[33m40c5863[m Stop tracking .brud tool folder
+[33m542ce04[m Load secret key and debug flag from .env
+[33me3cfea0[m Add stylesheet and responsive navbar
+[33m87d65db[m Add appointments with list, create, edit and delete
+[33m3c1c67d[m Add appointments with list, create, edit and delete
+[33mef90444[m Add dose history page
+[33mf96b355[m Add dose history page
+[33mcaf50c4[m Add low stock warning to medicine list
+[33m1fc358a[m clarify med'sform labels and validate dose's
+[33m063c63e[m Add mark-as-taken view that lowers stock
+[33md48c2cd[m Add mark-as-taken view that lowers stock
+[33m4139a83[m Generate doses when a medicine is saved and add today's doses page
+[33m471792c[m Generate doses when a medicine is saved and add today's doses page
+[33mf24d19d[m Add build_schedule service
+[33m05196d4[m Add detail and delete templates, list links
+[33m3a6b98b[m Add MedicineForm and owner-restricted detail, update, delete views
+[33m1828c0a[m Add medicine list page
+[33m829430f[m Add days_left, improve admin with inlines and filters
+[33m00adbbd[m Add days_left property to Medicine
+[33m1e5547f[m Improve admin with inlines, filters and columns
+[33m24404af[m Add Appointment migration
+[33m2050425[m Add Appointment model
+[33m4af96c1[m Implement DoseLog model and migration
+[33m998580e[m Add DoseLog model
+[33mc7fa7a5[m Add Medicine model
+[33m1a98aa5[m Add sign up and login pages
+[33m4faf9d6[m Add base template, home page and URL routing
+[33m726e862[m Clean settings, register core app, set Bahrain timezone
+[33ma7e633d[m Register core app
+[33mf6622ed[m Fix .gitignore patterns
+[33m4ed4adf[m Ignore venv and pycache
+[33maa11083[m Add requirements.txt
+[33mcf665d7[m Initial Django project setup

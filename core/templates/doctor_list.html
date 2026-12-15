@@ -1,15 +1,16 @@
 {% extends 'base.html' %}
+{% load i18n %}
 
 {% block content %}
-  <h1>My Doctors</h1>
-  <p><a href="{% url 'doctor-create' %}">+ Add doctor</a></p>
+  <h1>{% trans "My doctors" %}</h1>
+  <p><a href="{% url 'doctor-create' %}">+ {% trans "Add doctor" %}</a></p>
   {% for d in object_list %}
     <p>
       <b>{{ d.name }}</b> - {{ d.specialty }} - {{ d.contact_info }}
-      | <a href="{% url 'doctor-update' d.pk %}">Edit</a>
-      | <a href="{% url 'doctor-delete' d.pk %}">Delete</a>
+      | <a href="{% url 'doctor-update' d.pk %}">{% trans "Edit" %}</a>
+      | <a href="{% url 'doctor-delete' d.pk %}">{% trans "Delete" %}</a>
     </p>
   {% empty %}
-    <p>No doctors yet.</p>
+    <p>{% trans "No doctors yet. Add the people who look after you, and pick them when you book an appointment." %}</p>
   {% endfor %}
 {% endblock %}

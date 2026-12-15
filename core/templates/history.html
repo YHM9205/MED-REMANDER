@@ -1,13 +1,15 @@
 {% extends 'base.html' %}
+{% load i18n %}
 
 {% block content %}
-  <h1>Dose history</h1>
+  <h1>{% trans "Dose history" %}</h1>
+  <p>{% trans "A look back at your doses. A missed one here and there happens to everyone." %}</p>
   {% for d in doses %}
     <p>
       {{ d.scheduled_time|date:"d M Y, H:i" }} - <b>{{ d.medicine.name }}</b>
-      {% if d.taken %}✔ Taken{% else %}<span style="color:red">✘ Missed</span>{% endif %}
+      {% if d.taken %}✔ {% trans "Taken" %}{% else %}<span class="muted-warning">{% trans "Not marked as taken" %}</span>{% endif %}
     </p>
   {% empty %}
-    <p>No history yet.</p>
+    <p>{% trans "Nothing here yet. Your doses will show up as you go." %}</p>
   {% endfor %}
 {% endblock %}

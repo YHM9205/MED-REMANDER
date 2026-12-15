@@ -1,0 +1,19 @@
+{
+  "exclude": [
+    "venv",
+    "**/__pycache__",
+    "**/migrations"
+  ],
+  "reportAttributeAccessIssue": "none",
+  "reportIndexIssue": "none",
+  "reportArgumentType": "none",
+  "reportOptionalMemberAccess": "none",
+  "reportCallIssue": "none",
+  "reportOptionalSubscript": "none",
+  "reportGeneralTypeIssues": "none",
+  "reportOperatorIssue": "none",
+  "reportIncompatibleMethodOverride": "none",
+  "reportIncompatibleVariableOverride": "none",
+  "reportReturnType": "none",
+  "reportAssignmentType": "none"
+}
