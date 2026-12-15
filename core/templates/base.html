@@ -20,6 +20,7 @@
           <a href="{% url 'medicine-list' %}">Medicines</a>
           <a href="{% url 'history' %}">History</a>
           <a href="{% url 'appointment-list' %}">Appointments</a>
+          <a href="{% url 'calendar' %}">Calendar</a>
           <a href="{% url 'doctor-list' %}">Doctors</a>
           <form action="{% url 'logout' %}" method="post" class="nav-logout">
             {% csrf_token %}

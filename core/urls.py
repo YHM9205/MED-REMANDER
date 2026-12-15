@@ -7,18 +7,46 @@ urlpatterns = [
     path('medicines/', views.MedicineList.as_view(), name='medicine-list'),
     path('medicines/add/', views.MedicineCreate.as_view(), name='medicine-create'),
     path('medicines/<int:pk>/', views.MedicineDetail.as_view(), name='medicine-detail'),
-    path('medicines/<int:pk>/edit/', views.MedicineUpdate.as_view(), name='medicine-update'),
-    path('medicines/<int:pk>/delete/', views.MedicineDelete.as_view(), name='medicine-delete'),
+    path(
+        'medicines/<int:pk>/edit/',
+        views.MedicineUpdate.as_view(),
+        name='medicine-update',
+    ),
+    path(
+        'medicines/<int:pk>/delete/',
+        views.MedicineDelete.as_view(),
+        name='medicine-delete',
+    ),
     path('today/', views.TodayDoses.as_view(), name='today'),
     path('doses/<int:pk>/take/', views.take_dose, name='dose-take'),
     path('history/', views.DoseHistory.as_view(), name='history'),
     path('appointments/', views.AppointmentList.as_view(), name='appointment-list'),
-    path('appointments/add/', views.AppointmentCreate.as_view(), name='appointment-create'),
-    path('appointments/<int:pk>/edit/', views.AppointmentUpdate.as_view(), name='appointment-update'),
-    path('appointments/<int:pk>/delete/', views.AppointmentDelete.as_view(), name='appointment-delete'),
+    path(
+        'appointments/add/',
+        views.AppointmentCreate.as_view(),
+        name='appointment-create',
+    ),
+    path(
+        'appointments/<int:pk>/edit/',
+        views.AppointmentUpdate.as_view(),
+        name='appointment-update',
+    ),
+    path(
+        'appointments/<int:pk>/delete/',
+        views.AppointmentDelete.as_view(),
+        name='appointment-delete',
+    ),
     path('doctors/', views.DoctorList.as_view(), name='doctor-list'),
     path('doctors/add/', views.DoctorCreate.as_view(), name='doctor-create'),
     path('doctors/<int:pk>/edit/', views.DoctorUpdate.as_view(), name='doctor-update'),
-    path('doctors/<int:pk>/delete/', views.DoctorDelete.as_view(), name='doctor-delete'),
-    path("chatbot/", views.chatbot, name="chatbot"),
+    path(
+        'doctors/<int:pk>/delete/', views.DoctorDelete.as_view(), name='doctor-delete'
+    ),
+    path('chatbot/', views.chatbot, name='chatbot'),
+    path('calendar/', views.calendar_view, name='calendar'),
+    path(
+        'calendar/<int:year>/<int:month>/',
+        views.calendar_view,
+        name='calendar-month',
+    ),
 ]

@@ -1,8 +1,9 @@
+import calendar
 from difflib import SequenceMatcher
 
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils import timezone
@@ -49,6 +50,44 @@ class SignUp(CreateView):
     form_class = SignUpForm
     template_name = 'registration/signup.html'
     success_url = reverse_lazy('login')
+
+
+@login_required
+def calendar_view(request, year=None, month=None):
+    today = timezone.localdate()
+    year = today.year if year is None else year
+    month = today.month if month is None else month
+    if not 1 <= year <= 9999 or not 1 <= month <= 12:
+        raise Http404('Calendar month does not exist.')
+
+    weeks = calendar.Calendar(firstweekday=calendar.MONDAY).monthdatescalendar(year, month)
+    appointments_by_day = {}
+    appointments = Appointment.objects.filter(
+        owner=request.user,
+        appointment_time__year=year,
+        appointment_time__month=month,
+    ).select_related('doctor').order_by('appointment_time')
+    for appointment in appointments:
+        appointment_day = timezone.localtime(appointment.appointment_time).date()
+        appointments_by_day.setdefault(appointment_day, []).append(appointment)
+
+    rows = [
+        [(day, appointments_by_day.get(day, [])) for day in week]
+        for week in weeks
+    ]
+    previous_month = (year, month - 1) if month > 1 else (year - 1, 12)
+    next_month = (year, month + 1) if month < 12 else (year + 1, 1)
+
+    return render(request, 'calendar.html', {
+        'rows': rows,
+        'year': year,
+        'month': month,
+        'month_name': calendar.month_name[month],
+        'weekdays': calendar.day_abbr,
+        'today': today,
+        'prev': previous_month,
+        'next': next_month,
+    })
 
 
 class OwnedMedicineMixin(LoginRequiredMixin):

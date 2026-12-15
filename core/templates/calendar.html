@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <section class="calendar-page">
+    <header class="calendar-header">
+      <div>
+        <p class="medicine-eyebrow">YOUR SCHEDULE</p>
+        <h1>Appointments calendar</h1>
+      </div>
+      <a class="button" href="{% url 'appointment-create' %}">Add appointment</a>
+    </header>
+
+    <div class="calendar-month-navigation">
+      <a href="{% url 'calendar-month' prev.0 prev.1 %}" aria-label="Previous month">&larr;</a>
+      <h2>{{ month_name }} {{ year }}</h2>
+      <a href="{% url 'calendar-month' next.0 next.1 %}" aria-label="Next month">&rarr;</a>
+    </div>
+
+    {% include 'partials/calendar_grid.html' %}
+  </section>
+{% endblock %}

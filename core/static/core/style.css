@@ -88,3 +88,132 @@ html.big-ui { font-size: 125%; }
 #chatbot-messages .msg.bot { align-self: flex-start; background: #eef2f5; color: #222; }
 #chatbot-form { display: flex; gap: .4rem; padding: .5rem; border-top: 1px solid #ddd; margin: 0; }
 #chatbot-form input { flex: 1; min-width: 0; }
+
+/* medicine list */
+.medicine-page { --medicine-line: #e5ebf0; }
+.medicine-page-header {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem;
+  margin: 0 0 1.5rem; padding: 1.5rem;
+  background: linear-gradient(135deg, #fff 0%, #edf5f8 100%);
+  border: 1px solid var(--medicine-line); border-radius: 1rem;
+}
+.medicine-eyebrow {
+  margin: 0 0 .35rem; color: var(--blue); font-size: .72rem;
+  font-weight: 800; letter-spacing: .12em;
+}
+.medicine-page-header h1 { margin-bottom: .2rem; }
+.medicine-intro { margin: 0; color: #5d6b77; }
+.medicine-add-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  flex-shrink: 0; padding: .7rem 1rem; text-decoration: none; font-weight: 700;
+  box-shadow: 0 4px 12px rgba(31, 95, 139, .18);
+}
+.medicine-add-button span { font-size: 1.2rem; line-height: 1; }
+.medicine-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.medicine-card {
+  min-width: 0; padding: 1.2rem; background: #fff;
+  border: 1px solid var(--medicine-line); border-radius: .85rem;
+  box-shadow: 0 4px 14px rgba(31, 41, 51, .045);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.medicine-card:hover {
+  transform: translateY(-2px); border-color: #c9d8e2;
+  box-shadow: 0 10px 24px rgba(31, 41, 51, .09);
+}
+.medicine-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
+.medicine-card-heading h2 { margin: 0; font-size: 1.2rem; line-height: 1.3; }
+.medicine-card-heading h2 a { color: var(--blue-dark); text-decoration: none; }
+.medicine-card-heading h2 a:hover { text-decoration: underline; }
+.medicine-dosage { margin: .25rem 0 0; color: #687783; }
+.stock-badge {
+  display: inline-flex; align-items: center; flex-shrink: 0; padding: .25rem .6rem;
+  color: #246746; background: #e8f5ed; border-radius: 999px;
+  font-size: .75rem; font-weight: 750;
+}
+.stock-badge-low { color: #8a431e; background: #fff1df; }
+.medicine-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin: 1.1rem 0 .8rem; }
+.medicine-stat { padding: .7rem .8rem; background: #f6f8fa; border-radius: .6rem; }
+.medicine-stat span { display: block; color: #687783; font-size: .78rem; }
+.medicine-stat strong { display: block; margin-top: .15rem; color: var(--text); font-size: 1.2rem; }
+.medicine-stat small { color: #687783; font-size: .78rem; font-weight: 500; }
+.medicine-routine { min-height: 1.6em; color: #51616e; font-size: .88rem; }
+.medicine-routine span { padding: 0 .25rem; color: #9aa6af; }
+.medicine-card-actions {
+  display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+  padding-top: .8rem; border-top: 1px solid #edf0f2; font-size: .88rem;
+}
+.medicine-card-actions a { text-decoration: none; font-weight: 650; }
+.medicine-card-actions a:hover { text-decoration: underline; }
+.medicine-card-actions > div { display: flex; gap: .85rem; }
+.medicine-card-actions .medicine-details-link { color: var(--blue); }
+.medicine-card-actions .medicine-delete-link { color: var(--red); }
+.medicine-empty-state {
+  padding: 3rem 1.5rem; text-align: center; background: #fff;
+  border: 1px dashed #cbd6de; border-radius: 1rem;
+}
+.medicine-empty-icon {
+  display: grid; place-items: center; width: 3rem; height: 3rem;
+  margin: 0 auto .8rem; color: var(--blue); background: #edf5f8;
+  border-radius: 50%; font-size: 1.8rem; font-weight: 400;
+}
+.medicine-empty-state h2 { margin: 0 0 .35rem; color: var(--blue-dark); font-size: 1.2rem; }
+.medicine-empty-state p { margin: 0 0 1rem; color: #687783; }
+
+@media (max-width: 40rem) {
+  .medicine-page-header { align-items: flex-start; flex-direction: column; padding: 1.2rem; }
+  .medicine-grid { grid-template-columns: 1fr; }
+  .medicine-card { padding: 1rem; }
+}
+
+/* appointment calendar */
+.calendar-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  margin-bottom: 1rem;
+}
+.calendar-header h1 { margin: 0; }
+.calendar-header .button { text-decoration: none; font-weight: 700; }
+.calendar-month-navigation {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: .75rem; padding: .65rem .85rem;
+  background: #fff; border: 1px solid #e5ebf0; border-radius: .75rem;
+}
+.calendar-month-navigation h2 { margin: 0; color: var(--blue-dark); font-size: 1.1rem; }
+.calendar-month-navigation a {
+  display: grid; place-items: center; width: 2.25rem; height: 2.25rem;
+  color: var(--blue-dark); background: #edf5f8; border-radius: 50%;
+  font-size: 1.25rem; text-decoration: none;
+}
+.calendar-weekdays, .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.calendar-weekdays { gap: .35rem; margin-bottom: .35rem; }
+.calendar-weekdays div { padding: .4rem; color: #687783; text-align: center; font-size: .78rem; font-weight: 700; }
+.calendar-grid { gap: .35rem; }
+.calendar-day {
+  min-width: 0; min-height: 7rem; padding: .5rem;
+  background: #fff; border: 1px solid #e5ebf0; border-radius: .55rem;
+}
+.calendar-day-today { border: 2px solid var(--blue); background: #f3f9fc; }
+.calendar-day-outside { background: #f5f7f8; color: #9aa6af; }
+.calendar-day-number { display: block; margin-bottom: .35rem; font-size: .85rem; font-weight: 750; }
+.calendar-event {
+  display: block; overflow: hidden; margin-top: .25rem; padding: .25rem .35rem;
+  color: #174967; background: #e6f1f7; border-radius: .3rem;
+  font-size: .72rem; line-height: 1.3; text-decoration: none;
+  text-overflow: ellipsis;
+}
+.calendar-event time { font-weight: 750; }
+
+@media (max-width: 40rem) {
+  .calendar-header { align-items: flex-start; flex-direction: column; }
+  .calendar-weekdays, .calendar-grid { gap: .15rem; }
+  .calendar-weekdays div { padding: .25rem 0; font-size: .68rem; }
+  .calendar-day { min-height: 5rem; padding: .25rem; border-radius: .35rem; }
+  .calendar-day-number { margin-bottom: .2rem; font-size: .75rem; }
+  .calendar-event { padding: .2rem; font-size: .62rem; }
+}
+
+
+.grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: .1rem; }
+.cell { min-height: 6rem; border: 1px solid #ddd; padding: .3rem; }
+.other { opacity: .4; }
+.today { background: #eef; }
+.chip { font-size: .8rem; background: #e0f0ff; border-radius: .3rem; padding: .1rem .3rem; margin-top: .2rem; }
