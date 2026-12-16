@@ -49,9 +49,6 @@ class Medicine(models.Model):
     quantity = models.DecimalField(max_digits=7, decimal_places=2)
     dose_amount = models.DecimalField(max_digits=6, decimal_places=2, default=1)
 
-    def __str__(self):
-        return self.name
-
     UNIT_LABELS = {
         'tablet': _('tablet(s)'), 'capsule': _('capsule(s)'), 'ml': _('ml'),
         'drops': _('drop(s)'), 'spoon': _('spoon(s)'), 'puff': _('puff(s)'),
@@ -67,9 +64,12 @@ class Medicine(models.Model):
     def mode_label(self):
         return self.MODE_LABELS.get(self.schedule_mode, self.get_schedule_mode_display())
 
+    def __str__(self):
+        return self.name
+
     @property
     def days_left(self):
-        doses_left = self.quantity // (self.dose_amount or 1)
+        doses_left = self.quantity // max(self.dose_amount, 1)
         return int(doses_left // max(self.times_per_day, 1))
 
 

@@ -2,6 +2,8 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 from django.contrib.auth.forms import UserCreationForm
 from .models import Appointment, Doctor, Medicine, Profile
+from .forms import Profile 
+
 
 class SignUpForm(UserCreationForm):
     birth_date = forms.DateField(
@@ -15,6 +17,17 @@ class SignUpForm(UserCreationForm):
             user.save()
             Profile.objects.create(user=user, birth_date=self.cleaned_data['birth_date'])
         return user
+    
+class ProfileForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ['birth_date']
+        widgets = {
+            'birth_date': forms.DateInput(attrs={'type': 'date'}),
+        }
+        widgets = {
+            'birth_date': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d')}
+        
 
 
 class AppointmentForm(forms.ModelForm):

@@ -49,4 +49,6 @@ urlpatterns = [
         views.calendar_view,
         name='calendar-month',
     ),
+    path('profile/', views.ProfileUpdate.as_view(), name='profile'),
+    
 ]

@@ -13,13 +13,14 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
-from .forms import AppointmentForm, DoctorForm, MedicineForm, SignUpForm
+from .forms import AppointmentForm, DoctorForm, MedicineForm, ProfileForm, SignUpForm
 from .models import (
     Appointment,
     BotAnswer,
     Doctor,
     DoseLog,
     Medicine,
+    Profile,
     normalize_bot_text,
 )
 from .services import build_schedule
@@ -97,6 +98,15 @@ def calendar_view(request, year=None, month=None):
         'next': next_month,
     })
 
+
+class ProfileUpdate(LoginRequiredMixin, UpdateView):
+    form_class = ProfileForm
+    template_name = 'profile_form.html'
+    success_url = reverse_lazy('home')
+
+    def get_object(self):
+        profile, _ = Profile.objects.get_or_create(user=self.request.user)
+        return profile
 
 class OwnedMedicineMixin(LoginRequiredMixin):
     def get_queryset(self):
