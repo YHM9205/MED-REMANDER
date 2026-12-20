@@ -11,7 +11,7 @@
       <h2>{% trans "Today" %}</h2>
       {% if doses_left %}
         <p>{% blocktrans count counter=doses_left %}You have <strong>{{ counter }}</strong> dose left today. One at a time is fine.{% plural %}You have <strong>{{ counter }}</strong> doses left today. One at a time is fine.{% endblocktrans %}</p>
-        <a href="{% url 'today' %}"><button type="button">{% trans "See today's doses" %}</button></a>
+        <a href="{% url 'medicine-list' %}"><button type="button">{% trans "See today's doses" %}</button></a>
       {% else %}
         <p>{% trans "Nothing left to take today. Rest easy." %}</p>
       {% endif %}
@@ -26,14 +26,14 @@
       {% else %}
         <p>{% trans "Nothing scheduled right now." %}</p>
       {% endif %}
-      <a href="{% url 'appointment-list' %}"><button type="button">{% trans "All appointments" %}</button></a>
+      <a href="{% url 'calendar' %}"><button type="button">{% trans "All appointments" %}</button></a>
     </div>
 
   {% else %}
     <h1>{% trans "Welcome to MED-Reminder" %}</h1>
     <p>{% trans "A calm place to keep track of your medicines, so there is one less thing to remember." %}</p>
-    <a href="{% url 'login' %}"><button type="button">{% trans "Sign In" %}</button></a>
-    <a href="{% url 'signup' %}"><button type="button">{% trans "Sign Up" %}</button></a>
+    <a href="{% url 'login' %}"><button type="button">{% trans "Log in" %}</button></a>
+    <a href="{% url 'signup' %}"><button type="button">{% trans "Sign up" %}</button></a>
   {% endif %}
 
   <div class="card tip">

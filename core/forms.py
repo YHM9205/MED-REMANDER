@@ -67,6 +67,7 @@ class AppointmentForm(forms.ModelForm):
         doctor_field = self.fields['doctor']
         if isinstance(doctor_field, forms.ModelChoiceField):
             doctor_field.queryset = Doctor.objects.filter(Q(owner=user) | Q(owner__isnull=True))
+
     class Meta:
         model = Appointment
         fields = ['doctor', 'appointment_time', 'location', 'notes']
@@ -81,6 +82,7 @@ class AppointmentForm(forms.ModelForm):
                 attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
         }
 
+
 class DoctorForm(forms.ModelForm):
     class Meta:
         model = Doctor
@@ -90,6 +92,7 @@ class DoctorForm(forms.ModelForm):
             'specialty': _('Specialty'),
             'contact_info': _('Contact info'),
         }
+
 
 class MedicineForm(forms.ModelForm):
     class Meta:

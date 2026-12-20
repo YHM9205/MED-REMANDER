@@ -3,7 +3,7 @@
 
 {% block content %}
   <h1>{{ object.name }}</h1>
-  <p>{% trans "Dosage" %}: {{ object.dosage }}</p>
+  <p>{% trans "Strength" %}: {{ object.dosage }}</p>
   <p>{% trans "Left in stock" %}: {{ object.quantity|floatformat:"-2" }} {{ object.unit_label }}</p>
   <p>{% trans "Days of supply left" %}: {{ object.days_left }}</p>
   <p>{% trans "Each dose" %}: {{ object.dose_amount|floatformat:"-2" }} {{ object.unit_label }}</p>

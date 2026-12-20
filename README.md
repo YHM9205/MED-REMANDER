@@ -2,38 +2,46 @@
 
 # MedReminder
 
-A Django web app where each user keeps a list of their medicines, sees today's doses, marks them as taken, and tracks their doctors and appointments. A small chatbot answers common questions about the app.
+MedReminder is a Django web app for keeping track of your medicines. Each user has a private list of medicines, sees today's doses and marks them as taken, and keeps their doctors and appointments in one place. A chatbot answers questions about using the app.
 
 ## Features
 
-- Sign up (with birth date), log in and log out to keep every user's info protected
-- Add, view, edit and delete your own medicines, doctors and appointments (full CRUD)
-- Each medicine has a unit (tablet, capsule, ml, drops, spoon, puff or injection) and accepts decimal amounts, for example 1.5 per dose (a dose must be at least 1)
-- Appointments are linked to one of your doctors; the doctor list only shows your own doctors
-- Appointments calendar: a month view showing your appointments on their day, with previous and next month links
-- Auto schedule: the app builds the dose schedule from the quantity you have
-- Today's doses page with a "Taken" button; the stock goes down once per dose
-- A "Refill soon" badge in the medicine list when less than 3 days of supply are left
-- Dose history showing taken and missed doses
-- Medicines, doses, history, appointments, calendar and doctors require login, and users only see their own data (other users get a 404). The home page, login, sign up and the chatbot are open to everyone
-- Responsive layout for PC and phone
-- English and Arabic, with right-to-left layout in Arabic; a button in the menu switches the language and the choice is remembered
-- Light and dark mode: a button in the menu switches it, the choice is remembered, and the first visit follows the device setting
-- Age-based experience: users aged 60 and over get a larger interface (set from the birth date in the profile)
-- Floating chatbot on every page: answers come from Google Gemini (needs `GEMINI_API_KEY`); it only helps with using the app, never gives medical advice, and is rate limited to 10 messages a minute per visitor
-- First page with doses left today, your next appointment and a tip of the day
-- Automated tests for ownership, scheduling, taking doses, profiles and age, sign up, doctors, the chatbot and the first page
+**Account**
+- Sign up with a username, email, password and birth date. Log in, log out, and reset a forgotten password by email.
+- A profile page (click your name at the top right) with your picture, name, email, age, dose history, settings, language, light or dark mode and log out.
+- Profile picture upload (PNG, JPG, WebP or GIF, up to 2 MB).
+- Settings: change your username, email or password, download your data, or delete your account.
 
-### Coming next
+**Medicines and doses**
+- Add, view, edit and delete your own medicines (full CRUD). Each has a unit (tablet, capsule, ml, drops, spoon, puff or injection), and doses can be decimals, such as 1.5 per dose (at least 1).
+- Auto schedule: the app creates every dose from the amount you have. Manual schedule: you add each dose yourself.
+- The Medicines page starts with today's doses and a "Taken" button. Taking a dose lowers the stock once, even if you click twice.
+- A "Refill soon" badge shows when less than 3 days of supply are left.
+- Dose history shows which doses were taken and which were missed.
 
-- Manual schedule: add your own doses
+**Doctors and appointments**
+- Add, edit and delete your doctors and appointments (full CRUD). An appointment is linked to one doctor, and you pick the doctor from a list.
+- The admin can add shared doctors that every user can pick but not change.
+- The Calendar page shows today's appointments, a month view with previous and next buttons, and your upcoming appointments.
+
+**Home page**
+- A summary box with your picture, name, email and age, the doses you have left today, your next appointment and a tip of the day.
+
+**Everywhere**
+- Works on PC and phone. On small screens the menu opens as a side panel.
+- English and Arabic, with right-to-left layout in Arabic. The language choice is remembered.
+- Light and dark mode. The first visit follows your device setting, and the choice is remembered.
+- Users aged 60 and over get a larger interface (based on the birth date).
+- A chatbot on every page, powered by Google Gemini (needs `GEMINI_API_KEY`). It only helps with using the app and never gives medical advice. Each visitor can send 10 messages a minute.
+- Every page except the home page, log in, sign up, password reset and the chatbot needs a login, and users only see their own data (other users get a 404).
+- Automated tests cover ownership, schedules, taking doses, profiles, sign up, password reset, pictures, doctors, appointments, the chatbot and the home page. Run them with `python manage.py test`.
 
 ## How the schedule works
 
 Each medicine has a `schedule_mode`.
 
 - **Auto:** days = quantity ÷ (dose_amount × times_per_day). When the medicine is saved, the app creates one `DoseLog` for every dose, starting at `start_date` and `first_dose_time`.
-- **Manual:** planned, the user will add each dose by hand.
+- **Manual:** the app creates nothing. You add each dose yourself from the medicine's page.
 
 Marking a dose as taken lowers the stock by `dose_amount`, once. If the medicine is edited, only future doses that are not taken are rebuilt.
 
@@ -55,9 +63,9 @@ Marking a dose as taken lowers the stock by `dose_amount`, once. If the medicine
 | `DoseLog` | One scheduled dose of a medicine, marked taken or not |
 | `Doctor` | A doctor owned by a user, with specialty and contact info (full CRUD) |
 | `Appointment` | A doctor visit owned by a user, linked to a `Doctor` (full CRUD) |
-| `Profile` | One-to-one with `User`; stores the birth date used for the age-based experience |
+| `Profile` | One-to-one with `User`; stores the birth date (used for the larger interface for ages 60 and over) and the profile picture |
 
-Relationships: one `User` has one `Profile`, many `Medicine`, many `Doctor` and many `Appointment`; one `Medicine` has many `DoseLog`; one `Doctor` has many `Appointment`.
+Relationships: one `User` has one `Profile`, many `Medicine`, many `Doctor` and many `Appointment`. One `Medicine` has many `DoseLog`. One `Doctor` has many `Appointment`. A doctor with no owner is shared by every user.
 
 ## User stories
 
@@ -65,7 +73,7 @@ Relationships: one `User` has one `Profile`, many `Medicine`, many `Doctor` and 
 2. As a user, I want to log in and log out, so that only I can reach my data.
 3. As a user, I want to add a medicine with its dosage, quantity and times per day, so that the app knows what I take and how much I have.
 4. As a user, I want the app to build my dose schedule from the quantity I have, so that I do not enter every dose myself.
-5. (Planned) As a user, I want to add my own dose times manually, so that I can follow a routine the app cannot guess.
+5. As a user, I want to add my own dose times manually, so that I can follow a routine the app cannot guess.
 6. As a user, I want to view, edit and delete my medicines, so that my list and stock stay correct.
 7. As a user, I want to see today's doses and mark each as taken, so that I know what to take and my stock goes down.
 8. As a user, I want a warning when a medicine is about to run out, so that I can refill it in time.
@@ -89,7 +97,7 @@ git clone https://github.com/YHM9205/MED-REMANDER.git
 cd MED-REMANDER
 python -m venv venv
 source venv/bin/activate        # Windows (Git Bash): source venv/Scripts/activate
-pip install -r requirements.txt
+pip install -r requirements.txt   # includes Pillow, needed for profile pictures
 ```
 
 Create a `.env` file next to `manage.py`:
@@ -97,7 +105,7 @@ Create a `.env` file next to `manage.py`:
 ```
 SECRET_KEY=put-a-long-random-string-here
 DEBUG=True
-GEMINI_API_KEY=your-key-from-google-ai-studio   # only for the chatbot
+GEMINI_API_KEY=your-key-from-google-ai-studio   # optional, only for the chatbot
 ```
 
 You can generate a key with:
@@ -116,6 +124,8 @@ python manage.py runserver
 
 Open http://127.0.0.1:8000.
 
+In development, password reset emails are printed in the terminal where `runserver` is running. To send real emails, set `EMAIL_BACKEND` and your mail server settings in `.env`.
+
 ## Running the tests
 
 ```bash
@@ -127,6 +137,7 @@ python manage.py test
 - Secrets live in `.env`, which is git-ignored.
 - Views filter by `owner=request.user`, so another user's object returns 404.
 - "Taken" and the chatbot only accept POST requests and are protected by CSRF.
+- Uploaded pictures are checked for type and size, stored under a random name, and the old one is deleted when you replace it.
 - Forms validate dose amounts against the stock.
 - `DEBUG` is off unless `DEBUG=True` is set in `.env`.
 - The chatbot writes replies with `textContent`, not `innerHTML`, and the Gemini key is read from the environment and never sent to the browser.
@@ -135,8 +146,8 @@ python manage.py test
 
 - Chatbot answers that use the user's own data
 - Email or Telegram reminders
-- phone app
-- PDF export reports to the doctor
+- A phone app
+- PDF reports to share with a doctor
 - Family accounts
 - More languages besides English and Arabic
 
