@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MED-Reminder</title>
   <link rel="icon" type="image/png" href="{% static 'core/favicon.png' %}">
-  <link rel="stylesheet" href="{% static 'core/style.css' %}?v=20261220b">
+  <link rel="stylesheet" href="{% static 'core/style.css' %}?v=20261220c">
   <script>
     (function () {
       try {
@@ -17,22 +17,12 @@
   </script>
 </head>
 <body>
-  <input type="checkbox" id="nav-toggle" class="nav-toggle">
   <header class="navbar">
     <div class="navbar-inner">
-      <div class="nav-start">
-        <label for="nav-toggle" class="nav-burger" aria-label="{% trans "Menu" %}">&#9776;</label>
-        <a class="brand" href="{% url 'home' %}"><img src="{% static 'core/logo-icon.png' %}" alt="" width="40" height="40">MED-Reminder</a>
-      </div>
-      {% if user.is_authenticated %}
-        <a class="nav-profile" href="{% url 'user-card' %}">{% include 'partials/avatar.html' with cls="nav-avatar" %}{{ user.get_full_name|default:user.username }}</a>
-      {% else %}
-        <a class="nav-profile" href="{% url 'login' %}">{% trans "Log in" %}</a>
-      {% endif %}
-    </div>
-  </header>
-      <nav class="sidebar" aria-label="{% trans "Menu" %}">
-        <label for="nav-toggle" class="sidebar-close" aria-label="{% trans "Close" %}">&times;</label>
+      <button type="button" class="menu-btn" id="menuBtn" aria-label="{% trans "Menu" %}" aria-expanded="false" aria-controls="navDrawer">&#9776;</button>
+      <a class="brand" href="{% url 'home' %}"><img src="{% static 'core/logo-icon.png' %}" alt="" width="40" height="40">MED-Reminder</a>
+      <nav class="nav-links" id="navDrawer" aria-label="{% trans "Menu" %}">
+        <span class="nav-pill" id="navPill" aria-hidden="true"></span>
         <a href="{% url 'home' %}">{% trans "Home" %}</a>
         {% if user.is_authenticated %}
           <a href="{% url 'medicine-list' %}">{% trans "Medicines" %}</a>
@@ -44,16 +34,58 @@
           {% include 'partials/preferences.html' %}
         {% endif %}
       </nav>
-  <label for="nav-toggle" class="nav-overlay"></label>
+      {% if user.is_authenticated %}
+        <a class="nav-profile" href="{% url 'user-card' %}">{% include 'partials/avatar.html' with cls="nav-avatar" %}<span class="nav-name">{{ user.get_full_name|default:user.username }}</span></a>
+      {% endif %}
+    </div>
+  </header>
+  <div class="backdrop" id="backdrop" hidden></div>
   <main class="container">
     {% block content %}{% endblock %}
   </main>
   {% include 'partials/chatbot.html' %}
   <script>
-    document.addEventListener('keydown', function (e) {
-      var t = document.getElementById('nav-toggle');
-      if (e.key === 'Escape' && t) t.checked = false;
-    });
+    (function () {
+      var menuBtn = document.getElementById('menuBtn');
+      var drawer = document.getElementById('navDrawer');
+      var backdrop = document.getElementById('backdrop');
+      var pill = document.getElementById('navPill');
+      var links = Array.prototype.slice.call(drawer.querySelectorAll('a'));
+
+      function setDrawer(open) {
+        drawer.classList.toggle('open', open);
+        backdrop.hidden = !open;
+        menuBtn.setAttribute('aria-expanded', String(open));
+      }
+      function current() {
+        var path = location.pathname, best = null, bestLen = -1;
+        links.forEach(function (a) {
+          var p = a.pathname;
+          var hit = p === path || (p !== '/' && path.indexOf(p) === 0);
+          if (hit && p.length > bestLen) { best = a; bestLen = p.length; }
+        });
+        return best;
+      }
+      function movePill(el) {
+        if (!pill) return;
+        if (!el) { pill.style.width = '0px'; return; }
+        pill.style.width = el.offsetWidth + 'px';
+        pill.style.transform = 'translateX(' + el.offsetLeft + 'px)';
+      }
+      var active = current();
+      if (active) active.classList.add('active');
+      movePill(active);
+
+      menuBtn.addEventListener('click', function () { setDrawer(!drawer.classList.contains('open')); });
+      backdrop.addEventListener('click', function () { setDrawer(false); });
+      links.forEach(function (a) { a.addEventListener('click', function () { setDrawer(false); }); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setDrawer(false); });
+      window.addEventListener('resize', function () {
+        if (window.innerWidth > 768) setDrawer(false);
+        movePill(drawer.querySelector('a.active'));
+      });
+      window.addEventListener('load', function () { movePill(drawer.querySelector('a.active')); });
+    })();
   </script>
   <script>
     (function () {

@@ -414,9 +414,10 @@ class SidebarTests(BaseCase):
     def test_navbar_has_burger_sidebar_and_profile_on_top(self):
         self.client.login(username='alice', password='pass12345')
         response = self.client.get(reverse('medicine-list'))
-        self.assertContains(response, 'class="nav-burger"')
-        self.assertContains(response, 'class="sidebar"')
-        self.assertContains(response, 'class="nav-overlay"')
+        self.assertContains(response, 'id="menuBtn"')
+        self.assertContains(response, 'class="nav-links"')
+        self.assertContains(response, 'id="backdrop"')
+        self.assertContains(response, 'width=device-width')
         self.assertContains(response, 'class="nav-profile"')
         for name in ('medicine-list', 'calendar', 'doctor-list'):
             self.assertContains(response, 'href="%s"' % reverse(name))
@@ -425,7 +426,7 @@ class SidebarTests(BaseCase):
 
     def test_guest_sidebar_has_login_and_signup(self):
         response = self.client.get(reverse('home'))
-        self.assertContains(response, 'class="sidebar"')
+        self.assertContains(response, 'class="nav-links"')
         self.assertContains(response, reverse('login'))
         self.assertContains(response, reverse('signup'))
         self.assertNotContains(response, reverse('medicine-list'))
