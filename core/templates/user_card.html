@@ -24,12 +24,15 @@
     </form>
   {% endif %}
 
-  <form method="post" action="{% url 'account' %}">
-    {% csrf_token %}
-    {{ account_form.as_p }}
-    <button type="submit">{% trans "Save" %}</button>
-  </form>
   <nav class="action-list">
+    <details>
+      <summary>{% trans "Edit name and email" %}</summary>
+      <form method="post" action="{% url 'account' %}">
+        {% csrf_token %}
+        {{ account_form.as_p }}
+        <button type="submit">{% trans "Save" %}</button>
+      </form>
+    </details>
     <a href="{% url 'password-change' %}">{% trans "Change password" %}</a>
     <a href="{% url 'history' %}">{% trans "History" %}</a>
     <a href="{% url 'settings' %}">{% trans "Settings" %}</a>

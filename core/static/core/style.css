@@ -122,6 +122,15 @@ a { color: var(--link); }
   border: 1px solid var(--border); border-radius: 0.5rem;
   font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
 }
+.action-list summary {
+  list-style: none; padding: 0.7rem 1rem; background: var(--surface); color: var(--blue-dark);
+  border: 1px solid var(--border); border-radius: 0.5rem; font-weight: 600; cursor: pointer;
+}
+.action-list summary::-webkit-details-marker { display: none; }
+.action-list summary:hover, .action-list details[open] summary { background: var(--hover); border-color: var(--blue); }
+.action-list details form { padding: 0.75rem 0.25rem 0; }
+.action-list details button { width: auto; background: var(--button); color: #fff; border-color: transparent; }
+.action-list details button:hover { background: var(--button-hover); border-color: transparent; color: #fff; }
 .action-list a:hover, .action-list button:hover { background: var(--hover); border-color: var(--blue); color: var(--blue-dark); }
 
 @media (max-width: 48rem) {
@@ -159,7 +168,7 @@ button, .button {
 }
 button:hover { background: var(--button-hover); }
 form p label { display: block; font-weight: 600; margin-bottom: 0.2rem; }
-form input[type=text], form input[type=number], form input[type=date], form input[type=time],
+form input[type=text], form input[type=email], form input[type=file], form input[type=number], form input[type=date], form input[type=time],
 form input[type=datetime-local], form input[type=password], form select, form textarea {
   width: 100%; max-width: 26rem; padding: 0.45rem 0.6rem;
   border: 1px solid var(--input-border); border-radius: 0.375rem; font-size: 1rem; background: var(--surface); color: var(--text);
@@ -325,8 +334,6 @@ html.big-ui { font-size: 125%; }
 .chip { font-size: .8rem; background: var(--tint-strong); border-radius: .3rem; padding: .1rem .3rem; margin-top: .2rem; }
 
 /* theme toggle and language switch */
-#theme-toggle { background: none; border: none; font-size: 1.2rem; cursor: pointer; padding: 0.15rem 0.4rem; line-height: 1; }
-#theme-toggle:hover { background: var(--hover); }
 .muted-warning { color: var(--warning-text); }
 
 /* right-to-left (Arabic) */
