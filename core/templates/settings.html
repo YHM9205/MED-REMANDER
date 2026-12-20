@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block content %}
+  <h1>{% trans "Settings" %}</h1>
+
+  <div class="card">
+    <h2>{% trans "Account" %}</h2>
+    <ul class="settings-list">
+      <li><a href="{% url 'profile' %}">{% trans "Birth date" %}</a></li>
+      <li><a href="{% url 'account' %}">{% trans "Username and email" %}</a></li>
+      <li><a href="{% url 'password-change' %}">{% trans "Change password" %}</a></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>{% trans "Language" %}</h2>
+    <form action="{% url 'set_language' %}" method="post" class="settings-row">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" name="language" value="en">English</button>
+      <button type="submit" name="language" value="ar">العربية</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>{% trans "Privacy" %}</h2>
+    <p>{% trans "Your medicines, doses, doctors and appointments are visible only to you." %}</p>
+    <p><a href="{% url 'export-data' %}">{% trans "Download my data" %}</a></p>
+  </div>
+
+  <div class="card danger">
+    <h2>{% trans "Delete my account" %}</h2>
+    <p>{% trans "Remove your account and everything in it, for good." %}</p>
+    <p><a href="{% url 'delete-account' %}">{% trans "Delete my account" %}</a></p>
+  </div>
+{% endblock %}

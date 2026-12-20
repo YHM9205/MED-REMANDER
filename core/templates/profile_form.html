@@ -1,9 +1,12 @@
 {% extends 'base.html' %}
+{% load i18n %}
+
 {% block content %}
-  <h1>My profile</h1>
+  <h1>{% trans "Birth date" %}</h1>
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit">Save</button>
+    <button type="submit">{% trans "Save" %}</button>
   </form>
+  <p><a href="{% url 'settings' %}">{% trans "Back to settings" %}</a></p>
 {% endblock %}

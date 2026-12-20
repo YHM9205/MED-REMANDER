@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block content %}
+  <h1>{% trans "Delete my account" %}</h1>
+  <p>{% trans "This permanently deletes your account, medicines, dose history, doctors and appointments. It cannot be undone." %}</p>
+  {% if error %}<p class="muted-warning">{{ error }}</p>{% endif %}
+  <form method="post" onsubmit="return confirm('{% trans "Are you sure? This cannot be undone." as sure %}{{ sure|escapejs }}');">
+    {% csrf_token %}
+    <p>
+      <label>{% trans "Type DELETE to confirm" %}<br>
+        <input type="text" name="confirm" autocomplete="off" required>
+      </label>
+    </p>
+    <p>
+      <label>{% trans "Your password" %}<br>
+        <input type="password" name="password" autocomplete="current-password" required>
+      </label>
+    </p>
+    <button type="submit" class="danger-button">{% trans "Delete everything" %}</button>
+  </form>
+  <p><a href="{% url 'settings' %}">{% trans "Cancel" %}</a></p>
+{% endblock %}
