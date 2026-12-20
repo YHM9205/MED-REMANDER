@@ -17,6 +17,12 @@
     {{ form.as_p }}
     <button type="submit">{% trans "Save picture" %}</button>
   </form>
+  {% if user.profile.avatar %}
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" name="remove" value="1" class="danger-button">{% trans "Remove picture" %}</button>
+    </form>
+  {% endif %}
 
   <p>{% trans "Name" %}: {{ user.username }}</p>
   <p>{% trans "Email" %}: {{ user.email|default:"-" }}</p>

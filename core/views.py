@@ -362,6 +362,12 @@ def take_dose(request, pk):
 def user_card(request):
     profile, _created = Profile.objects.get_or_create(user=request.user)
     old_avatar = profile.avatar.name
+    if request.method == 'POST' and 'remove' in request.POST:
+        if old_avatar:
+            profile.avatar.storage.delete(old_avatar)
+            profile.avatar = ''
+            profile.save()
+        return redirect('user-card')
     form = AvatarForm(request.POST or None, request.FILES or None, instance=profile)
     if request.method == 'POST' and form.is_valid():
         form.save()

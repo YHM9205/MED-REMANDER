@@ -44,7 +44,7 @@ class AvatarForm(forms.ModelForm):
         fields = ['avatar']
         labels = {'avatar': _('Profile picture')}
         widgets = {
-            'avatar': forms.ClearableFileInput(attrs={'accept': 'image/png,image/jpeg,image/webp,image/gif'}),
+            'avatar': forms.FileInput(attrs={'accept': 'image/png,image/jpeg,image/webp,image/gif'}),
         }
 
     def clean_avatar(self):

@@ -537,6 +537,20 @@ class AvatarTests(BaseCase):
         self.assertNotEqual(self.alice.profile.avatar.name, old_name)
         self.assertFalse(old.storage.exists(old_name))
 
+    def test_remove_deletes_the_picture_and_the_file(self):
+        self.upload('me.png', png_bytes())
+        self.alice.profile.refresh_from_db()
+        old = self.alice.profile.avatar
+        old_name = old.name
+        page = self.client.get(reverse('user-card'))
+        self.assertContains(page, 'name="remove"')
+        self.assertNotContains(page, 'avatar-clear')
+        self.assertRedirects(self.client.post(reverse('user-card'), {'remove': '1'}), reverse('user-card'))
+        self.alice.profile.refresh_from_db()
+        self.assertFalse(self.alice.profile.avatar)
+        self.assertFalse(old.storage.exists(old_name))
+        self.assertNotContains(self.client.get(reverse('user-card')), 'name="remove"')
+
     def test_guest_cannot_upload(self):
         self.client.logout()
         self.assertEqual(self.client.post(reverse('user-card'), {}).status_code, 302)
