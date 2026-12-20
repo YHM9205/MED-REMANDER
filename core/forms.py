@@ -1,4 +1,6 @@
 from django import forms
+from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import UploadedFile
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 from django.contrib.auth.forms import UserCreationForm
@@ -31,6 +33,25 @@ class ProfileForm(forms.ModelForm):
         widgets = {
             'birth_date': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
         }
+
+
+MAX_AVATAR_BYTES = 2 * 1024 * 1024
+
+
+class AvatarForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ['avatar']
+        labels = {'avatar': _('Profile picture')}
+        widgets = {
+            'avatar': forms.ClearableFileInput(attrs={'accept': 'image/png,image/jpeg,image/webp,image/gif'}),
+        }
+
+    def clean_avatar(self):
+        avatar = self.cleaned_data.get('avatar')
+        if isinstance(avatar, UploadedFile) and avatar.size > MAX_AVATAR_BYTES:
+            raise ValidationError(_('The picture is too big. Use one under 2 MB.'))
+        return avatar
 
 
 class AccountForm(forms.ModelForm):

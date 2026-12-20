@@ -1,7 +1,8 @@
 {% load i18n %}<a class="user-card" href="{% url 'user-card' %}">
-  <div class="avatar">{{ user.username|slice:":1"|upper }}</div>
+  {% include 'partials/avatar.html' with cls="avatar" %}
   <div>
     <strong>{{ user.get_full_name|default:user.username }}</strong>
-    {% if user.profile.age %}<span class="muted">{% blocktrans with age=user.profile.age %}{{ age }} years old{% endblocktrans %}</span>{% endif %}
+    {% if user.email %}<p class="muted">{{ user.email }}</p>{% endif %}
+    {% if user.profile.age %}<p class="muted">{% blocktrans with age=user.profile.age %}{{ age }} years old{% endblocktrans %}</p>{% endif %}
   </div>
 </a>

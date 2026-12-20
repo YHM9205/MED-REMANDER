@@ -1,4 +1,4 @@
-{% load i18n %}<form action="{% url 'set_language' %}" method="post" class="nav-logout">
+{% load i18n %}<form action="{% url 'set_language' %}" method="post" class="pref-form">
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ request.get_full_path }}">
   {% if LANGUAGE_CODE == 'ar' %}
@@ -7,4 +7,4 @@
     <button type="submit" name="language" value="ar">العربية</button>
   {% endif %}
 </form>
-<button type="button" id="theme-toggle" class="nav-logout" aria-label="{% trans "Switch between light and dark mode" %}"></button>
+<button type="button" id="theme-toggle" data-light="{% trans "Light mode" %}" data-dark="{% trans "Dark mode" %}"></button>

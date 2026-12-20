@@ -3,7 +3,7 @@
 
 {% block content %}
   <div class="user-card">
-    <div class="avatar">{{ user.username|slice:":1"|upper }}</div>
+    {% include 'partials/avatar.html' with cls="avatar" %}
     <div>
       <h2>{{ user.get_full_name|default:user.username }}</h2>
       {% if user.profile.age %}
@@ -11,16 +11,24 @@
       {% endif %}
     </div>
   </div>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">{% trans "Save picture" %}</button>
+  </form>
+
   <p>{% trans "Name" %}: {{ user.username }}</p>
   <p>{% trans "Email" %}: {{ user.email|default:"-" }}</p>
-  <p>
-    <a href="{% url 'account' %}">{% trans "Edit name and email" %}</a> |
+  <nav class="action-list">
+    <a href="{% url 'account' %}">{% trans "Edit name and email" %}</a>
     <a href="{% url 'password-change' %}">{% trans "Change password" %}</a>
-  </p>
-  <p><a href="{% url 'history' %}">{% trans "History" %}</a> | <a href="{% url 'settings' %}">{% trans "Settings" %}</a></p>
-  <div class="user-card-prefs">{% include 'partials/preferences.html' %}</div>
-  <form action="{% url 'logout' %}" method="post">
-    {% csrf_token %}
-    <button type="submit">{% trans "Log out" %}</button>
-  </form>
+    <a href="{% url 'history' %}">{% trans "History" %}</a>
+    <a href="{% url 'settings' %}">{% trans "Settings" %}</a>
+    {% include 'partials/preferences.html' %}
+    <form action="{% url 'logout' %}" method="post">
+      {% csrf_token %}
+      <button type="submit">{% trans "Log out" %}</button>
+    </form>
+  </nav>
 {% endblock %}

@@ -472,3 +472,78 @@ class MergedPagesTests(BaseCase):
         response = self.client.post(reverse('appointment-create'), {
             'doctor': self.doctor.pk, 'appointment_time': '2030-01-01T10:00', 'location': 'Clinic'})
         self.assertRedirects(response, reverse('calendar'))
+
+
+def png_bytes():
+    import io
+    from PIL import Image
+    buffer = io.BytesIO()
+    Image.new('RGB', (4, 4), 'blue').save(buffer, 'PNG')
+    return buffer.getvalue()
+
+
+class AvatarTests(BaseCase):
+    def setUp(self):
+        import tempfile
+        from django.test import override_settings
+        super().setUp()
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        media = override_settings(MEDIA_ROOT=folder.name)
+        media.enable()
+        self.addCleanup(media.disable)
+        self.client.login(username='alice', password='pass12345')
+
+    def upload(self, name, data, content_type='image/png'):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        return self.client.post(reverse('user-card'), {'avatar': SimpleUploadedFile(name, data, content_type)})
+
+    def test_valid_picture_is_saved_and_shown(self):
+        response = self.upload('me.png', png_bytes())
+        self.assertRedirects(response, reverse('user-card'))
+        self.alice.profile.refresh_from_db()
+        self.assertTrue(self.alice.profile.avatar.name.startswith('avatars/'))
+        self.assertNotIn('me', self.alice.profile.avatar.name.split('/')[-1].split('.')[0])
+        self.assertContains(self.client.get(reverse('home')), self.alice.profile.avatar.url)
+
+    def test_a_text_file_named_png_is_rejected(self):
+        response = self.upload('fake.png', b'not an image')
+        self.assertEqual(response.status_code, 200)
+        self.alice.profile.refresh_from_db()
+        self.assertFalse(self.alice.profile.avatar)
+
+    def test_wrong_extension_is_rejected(self):
+        response = self.upload('run.exe', png_bytes())
+        self.assertEqual(response.status_code, 200)
+        self.alice.profile.refresh_from_db()
+        self.assertFalse(self.alice.profile.avatar)
+
+    def test_big_picture_is_rejected(self):
+        from unittest.mock import patch
+        with patch('core.forms.MAX_AVATAR_BYTES', 10):
+            response = self.upload('big.png', png_bytes())
+        self.assertEqual(response.status_code, 200)
+        self.alice.profile.refresh_from_db()
+        self.assertFalse(self.alice.profile.avatar)
+
+    def test_new_picture_replaces_and_deletes_the_old_file(self):
+        self.upload('one.png', png_bytes())
+        self.alice.profile.refresh_from_db()
+        old = self.alice.profile.avatar
+        old_name = old.name
+        self.upload('two.png', png_bytes())
+        self.alice.profile.refresh_from_db()
+        self.assertNotEqual(self.alice.profile.avatar.name, old_name)
+        self.assertFalse(old.storage.exists(old_name))
+
+    def test_guest_cannot_upload(self):
+        self.client.logout()
+        self.assertEqual(self.client.post(reverse('user-card'), {}).status_code, 302)
+
+    def test_home_shows_my_summary_box(self):
+        self.alice.email = 'alice@example.com'
+        self.alice.save()
+        response = self.client.get(reverse('home'))
+        self.assertContains(response, 'class="user-card"')
+        self.assertContains(response, 'alice@example.com')
+

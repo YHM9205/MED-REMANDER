@@ -17,6 +17,7 @@ from django.views.generic import CreateView, DeleteView, DetailView, ListView, U
 
 from .forms import (
     AccountForm,
+    AvatarForm,
     AppointmentForm,
     DoctorForm,
     DoseForm,
@@ -359,7 +360,15 @@ def take_dose(request, pk):
 
 @login_required
 def user_card(request):
-    return render(request, 'user_card.html')
+    profile, _created = Profile.objects.get_or_create(user=request.user)
+    old_avatar = profile.avatar.name
+    form = AvatarForm(request.POST or None, request.FILES or None, instance=profile)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        if old_avatar and old_avatar != profile.avatar.name:
+            profile.avatar.storage.delete(old_avatar)
+        return redirect('user-card')
+    return render(request, 'user_card.html', {'form': form})
 
 
 def client_key(request):
