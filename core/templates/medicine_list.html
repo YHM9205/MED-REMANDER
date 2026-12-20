@@ -14,6 +14,7 @@
       </a>
     </header>
 
+    {% include 'partials/search.html' %}
     <div class="card today-card">
       <h2>{% trans "Today's doses" %}</h2>
       {% include 'partials/today_doses.html' %}
@@ -62,6 +63,8 @@
           </article>
         {% endfor %}
       </div>
+    {% elif q %}
+      <p>{% trans "Nothing matches your search." %}</p>
     {% else %}
       <div class="medicine-empty-state">
         <span class="medicine-empty-icon" aria-hidden="true">+</span>

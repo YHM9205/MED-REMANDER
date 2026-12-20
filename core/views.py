@@ -201,7 +201,32 @@ class OwnedMedicineMixin(LoginRequiredMixin):
         return Medicine.objects.filter(owner=self.request.user)
 
 
-class MedicineList(OwnedMedicineMixin, ListView):
+class SearchMixin:
+    """Filters the list by the ?q= text, matching any of search_fields."""
+    search_fields = ('name',)
+
+    def get_search_text(self):
+        return self.request.GET.get('q', '').strip()[:100]
+
+    def filter_by_search(self, queryset):
+        text = self.get_search_text()
+        if text:
+            match = Q()
+            for field in self.search_fields:
+                match |= Q(**{f'{field}__icontains': text})
+            queryset = queryset.filter(match)
+        return queryset
+
+    def get_queryset(self):
+        return self.filter_by_search(super().get_queryset())
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['q'] = self.get_search_text()
+        return context
+
+
+class MedicineList(SearchMixin, OwnedMedicineMixin, ListView):
     template_name = 'medicine_list.html'
 
     def get_context_data(self, **kwargs):
@@ -266,14 +291,15 @@ class OwnedDoctorMixin(LoginRequiredMixin):
         return Doctor.objects.filter(owner=self.request.user).order_by('name')
 
 
-class DoctorList(LoginRequiredMixin, ListView):
+class DoctorList(SearchMixin, LoginRequiredMixin, ListView):
     template_name = 'doctor_list.html'
+    search_fields = ('name', 'specialty')
 
     def get_queryset(self):
         # the user's own doctors plus the shared ones added by the admin
-        return Doctor.objects.filter(
+        return self.filter_by_search(Doctor.objects.filter(
             Q(owner=self.request.user) | Q(owner__isnull=True)
-        ).order_by('name')
+        ).order_by('name'))
 
 
 class DoctorCreate(LoginRequiredMixin, CreateView):
@@ -333,15 +359,16 @@ class AppointmentDelete(OwnedAppointmentMixin, DeleteView):
     success_url = reverse_lazy('calendar')
 
 
-class DoseHistory(LoginRequiredMixin, ListView):
+class DoseHistory(SearchMixin, LoginRequiredMixin, ListView):
     template_name = 'history.html'
+    search_fields = ('medicine__name',)
     context_object_name = 'doses'
 
     def get_queryset(self):
-        return DoseLog.objects.filter(
+        return self.filter_by_search(DoseLog.objects.filter(
             medicine__owner=self.request.user,
             scheduled_time__lt=timezone.now(),
-        ).select_related('medicine').order_by('-scheduled_time')
+        ).select_related('medicine').order_by('-scheduled_time'))
 
 
 @login_required

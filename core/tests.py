@@ -458,6 +458,39 @@ class ExportDoctorTests(BaseCase):
         self.assertEqual(response.json()['appointments'][0]['doctor'], 'Dr A')
 
 
+class SearchTests(BaseCase):
+    def setUp(self):
+        super().setUp()
+        self.client.login(username='alice', password='pass12345')
+
+    def test_medicine_search_by_name_shows_only_matches(self):
+        vitamin = Medicine.objects.create(
+            owner=self.alice, name='Vitamin C', dosage='1 g', quantity=5,
+            start_date=timezone.localdate(), first_dose_time='08:00')
+        response = self.client.get(reverse('medicine-list'), {'q': 'vit'})
+        self.assertContains(response, reverse('medicine-detail', args=[vitamin.pk]))
+        self.assertNotContains(response, reverse('medicine-detail', args=[self.med.pk]))
+
+    def test_search_with_no_match_says_so(self):
+        response = self.client.get(reverse('medicine-list'), {'q': 'zzz'})
+        self.assertContains(response, 'Nothing matches your search.')
+
+    def test_search_never_shows_another_users_medicine(self):
+        response = self.client.get(reverse('medicine-list'), {'q': 'SecretMed'})
+        self.assertNotContains(response, 'BobsSecretMed')
+
+    def test_doctor_search_by_name_or_specialty(self):
+        Doctor.objects.create(owner=self.alice, name='Dr Noor', specialty='Eyes')
+        response = self.client.get(reverse('doctor-list'), {'q': 'eyes'})
+        self.assertContains(response, 'Dr Noor')
+        self.assertNotContains(response, '<strong>Dr A</strong>')
+
+    def test_history_search_by_medicine_name(self):
+        DoseLog.objects.create(medicine=self.med, scheduled_time=timezone.now() - timedelta(days=1))
+        self.assertContains(self.client.get(reverse('history'), {'q': 'pana'}), 'Panadol')
+        self.assertContains(self.client.get(reverse('history'), {'q': 'zzz'}), 'Nothing matches')
+
+
 class MergedPagesTests(BaseCase):
     def setUp(self):
         super().setUp()

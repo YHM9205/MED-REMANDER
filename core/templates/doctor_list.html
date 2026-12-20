@@ -1,18 +1,40 @@
 {% extends 'base.html' %}
 {% load i18n %}
-
 {% block content %}
   <h1>{% trans "My doctors" %}</h1>
   <p><a href="{% url 'doctor-create' %}">+ {% trans "Add doctor" %}</a></p>
-  {% for d in object_list %}
-    <p>
-      <b>{{ d.name }}</b> - {{ d.specialty }} - {{ d.contact_info }}
-      {% if d.owner_id %}
-      | <a href="{% url 'doctor-update' d.pk %}">{% trans "Edit" %}</a>
-      | <a href="{% url 'doctor-delete' d.pk %}">{% trans "Delete" %}</a>
-      {% endif %}
-    </p>
-  {% empty %}
+  {% include 'partials/search.html' %}
+  {% if object_list %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{% trans "Name" %}</th>
+            <th>{% trans "Specialty" %}</th>
+            <th>{% trans "Contact info" %}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in object_list %}
+            <tr>
+              <td><strong>{{ d.name }}</strong></td>
+              <td>{{ d.specialty|default:"-" }}</td>
+              <td>{{ d.contact_info|default:"-" }}</td>
+              <td class="row-actions">
+                {% if d.owner_id %}
+                  <a href="{% url 'doctor-update' d.pk %}">{% trans "Edit" %}</a>
+                  <a href="{% url 'doctor-delete' d.pk %}">{% trans "Delete" %}</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% elif q %}
+    <p>{% trans "Nothing matches your search." %}</p>
+  {% else %}
     <p>{% trans "No doctors yet. Add the people who look after you, and pick them when you book an appointment." %}</p>
-  {% endfor %}
+  {% endif %}
 {% endblock %}

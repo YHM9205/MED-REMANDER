@@ -1,15 +1,33 @@
 {% extends 'base.html' %}
 {% load i18n %}
-
 {% block content %}
   <h1>{% trans "Dose history" %}</h1>
   <p>{% trans "A look back at your doses. A missed one here and there happens to everyone." %}</p>
-  {% for d in doses %}
-    <p>
-      {{ d.scheduled_time|date:"d M Y, H:i" }} - <b>{{ d.medicine.name }}</b>
-      {% if d.taken %}✔ {% trans "Taken" %}{% else %}<span class="muted-warning">{% trans "Not marked as taken" %}</span>{% endif %}
-    </p>
-  {% empty %}
+  {% include 'partials/search.html' %}
+  {% if doses %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{% trans "Date and time" %}</th>
+            <th>{% trans "Medicine" %}</th>
+            <th>{% trans "Status" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in doses %}
+            <tr>
+              <td>{{ d.scheduled_time|date:"d M Y, H:i" }}</td>
+              <td><strong>{{ d.medicine.name }}</strong></td>
+              <td>{% if d.taken %}✔ {% trans "Taken" %}{% else %}<span class="muted-warning">{% trans "Not marked as taken" %}</span>{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% elif q %}
+    <p>{% trans "Nothing matches your search." %}</p>
+  {% else %}
     <p>{% trans "Nothing here yet. Your doses will show up as you go." %}</p>
-  {% endfor %}
+  {% endif %}
 {% endblock %}

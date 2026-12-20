@@ -3,14 +3,20 @@
 
 {% block content %}
   <h1>{{ object.name }}</h1>
-  <p>{% trans "Strength" %}: {{ object.dosage }}</p>
-  <p>{% trans "Left in stock" %}: {{ object.quantity|floatformat:"-2" }} {{ object.unit_label }}</p>
-  <p>{% trans "Days of supply left" %}: {{ object.days_left }}</p>
-  <p>{% trans "Each dose" %}: {{ object.dose_amount|floatformat:"-2" }} {{ object.unit_label }}</p>
-  <p>{% trans "Doses per day" %}: {{ object.times_per_day }}</p>
-  <p>{% trans "Schedule mode" %}: {{ object.mode_label }}</p>
-  <p>{% trans "Starts" %}: {{ object.start_date }} {{ object.first_dose_time }}</p>
-  <p>{% trans "Notes" %}: {{ object.notes|default:"-" }}</p>
+  <div class="table-wrap">
+    <table class="data-table detail-table">
+      <tbody>
+        <tr><th scope="row">{% trans "Strength" %}</th><td>{{ object.dosage }}</td></tr>
+        <tr><th scope="row">{% trans "Left in stock" %}</th><td>{{ object.quantity|floatformat:"-2" }} {{ object.unit_label }}</td></tr>
+        <tr><th scope="row">{% trans "Days of supply left" %}</th><td>{{ object.days_left }}</td></tr>
+        <tr><th scope="row">{% trans "Each dose" %}</th><td>{{ object.dose_amount|floatformat:"-2" }} {{ object.unit_label }}</td></tr>
+        <tr><th scope="row">{% trans "Doses per day" %}</th><td>{{ object.times_per_day }}</td></tr>
+        <tr><th scope="row">{% trans "Schedule mode" %}</th><td>{{ object.mode_label }}</td></tr>
+        <tr><th scope="row">{% trans "Starts" %}</th><td>{{ object.start_date }} {{ object.first_dose_time }}</td></tr>
+        <tr><th scope="row">{% trans "Notes" %}</th><td>{{ object.notes|default:"-" }}</td></tr>
+      </tbody>
+    </table>
+  </div>
   {% if object.schedule_mode == 'manual' %}
     <p><a href="{% url 'dose-add' object.pk %}">+ {% trans "Add a dose" %}</a></p>
   {% endif %}

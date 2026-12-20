@@ -1,0 +1,5 @@
+{% load i18n %}<form method="get" class="search-form" role="search">
+  <input type="search" name="q" value="{{ q }}" placeholder="{% trans "Search by name" %}" aria-label="{% trans "Search" %}">
+  <button type="submit">{% trans "Search" %}</button>
+  {% if q %}<a href="?">{% trans "Clear" %}</a>{% endif %}
+</form>

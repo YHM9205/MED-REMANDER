@@ -131,6 +131,21 @@ msgstr "العودة إلى القائمة"
 msgid "Remove picture"
 msgstr "حذف الصورة"
 
+msgid "Status"
+msgstr "الحالة"
+
+msgid "Search"
+msgstr "بحث"
+
+msgid "Search by name"
+msgstr "ابحث بالاسم"
+
+msgid "Clear"
+msgstr "مسح"
+
+msgid "Nothing matches your search."
+msgstr "ما لقينا شي يطابق بحثك."
+
 msgid "Back to calendar"
 msgstr "العودة إلى التقويم"
 
