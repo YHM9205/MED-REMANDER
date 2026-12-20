@@ -1,33 +1,43 @@
 from django import forms
+from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 from django.contrib.auth.forms import UserCreationForm
-from .models import Appointment, Doctor, Medicine, Profile
-from .forms import Profile 
+from django.contrib.auth.models import User
+from .models import Appointment, Doctor, DoseLog, Medicine, Profile
 
 
 class SignUpForm(UserCreationForm):
+    email = forms.EmailField(label=_('Email'), required=True)
     birth_date = forms.DateField(
         label=_('Birth date'),
         widget=forms.DateInput(attrs={'type': 'date'})
     )
-    
+
+    class Meta(UserCreationForm.Meta):
+        fields = ('username', 'email')
+
     def save(self, commit=True):
         user = super().save(commit=False)
         if commit:
             user.save()
             Profile.objects.create(user=user, birth_date=self.cleaned_data['birth_date'])
         return user
-    
+
+
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = Profile
         fields = ['birth_date']
         widgets = {
-            'birth_date': forms.DateInput(attrs={'type': 'date'}),
+            'birth_date': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
         }
-        widgets = {
-            'birth_date': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d')}
-        
+
+
+class AccountForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ['username', 'email']
+        labels = {'username': _('Username'), 'email': _('Email')}
 
 
 class AppointmentForm(forms.ModelForm):
@@ -35,7 +45,7 @@ class AppointmentForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         doctor_field = self.fields['doctor']
         if isinstance(doctor_field, forms.ModelChoiceField):
-            doctor_field.queryset = Doctor.objects.filter(owner=user)
+            doctor_field.queryset = Doctor.objects.filter(Q(owner=user) | Q(owner__isnull=True))
     class Meta:
         model = Appointment
         fields = ['doctor', 'appointment_time', 'location', 'notes']
@@ -106,3 +116,14 @@ class MedicineForm(forms.ModelForm):
         if quantity is not None and dose_amount and quantity < dose_amount:
             self.add_error('quantity', _('The box has less than one dose.'))
         return cleaned
+
+
+class DoseForm(forms.ModelForm):
+    class Meta:
+        model = DoseLog
+        fields = ['scheduled_time']
+        labels = {'scheduled_time': _('Dose date and time')}
+        widgets = {
+            'scheduled_time': forms.DateTimeInput(
+                attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
+        }

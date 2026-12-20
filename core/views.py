@@ -1,9 +1,11 @@
 import calendar
 from datetime import date
-from difflib import SequenceMatcher
 
+from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.views import PasswordChangeView
+from django.db.models import Q
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
@@ -13,16 +15,23 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
-from .forms import AppointmentForm, DoctorForm, MedicineForm, ProfileForm, SignUpForm
+from .forms import (
+    AccountForm,
+    AppointmentForm,
+    DoctorForm,
+    DoseForm,
+    MedicineForm,
+    ProfileForm,
+    SignUpForm,
+)
 from .models import (
     Appointment,
-    BotAnswer,
     Doctor,
     DoseLog,
     Medicine,
     Profile,
-    normalize_bot_text,
 )
+from .chatbot import ask_gemini, is_rate_limited
 from .services import build_schedule
 
 TIPS = [
@@ -86,7 +95,10 @@ def calendar_view(request, year=None, month=None):
     previous_month = (year, month - 1) if month > 1 else (year - 1, 12)
     next_month = (year, month + 1) if month < 12 else (year + 1, 1)
 
+    my_appointments = Appointment.objects.filter(owner=request.user).select_related('doctor')
     return render(request, 'calendar.html', {
+        'today_appointments': my_appointments.filter(appointment_time__date=today).order_by('appointment_time'),
+        'upcoming': my_appointments.filter(appointment_time__gte=timezone.now()).order_by('appointment_time')[:10],
         'rows': rows,
         'year': year,
         'month': month,
@@ -102,11 +114,86 @@ def calendar_view(request, year=None, month=None):
 class ProfileUpdate(LoginRequiredMixin, UpdateView):
     form_class = ProfileForm
     template_name = 'profile_form.html'
-    success_url = reverse_lazy('home')
+    success_url = reverse_lazy('settings')
 
     def get_object(self):
         profile, _ = Profile.objects.get_or_create(user=self.request.user)
         return profile
+
+@login_required
+def settings_page(request):
+    return render(request, 'settings.html')
+
+
+class AccountUpdate(LoginRequiredMixin, UpdateView):
+    form_class = AccountForm
+    template_name = 'account_form.html'
+    success_url = reverse_lazy('settings')
+
+    def get_object(self):
+        return self.request.user
+
+
+class PasswordChange(PasswordChangeView):
+    template_name = 'password_change.html'
+    success_url = reverse_lazy('settings')
+
+
+@login_required
+def export_data(request):
+    user = request.user
+    profile = Profile.objects.filter(user=user).first()
+    data = {
+        'user': {
+            'username': user.username,
+            'email': user.email,
+            'joined': user.date_joined,
+            'birth_date': profile.birth_date if profile else None,
+        },
+        'doctors': list(user.doctors.values('name', 'specialty', 'contact_info')),
+        'medicines': [
+            {
+                'name': m.name,
+                'dosage': m.dosage,
+                'unit': m.unit,
+                'quantity': m.quantity,
+                'dose_amount': m.dose_amount,
+                'times_per_day': m.times_per_day,
+                'start_date': m.start_date,
+                'first_dose_time': m.first_dose_time,
+                'notes': m.notes,
+                'doses': list(m.doses.values('scheduled_time', 'taken', 'taken_at')),
+            }
+            for m in user.medicines.all()
+        ],
+        'appointments': [
+            {
+                'doctor': a.doctor.name if a.doctor else a.doctor_name,
+                'appointment_time': a.appointment_time,
+                'location': a.location,
+                'notes': a.notes,
+            }
+            for a in user.appointments.select_related('doctor')
+        ],
+    }
+    response = JsonResponse(data, json_dumps_params={'indent': 2, 'ensure_ascii': False})
+    response['Content-Disposition'] = 'attachment; filename="my-medreminder-data.json"'
+    return response
+
+
+@login_required
+def delete_account(request):
+    error = None
+    if request.method == 'POST':
+        confirmed = request.POST.get('confirm', '').strip() == 'DELETE'
+        if confirmed and request.user.check_password(request.POST.get('password', '')):
+            user = request.user
+            logout(request)
+            user.delete()
+            return redirect('home')
+        error = _('Wrong password or confirmation word.')
+    return render(request, 'delete_account.html', {'error': error})
+
 
 class OwnedMedicineMixin(LoginRequiredMixin):
     def get_queryset(self):
@@ -115,6 +202,14 @@ class OwnedMedicineMixin(LoginRequiredMixin):
 
 class MedicineList(OwnedMedicineMixin, ListView):
     template_name = 'medicine_list.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['today_doses'] = DoseLog.objects.filter(
+            medicine__owner=self.request.user,
+            scheduled_time__date=timezone.localdate(),
+        ).select_related('medicine')
+        return context
 
 
 class MedicineDetail(OwnedMedicineMixin, DetailView):
@@ -145,6 +240,21 @@ class MedicineUpdate(OwnedMedicineMixin, UpdateView):
         return response
 
 
+@login_required
+def dose_add(request, pk):
+    """Manual mode: the user adds each dose by hand."""
+    medicine = get_object_or_404(Medicine, pk=pk, owner=request.user)
+    if medicine.schedule_mode != 'manual':
+        return redirect('medicine-detail', pk=pk)
+    form = DoseForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        dose = form.save(commit=False)
+        dose.medicine = medicine
+        dose.save()
+        return redirect('medicine-detail', pk=pk)
+    return render(request, 'dose_form.html', {'form': form, 'medicine': medicine})
+
+
 class MedicineDelete(OwnedMedicineMixin, DeleteView):
     template_name = 'medicine_confirm_delete.html'
     success_url = reverse_lazy('medicine-list')
@@ -155,8 +265,14 @@ class OwnedDoctorMixin(LoginRequiredMixin):
         return Doctor.objects.filter(owner=self.request.user).order_by('name')
 
 
-class DoctorList(OwnedDoctorMixin, ListView):
+class DoctorList(LoginRequiredMixin, ListView):
     template_name = 'doctor_list.html'
+
+    def get_queryset(self):
+        # the user's own doctors plus the shared ones added by the admin
+        return Doctor.objects.filter(
+            Q(owner=self.request.user) | Q(owner__isnull=True)
+        ).order_by('name')
 
 
 class DoctorCreate(LoginRequiredMixin, CreateView):
@@ -180,30 +296,15 @@ class DoctorDelete(OwnedDoctorMixin, DeleteView):
     success_url = reverse_lazy('doctor-list')
 
 
-class TodayDoses(LoginRequiredMixin, ListView):
-    template_name = 'today.html'
-    context_object_name = 'doses'
-
-    def get_queryset(self):
-        return DoseLog.objects.filter(
-            medicine__owner=self.request.user,
-            scheduled_time__date=timezone.localdate(),
-        ).select_related('medicine')
-
-
 class OwnedAppointmentMixin(LoginRequiredMixin):
     def get_queryset(self):
         return Appointment.objects.filter(owner=self.request.user).order_by('appointment_time')
 
 
-class AppointmentList(OwnedAppointmentMixin, ListView):
-    template_name = 'appointment_list.html'
-
-
 class AppointmentCreate(LoginRequiredMixin, CreateView):
     form_class = AppointmentForm
     template_name = 'appointment_form.html'
-    success_url = reverse_lazy('appointment-list')
+    success_url = reverse_lazy('calendar')
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -218,7 +319,7 @@ class AppointmentCreate(LoginRequiredMixin, CreateView):
 class AppointmentUpdate(OwnedAppointmentMixin, UpdateView):
     form_class = AppointmentForm
     template_name = 'appointment_form.html'
-    success_url = reverse_lazy('appointment-list')
+    success_url = reverse_lazy('calendar')
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -228,7 +329,7 @@ class AppointmentUpdate(OwnedAppointmentMixin, UpdateView):
 
 class AppointmentDelete(OwnedAppointmentMixin, DeleteView):
     template_name = 'appointment_confirm_delete.html'
-    success_url = reverse_lazy('appointment-list')
+    success_url = reverse_lazy('calendar')
 
 
 class DoseHistory(LoginRequiredMixin, ListView):
@@ -246,65 +347,25 @@ class DoseHistory(LoginRequiredMixin, ListView):
 @require_POST
 def take_dose(request, pk):
     dose = get_object_or_404(DoseLog, pk=pk, medicine__owner=request.user)
-    if not dose.taken:
-        dose.taken = True
-        dose.taken_at = timezone.now()
-        dose.save()
+    # one atomic update: a double click cannot take the same dose twice
+    updated = DoseLog.objects.filter(pk=dose.pk, taken=False).update(
+        taken=True, taken_at=timezone.now())
+    if updated:
         medicine = dose.medicine
         medicine.quantity = max(medicine.quantity - medicine.dose_amount, 0)
         medicine.save(update_fields=['quantity'])
-    return redirect('today')
+    return redirect('medicine-list')
 
 
-def _allowed_answers(user):
-    allowed = []
-    for answer in BotAnswer.objects.filter(approved=True):
-        if answer.audience == 'guest' and user.is_authenticated:
-            continue
-        if answer.audience == 'user' and not user.is_authenticated:
-            continue
-        allowed.append(answer)
-    return allowed
+@login_required
+def user_card(request):
+    return render(request, 'user_card.html')
 
 
-def _closest_answer(user, message):
-    allowed = _allowed_answers(user)
-    if not allowed:
-        return None
-
-    norm_msg = normalize_bot_text(message)
-    msg_words = set(norm_msg.split())
-
-    best_answer = None
-    best_score = -1.0
-
-    for answer in allowed:
-        candidate = normalize_bot_text(f'{answer.topic} {answer.keywords}')
-        cand_words = set(candidate.split())
-        union_words = msg_words | cand_words
-        overlap = len(msg_words & cand_words) / len(union_words) if union_words else 0.0
-        ratio = SequenceMatcher(None, norm_msg, candidate).ratio()
-        score = max(ratio, overlap * 0.9 + ratio * 0.2)
-
-        if score > best_score:
-            best_score = score
-            best_answer = answer
-
-    if best_score < 0.5:
-        return None
-    return best_answer
-
-
-def bot_reply(user, message):
-    for answer in _allowed_answers(user):
-        if answer.matches(user, message):
-            return answer.content
-
-    closest = _closest_answer(user, message)
-    if closest:
-        return closest.content
-
-    return 'هلا والله طال عمرك، حاضرين نساعدك في الأدوية، الجرعات، والمواعيد (appointments).'
+def client_key(request):
+    if request.user.is_authenticated:
+        return f'user-{request.user.pk}'
+    return f"ip-{request.META.get('REMOTE_ADDR', 'unknown')}"
 
 
 @require_POST
@@ -312,4 +373,9 @@ def chatbot(request):
     message = request.POST.get('message', '').strip()
     if not message:
         return JsonResponse({'reply': _('Please write a message.')})
-    return JsonResponse({'reply': bot_reply(request.user, message)})
+    if is_rate_limited(client_key(request)):
+        return JsonResponse({'reply': _('Too many messages. Please wait a minute.')})
+    reply = ask_gemini(message)
+    if reply is None:
+        reply = _('Sorry, I cannot answer right now. Please try again in a moment.')
+    return JsonResponse({'reply': reply})

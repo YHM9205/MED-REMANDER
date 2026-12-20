@@ -6,7 +6,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .forms import MedicineForm
-from .models import Appointment, BotAnswer, Doctor, DoseLog, Medicine, Profile
+from .models import Appointment, Doctor, DoseLog, Medicine, Profile
 
 User = get_user_model()
 
@@ -152,9 +152,16 @@ class ProfileTests(TestCase):
 
 class SignUpTests(TestCase):
     data = {
-        'username': 'newuser', 'password1': 'Str0ngPass!234',
-        'password2': 'Str0ngPass!234',
+        'username': 'newuser', 'email': 'new@example.com',
+        'password1': 'Str0ngPass!234', 'password2': 'Str0ngPass!234',
     }
+
+    def test_signup_requires_email(self):
+        data = {k: v for k, v in self.data.items() if k != 'email'}
+        data['birth_date'] = years_ago(25).isoformat()
+        response = self.client.post(reverse('signup'), data)
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(User.objects.filter(username='newuser').exists())
 
     def test_signup_creates_profile_with_birth_date(self):
         birth = years_ago(25)
@@ -199,26 +206,32 @@ class ChatbotTests(TestCase):
     def test_get_is_not_allowed(self):
         self.assertEqual(self.client.get(reverse('chatbot')).status_code, 405)
 
-    def test_approved_keyword_gets_its_answer(self):
-        BotAnswer.objects.create(topic='Zoo', keywords='zebra', content='Stripes!', approved=True)
-        response = self.ask('tell me about a zebra')
-        self.assertEqual(response.json()['reply'], 'Stripes!')
+    def test_reply_comes_from_gemini(self):
+        from unittest.mock import patch
+        with patch('core.views.ask_gemini', return_value='Hello from Gemini'):
+            self.assertEqual(self.ask('hi').json()['reply'], 'Hello from Gemini')
 
-    def test_unapproved_answer_is_ignored(self):
-        BotAnswer.objects.create(topic='Zoo', keywords='zebra', content='Stripes!', approved=False)
-        response = self.ask('tell me about a zebra')
-        self.assertNotEqual(response.json()['reply'], 'Stripes!')
+    def test_failure_gives_a_friendly_reply(self):
+        from unittest.mock import patch
+        with patch('core.views.ask_gemini', return_value=None):
+            self.assertIn('reply', self.ask('hi').json())
 
-    def test_guest_only_answer_is_hidden_from_logged_in_users(self):
-        BotAnswer.objects.create(
-            topic='Zoo', keywords='zebra', content='Stripes!', audience='guest', approved=True)
-        self.client.login(username='alice', password='pass12345')
-        self.assertNotEqual(self.ask('zebra').json()['reply'], 'Stripes!')
-        self.client.logout()
-        self.assertEqual(self.ask('zebra').json()['reply'], 'Stripes!')
+    def test_empty_message_does_not_call_gemini(self):
+        from unittest.mock import patch
+        with patch('core.views.ask_gemini') as fake:
+            self.assertIn('reply', self.ask('   ').json())
+            fake.assert_not_called()
 
-    def test_empty_message_gets_a_reply(self):
-        self.assertIn('reply', self.ask('   ').json())
+    def test_too_many_messages_are_blocked(self):
+        from unittest.mock import patch
+        from django.core.cache import cache
+        cache.clear()
+        with patch('core.views.ask_gemini', return_value='ok') as fake:
+            for _ in range(10):
+                self.ask('hi')
+            self.ask('hi')
+            self.assertEqual(fake.call_count, 10)
+        cache.clear()
 
 
 class CalendarTests(BaseCase):
@@ -267,3 +280,195 @@ class LanguageAndThemeTests(TestCase):
     def test_theme_toggle_is_on_every_page(self):
         response = self.client.get(reverse('home'))
         self.assertContains(response, 'id="theme-toggle"')
+
+
+class SettingsTests(BaseCase):
+    def test_settings_pages_need_login(self):
+        for name in ('settings', 'account', 'password-change', 'export-data', 'delete-account'):
+            response = self.client.get(reverse(name))
+            self.assertEqual(response.status_code, 302, name)
+            self.assertIn('/accounts/login/', response['Location'])
+
+    def test_settings_page_opens(self):
+        self.client.login(username='alice', password='pass12345')
+        self.assertContains(self.client.get(reverse('settings')), 'Delete my account')
+
+    def test_change_username_and_email(self):
+        self.client.login(username='alice', password='pass12345')
+        self.client.post(reverse('account'), {'username': 'alice2', 'email': 'a@example.com'})
+        self.alice.refresh_from_db()
+        self.assertEqual(self.alice.username, 'alice2')
+        self.assertEqual(self.alice.email, 'a@example.com')
+
+    def test_cannot_take_an_existing_username(self):
+        self.client.login(username='alice', password='pass12345')
+        self.client.post(reverse('account'), {'username': 'bob', 'email': ''})
+        self.alice.refresh_from_db()
+        self.assertEqual(self.alice.username, 'alice')
+
+    def test_change_password(self):
+        self.client.login(username='alice', password='pass12345')
+        self.client.post(reverse('password-change'), {
+            'old_password': 'pass12345',
+            'new_password1': 'N3w-str0ng-pass',
+            'new_password2': 'N3w-str0ng-pass',
+        })
+        self.alice.refresh_from_db()
+        self.assertTrue(self.alice.check_password('N3w-str0ng-pass'))
+
+    def test_export_has_only_my_data(self):
+        Medicine.objects.create(
+            owner=self.bob, name='BobsSecretMed', dosage='1 mg', quantity=5,
+            dose_amount=1, times_per_day=1, start_date=date.today(),
+            first_dose_time=time(8, 0),
+        )
+        self.client.login(username='alice', password='pass12345')
+        response = self.client.get(reverse('export-data'))
+        self.assertIn('attachment', response['Content-Disposition'])
+        self.assertContains(response, 'Panadol')
+        self.assertNotContains(response, 'BobsSecretMed')
+
+    def test_delete_needs_password_and_word(self):
+        self.client.login(username='alice', password='pass12345')
+        self.client.post(reverse('delete-account'), {'confirm': 'DELETE', 'password': 'wrong'})
+        self.client.post(reverse('delete-account'), {'confirm': 'no', 'password': 'pass12345'})
+        self.assertTrue(User.objects.filter(username='alice').exists())
+
+    def test_delete_account_removes_everything_of_mine_only(self):
+        self.client.login(username='alice', password='pass12345')
+        response = self.client.post(
+            reverse('delete-account'), {'confirm': 'DELETE', 'password': 'pass12345'})
+        self.assertRedirects(response, reverse('home'))
+        self.assertFalse(User.objects.filter(username='alice').exists())
+        self.assertFalse(Medicine.objects.filter(name='Panadol').exists())
+        self.assertFalse(DoseLog.objects.exists())
+        self.assertFalse(Doctor.objects.filter(name='Dr A').exists())
+        self.assertFalse(Appointment.objects.exists())
+        self.assertTrue(User.objects.filter(username='bob').exists())
+
+
+class UserCardTests(BaseCase):
+    def test_user_card_requires_login(self):
+        response = self.client.get(reverse('user-card'))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('/accounts/login/', response['Location'])
+
+    def test_user_card_shows_account_and_actions(self):
+        self.alice.email = 'alice@example.com'
+        self.alice.save()
+        self.client.login(username='alice', password='pass12345')
+        response = self.client.get(reverse('user-card'))
+        self.assertContains(response, 'alice@example.com')
+        self.assertContains(response, reverse('password-change'))
+        self.assertContains(response, reverse('history'))
+        self.assertContains(response, 'id="theme-toggle"')
+        self.assertContains(response, 'action="%s"' % reverse('logout'))
+
+    def test_logout_works_with_post(self):
+        self.client.login(username='alice', password='pass12345')
+        response = self.client.post(reverse('logout'))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.client.get(reverse('user-card')).status_code, 302)
+
+    def test_nav_renders_for_guest_and_user(self):
+        guest = self.client.get(reverse('login'))
+        self.assertContains(guest, reverse('signup'))
+        self.client.login(username='alice', password='pass12345')
+        self.assertContains(self.client.get(reverse('medicine-list')), reverse('user-card'))
+
+
+class PasswordResetTests(BaseCase):
+    def test_login_page_links_to_reset(self):
+        response = self.client.get(reverse('login'))
+        self.assertContains(response, reverse('password_reset'))
+
+    def test_reset_sends_email_with_link(self):
+        from django.core import mail
+        self.alice.email = 'alice@example.com'
+        self.alice.save()
+        response = self.client.post(reverse('password_reset'), {'email': 'alice@example.com'})
+        self.assertRedirects(response, reverse('password_reset_done'))
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('/accounts/reset/', mail.outbox[0].body)
+
+    def test_unknown_email_gets_same_answer_and_no_mail(self):
+        from django.core import mail
+        response = self.client.post(reverse('password_reset'), {'email': 'nobody@example.com'})
+        self.assertRedirects(response, reverse('password_reset_done'))
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_reset_link_sets_new_password(self):
+        from django.contrib.auth.tokens import default_token_generator
+        from django.utils.encoding import force_bytes
+        from django.utils.http import urlsafe_base64_encode
+        uid = urlsafe_base64_encode(force_bytes(self.alice.pk))
+        token = default_token_generator.make_token(self.alice)
+        url = reverse('password_reset_confirm', args=[uid, token])
+        response = self.client.get(url, follow=True)
+        post_url = response.redirect_chain[-1][0] if response.redirect_chain else url
+        self.client.post(post_url, {'new_password1': 'Brand-New-Pass-77', 'new_password2': 'Brand-New-Pass-77'})
+        self.assertTrue(self.client.login(username='alice', password='Brand-New-Pass-77'))
+
+
+class SidebarTests(BaseCase):
+    def test_navbar_has_burger_sidebar_and_profile_on_top(self):
+        self.client.login(username='alice', password='pass12345')
+        response = self.client.get(reverse('medicine-list'))
+        self.assertContains(response, 'class="nav-burger"')
+        self.assertContains(response, 'class="sidebar"')
+        self.assertContains(response, 'class="nav-overlay"')
+        self.assertContains(response, 'class="nav-profile"')
+        for name in ('medicine-list', 'calendar', 'doctor-list'):
+            self.assertContains(response, 'href="%s"' % reverse(name))
+        for name in ('today', 'history', 'appointment-list'):
+            self.assertNotContains(response, 'href="%s"' % reverse(name))
+
+    def test_guest_sidebar_has_login_and_signup(self):
+        response = self.client.get(reverse('home'))
+        self.assertContains(response, 'class="sidebar"')
+        self.assertContains(response, reverse('login'))
+        self.assertContains(response, reverse('signup'))
+        self.assertNotContains(response, reverse('medicine-list'))
+
+
+class ExportDoctorTests(BaseCase):
+    def test_export_shows_the_chosen_doctor_name(self):
+        Appointment.objects.create(
+            owner=self.alice, doctor=self.doctor,
+            appointment_time=timezone.now() + timedelta(days=1), location='Clinic')
+        self.client.login(username='alice', password='pass12345')
+        response = self.client.get(reverse('export-data'))
+        self.assertEqual(response.json()['appointments'][0]['doctor'], 'Dr A')
+
+
+class MergedPagesTests(BaseCase):
+    def setUp(self):
+        super().setUp()
+        self.client.login(username='alice', password='pass12345')
+
+    def test_medicines_page_shows_todays_doses(self):
+        DoseLog.objects.create(medicine=self.med, scheduled_time=timezone.now())
+        response = self.client.get(reverse('medicine-list'))
+        self.assertContains(response, reverse('dose-take', args=[DoseLog.objects.filter(
+            scheduled_time__date=timezone.localdate()).first().pk]))
+
+    def test_old_today_and_appointments_pages_redirect(self):
+        self.assertRedirects(self.client.get(reverse('today')), reverse('medicine-list'))
+        self.assertRedirects(self.client.get(reverse('appointment-list')), reverse('calendar'))
+
+    def test_taking_a_dose_returns_to_medicines(self):
+        response = self.client.post(reverse('dose-take', args=[self.dose.pk]))
+        self.assertRedirects(response, reverse('medicine-list'))
+
+    def test_calendar_lists_todays_and_upcoming_appointments(self):
+        Appointment.objects.create(
+            owner=self.alice, doctor=self.doctor, location='Today clinic',
+            appointment_time=timezone.now())
+        response = self.client.get(reverse('calendar'))
+        self.assertContains(response, 'Today clinic')
+        self.assertContains(response, reverse('appointment-update', args=[Appointment.objects.first().pk]))
+
+    def test_saving_an_appointment_returns_to_calendar(self):
+        response = self.client.post(reverse('appointment-create'), {
+            'doctor': self.doctor.pk, 'appointment_time': '2030-01-01T10:00', 'location': 'Clinic'})
+        self.assertRedirects(response, reverse('calendar'))

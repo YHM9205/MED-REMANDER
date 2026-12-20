@@ -1,4 +1,6 @@
+from django.contrib.auth.decorators import login_required
 from django.urls import path
+from django.views.generic import RedirectView
 from . import views
 
 urlpatterns = [
@@ -17,10 +19,12 @@ urlpatterns = [
         views.MedicineDelete.as_view(),
         name='medicine-delete',
     ),
-    path('today/', views.TodayDoses.as_view(), name='today'),
+    path('medicines/<int:pk>/doses/add/', views.dose_add, name='dose-add'),
+    # old pages, now part of the medicines and calendar pages
+    path('today/', login_required(RedirectView.as_view(pattern_name='medicine-list')), name='today'),
     path('doses/<int:pk>/take/', views.take_dose, name='dose-take'),
     path('history/', views.DoseHistory.as_view(), name='history'),
-    path('appointments/', views.AppointmentList.as_view(), name='appointment-list'),
+    path('appointments/', login_required(RedirectView.as_view(pattern_name='calendar')), name='appointment-list'),
     path(
         'appointments/add/',
         views.AppointmentCreate.as_view(),
@@ -49,6 +53,11 @@ urlpatterns = [
         views.calendar_view,
         name='calendar-month',
     ),
+    path('card/', views.user_card, name='user-card'),
     path('profile/', views.ProfileUpdate.as_view(), name='profile'),
-    
+    path('settings/', views.settings_page, name='settings'),
+    path('settings/account/', views.AccountUpdate.as_view(), name='account'),
+    path('settings/password/', views.PasswordChange.as_view(), name='password-change'),
+    path('settings/export/', views.export_data, name='export-data'),
+    path('settings/delete/', views.delete_account, name='delete-account'),
 ]
