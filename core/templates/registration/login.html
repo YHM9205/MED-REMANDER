@@ -8,5 +8,6 @@
     {{ form.as_p }}
     <button type="submit">{% trans "Log in" %}</button>
   </form>
+  <p><a href="{% url 'password_reset' %}">{% trans "Forgot my password" %}</a></p>
   <p>{% trans "No account yet?" %} <a href="{% url 'signup' %}">{% trans "Sign up" %}</a></p>
 {% endblock %}
