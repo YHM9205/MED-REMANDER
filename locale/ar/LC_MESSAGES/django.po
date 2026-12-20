@@ -443,6 +443,66 @@ msgstr "الشعور بالتعب من تناول الدواء كل يوم أم�
 msgid "Getting better is rarely a straight line. A slow day does not undo your progress."
 msgstr "التعافي نادراً ما يكون خطاً مستقيماً. يوم بطيء لا يلغي تقدمك."
 
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgid "Account"
+msgstr "الحساب"
+
+msgid "Username and email"
+msgstr "اسم المستخدم والبريد الإلكتروني"
+
+msgid "Username"
+msgstr "اسم المستخدم"
+
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+msgid "Change password"
+msgstr "تغيير كلمة المرور"
+
+msgid "Language"
+msgstr "اللغة"
+
+msgid "Privacy"
+msgstr "الخصوصية"
+
+msgid "Your medicines, doses, doctors and appointments are visible only to you."
+msgstr "أدويتك وجرعاتك وأطباؤك ومواعيدك لا يراها غيرك."
+
+msgid "Download my data"
+msgstr "تنزيل بياناتي"
+
+msgid "Delete my account"
+msgstr "حذف حسابي"
+
+msgid "Remove your account and everything in it, for good."
+msgstr "احذف حسابك وكل ما فيه نهائياً."
+
+msgid "Back to settings"
+msgstr "العودة إلى الإعدادات"
+
+msgid "This permanently deletes your account, medicines, dose history, doctors and appointments. It cannot be undone."
+msgstr "سيؤدي هذا إلى حذف حسابك وأدويتك وسجل جرعاتك وأطبائك ومواعيدك نهائياً، ولا يمكن التراجع عنه."
+
+msgid "Are you sure? This cannot be undone."
+msgstr "هل أنت متأكد؟ لا يمكن التراجع عن هذا."
+
+msgid "Type DELETE to confirm"
+msgstr "اكتب DELETE للتأكيد"
+
+msgid "Your password"
+msgstr "كلمة المرور"
+
+msgid "Delete everything"
+msgstr "احذف كل شيء"
+
+msgid "Wrong password or confirmation word."
+msgstr "كلمة المرور أو كلمة التأكيد غير صحيحة."
+
+msgid "%(age)s years old"
+msgstr "%(age)s سنة"
+
 msgid "You have <strong>%(counter)s</strong> dose left today. One at a time is fine."
 msgid_plural "You have <strong>%(counter)s</strong> doses left today. One at a time is fine."
 msgstr[0] "لا جرعات متبقية لك اليوم."

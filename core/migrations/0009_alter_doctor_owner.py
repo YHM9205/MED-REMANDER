@@ -1,0 +1,18 @@
+import django.db.models.deletion
+from django.conf import settings
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ('core', '0008_medicine_unit_alter_medicine_dose_amount_and_more'),
+    ]
+
+    operations = [
+        migrations.AlterField(
+            model_name='doctor',
+            name='owner',
+            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='doctors', to=settings.AUTH_USER_MODEL),
+        ),
+    ]

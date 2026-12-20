@@ -7,8 +7,10 @@
   {% for d in object_list %}
     <p>
       <b>{{ d.name }}</b> - {{ d.specialty }} - {{ d.contact_info }}
+      {% if d.owner_id %}
       | <a href="{% url 'doctor-update' d.pk %}">{% trans "Edit" %}</a>
       | <a href="{% url 'doctor-delete' d.pk %}">{% trans "Delete" %}</a>
+      {% endif %}
     </p>
   {% empty %}
     <p>{% trans "No doctors yet. Add the people who look after you, and pick them when you book an appointment." %}</p>

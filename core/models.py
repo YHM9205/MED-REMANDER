@@ -1,24 +1,12 @@
-import re
-
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-ARABIC_DIACRITICS_RE = re.compile(r"[ً-ٰٟ]")
-
-
-def normalize_bot_text(text: str) -> str:
-    cleaned = ARABIC_DIACRITICS_RE.sub("", text or "")
-    cleaned = re.sub(r"[إأآا]", "ا", cleaned)
-    cleaned = cleaned.replace("ى", "ي").replace("ة", "ه").lower()
-    cleaned = re.sub(r"\bعلبكم\b", "عليكم", cleaned)
-    cleaned = re.sub(r"\bwhats\b", "what is", cleaned)
-    return " ".join(cleaned.split())
-
 
 class Doctor(models.Model):
-    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='doctors')
+    # owner empty = shared doctor added by the admin, visible to every user
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='doctors', null=True, blank=True)
     name = models.CharField(max_length=100)
     specialty = models.CharField(max_length=100, blank=True)
     contact_info = models.TextField(blank=True)
@@ -131,36 +119,3 @@ class Profile(models.Model):
         if age < 60:
             return 'adult'
         return 'senior'
-
-
-class BotAnswer(models.Model):
-    AUDIENCE_CHOICES = [
-        ('guest', 'Guest'),
-        ('user', 'User'),
-        ('all', 'All'),
-    ]
-    owner = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-        null=True, blank=True, related_name='bot_answers',
-    )
-    topic = models.CharField(max_length=100)
-    keywords = models.CharField(max_length=200, help_text='Comma-separated keywords for the bot answer')
-    content = models.TextField()
-    audience = models.CharField(max_length=10, choices=AUDIENCE_CHOICES, default='all')
-    approved = models.BooleanField(default=False)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ['topic']
-
-    def __str__(self):
-        return self.topic
-
-    def matches(self, user, message):
-        if self.audience == 'guest' and user.is_authenticated:
-            return False
-        if self.audience == 'user' and not user.is_authenticated:
-            return False
-        keywords = [kw.strip().lower() for kw in self.keywords.split(',') if kw.strip()]
-        message_lower = message.lower()
-        return any(kw in message_lower for kw in keywords)
