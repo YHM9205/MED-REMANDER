@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Appointment, BotAnswer, Doctor, DoseLog, Medicine, Profile
+from .models import Appointment, Doctor, DoseLog, Medicine, Profile
 
 
 class DoseLogInline(admin.TabularInline):
@@ -34,10 +34,3 @@ class ProfileAdmin(admin.ModelAdmin):
 @admin.register(Doctor)
 class DoctorAdmin(admin.ModelAdmin):
     list_display = ('name', 'specialty', 'contact_info', 'owner')
-
-
-@admin.register(BotAnswer)
-class BotAnswerAdmin(admin.ModelAdmin):
-    list_display = ('topic', 'audience', 'approved', 'owner')
-    list_filter = ('audience', 'approved')
-    search_fields = ('topic', 'keywords', 'content')
