@@ -1,0 +1,6 @@
+{% load i18n %}<p>
+  <b>{% if a.doctor %}{{ a.doctor.name }}{% else %}{{ a.doctor_name }}{% endif %}</b>
+  - {{ a.appointment_time|date:"d M Y, H:i" }} - {{ a.location }}
+  | <a href="{% url 'appointment-update' a.pk %}">{% trans "Edit" %}</a>
+  | <a href="{% url 'appointment-delete' a.pk %}">{% trans "Delete" %}</a>
+</p>

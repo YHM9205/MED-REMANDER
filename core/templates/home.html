@@ -3,7 +3,6 @@
 
 {% block content %}
   {% if user.is_authenticated %}
-    {% include 'partials/user_card.html' %}
     <h1>{% blocktrans with name=user.username %}Hello, {{ name }}{% endblocktrans %}</h1>
     <p>{% trans "Good to see you. Here is how today looks." %}</p>
 
@@ -29,10 +28,6 @@
       <a href="{% url 'appointment-list' %}"><button type="button">{% trans "All appointments" %}</button></a>
     </div>
 
-    <form action="{% url 'logout' %}" method="post">
-      {% csrf_token %}
-      <button type="submit">{% trans "Sign Out" %}</button>
-    </form>
   {% else %}
     <h1>{% trans "Welcome to MED-Reminder" %}</h1>
     <p>{% trans "A calm place to keep track of your medicines, so there is one less thing to remember." %}</p>

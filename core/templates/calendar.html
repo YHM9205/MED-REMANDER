@@ -12,6 +12,15 @@
       <a class="button" href="{% url 'appointment-create' %}">{% trans "Add appointment" %}</a>
     </header>
 
+    <div class="card today-card">
+      <h2>{% trans "Today's appointments" %}</h2>
+      {% for a in today_appointments %}
+        {% include 'partials/appointment_line.html' %}
+      {% empty %}
+        <p>{% trans "No appointments today." %}</p>
+      {% endfor %}
+    </div>
+
     <div class="calendar-month-navigation">
       <a href="{% url 'calendar-month' prev.0 prev.1 %}" aria-label="{% trans "Previous month" %}">{% if BIDI %}&rarr;{% else %}&larr;{% endif %}</a>
       <h2>{{ month_date|date:"F Y" }}</h2>
@@ -19,5 +28,12 @@
     </div>
 
     {% include 'partials/calendar_grid.html' %}
+
+    <h2>{% trans "Upcoming appointments" %}</h2>
+    {% for a in upcoming %}
+      {% include 'partials/appointment_line.html' %}
+    {% empty %}
+      <p>{% trans "No appointments yet. Add one here so you do not have to keep it in your head." %}</p>
+    {% endfor %}
   </section>
 {% endblock %}
