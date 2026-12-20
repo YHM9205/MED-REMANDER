@@ -11,6 +11,9 @@
   <p>{% trans "Schedule mode" %}: {{ object.mode_label }}</p>
   <p>{% trans "Starts" %}: {{ object.start_date }} {{ object.first_dose_time }}</p>
   <p>{% trans "Notes" %}: {{ object.notes|default:"-" }}</p>
+  {% if object.schedule_mode == 'manual' %}
+    <p><a href="{% url 'dose-add' object.pk %}">+ {% trans "Add a dose" %}</a></p>
+  {% endif %}
   <p>
     <a href="{% url 'medicine-update' object.pk %}">{% trans "Edit" %}</a> |
     <a href="{% url 'medicine-delete' object.pk %}">{% trans "Delete" %}</a> |
