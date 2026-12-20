@@ -300,6 +300,15 @@ class SettingsTests(BaseCase):
         self.assertEqual(self.alice.username, 'alice2')
         self.assertEqual(self.alice.email, 'a@example.com')
 
+    def test_card_page_has_name_and_email_inputs(self):
+        self.client.login(username='alice', password='pass12345')
+        page = self.client.get(reverse('user-card'))
+        self.assertContains(page, 'name="username"')
+        self.assertContains(page, 'name="email"')
+        self.assertRedirects(
+            self.client.post(reverse('account'), {'username': 'alice', 'email': 'new@example.com'}),
+            reverse('user-card'))
+
     def test_cannot_take_an_existing_username(self):
         self.client.login(username='alice', password='pass12345')
         self.client.post(reverse('account'), {'username': 'bob', 'email': ''})

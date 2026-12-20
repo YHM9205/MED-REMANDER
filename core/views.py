@@ -129,7 +129,7 @@ def settings_page(request):
 class AccountUpdate(LoginRequiredMixin, UpdateView):
     form_class = AccountForm
     template_name = 'account_form.html'
-    success_url = reverse_lazy('settings')
+    success_url = reverse_lazy('user-card')
 
     def get_object(self):
         return self.request.user
@@ -374,7 +374,7 @@ def user_card(request):
         if old_avatar and old_avatar != profile.avatar.name:
             profile.avatar.storage.delete(old_avatar)
         return redirect('user-card')
-    return render(request, 'user_card.html', {'form': form})
+    return render(request, 'user_card.html', {'form': form, 'account_form': AccountForm(instance=request.user)})
 
 
 def client_key(request):
