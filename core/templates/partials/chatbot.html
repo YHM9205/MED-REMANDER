@@ -13,6 +13,7 @@
   const box = document.getElementById('chatbot-box');
   const list = document.getElementById('chatbot-messages');
   const greeting = "{% trans "Hi, I'm here if you need a hand with your medicines or appointments." as greeting_text %}{{ greeting_text|escapejs }}";
+  const failure = "{% trans "Sorry, I cannot answer right now. Please try again in a moment." as failure_text %}{{ failure_text|escapejs }}";
   let greeted = false;
   document.getElementById('chatbot-toggle').onclick = () => {
     box.hidden = !box.hidden;
@@ -32,10 +33,19 @@
   document.getElementById('chatbot-form').onsubmit = async (e) => {
     e.preventDefault();
     const form = e.target;
+    const send = form.querySelector('button[type=submit]');
     addMessage('user', form.message.value);
-    const res = await fetch("{% url 'chatbot' %}", { method: 'POST', body: new FormData(form) });
-    const data = await res.json();
-    addMessage('bot', data.reply);
+    const body = new FormData(form);
     form.message.value = '';
+    send.disabled = true;
+    try {
+      const res = await fetch("{% url 'chatbot' %}", { method: 'POST', body: body });
+      const data = await res.json();
+      addMessage('bot', data.reply);
+    } catch (err) {
+      addMessage('bot', failure);
+    } finally {
+      send.disabled = false;
+    }
   };
 </script>

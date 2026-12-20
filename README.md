@@ -20,7 +20,7 @@ A Django web app where each user keeps a list of their medicines, sees today's d
 - English and Arabic, with right-to-left layout in Arabic; a button in the menu switches the language and the choice is remembered
 - Light and dark mode: a button in the menu switches it, the choice is remembered, and the first visit follows the device setting
 - Age-based experience: users aged 60 and over get a larger interface (set from the birth date in the profile)
-- Floating chatbot on every page: answers come from the `BotAnswer` table, managed in the admin (only approved answers, each for guests, users or everyone), using keyword and close-match search
+- Floating chatbot on every page: answers come from Google Gemini (needs `GEMINI_API_KEY`); it only helps with using the app, never gives medical advice, and is rate limited to 10 messages a minute per visitor
 - First page with doses left today, your next appointment and a tip of the day
 - Automated tests for ownership, scheduling, taking doses, profiles and age, sign up, doctors, the chatbot and the first page
 
@@ -56,7 +56,6 @@ Marking a dose as taken lowers the stock by `dose_amount`, once. If the medicine
 | `Doctor` | A doctor owned by a user, with specialty and contact info (full CRUD) |
 | `Appointment` | A doctor visit owned by a user, linked to a `Doctor` (full CRUD) |
 | `Profile` | One-to-one with `User`; stores the birth date used for the age-based experience |
-| `BotAnswer` | A chatbot answer with keywords, audience (guest, user or all) and an approved flag |
 
 Relationships: one `User` has one `Profile`, many `Medicine`, many `Doctor` and many `Appointment`; one `Medicine` has many `DoseLog`; one `Doctor` has many `Appointment`.
 
@@ -80,7 +79,7 @@ Relationships: one `User` has one `Profile`, many `Medicine`, many `Doctor` and 
 16. As a user, I want to save my doctors and pick one when I add an appointment, so that I do not retype their name.
 17. As an older user, I want a larger interface, so that I can read it easily.
 18. As a user, I want to ask a chatbot how to use the app, so that I get quick help.
-19. As an admin, I want to write and approve the chatbot answers in the admin site, so that I control what it says.
+19. As a user, I want the chatbot to answer in my language and never give medical advice, so that I can trust it.
 20. As a user, I want a dark mode, so that the site is easy on my eyes at night.
 
 ## Getting started
@@ -98,6 +97,7 @@ Create a `.env` file next to `manage.py`:
 ```
 SECRET_KEY=put-a-long-random-string-here
 DEBUG=True
+GEMINI_API_KEY=your-key-from-google-ai-studio   # only for the chatbot
 ```
 
 You can generate a key with:
@@ -110,7 +110,6 @@ Then:
 
 ```bash
 python manage.py migrate
-python manage.py seed_bot          # optional: adds the default chatbot answers
 python manage.py createsuperuser   # optional, for /admin/
 python manage.py runserver
 ```
@@ -130,11 +129,11 @@ python manage.py test
 - "Taken" and the chatbot only accept POST requests and are protected by CSRF.
 - Forms validate dose amounts against the stock.
 - `DEBUG` is off unless `DEBUG=True` is set in `.env`.
-- The chatbot writes replies with `textContent`, not `innerHTML`, and only shows answers marked as approved.
+- The chatbot writes replies with `textContent`, not `innerHTML`, and the Gemini key is read from the environment and never sent to the browser.
 
 ## Future features
 
-- Chatbot answers that use the user's own data (local, no API)
+- Chatbot answers that use the user's own data
 - Email or Telegram reminders
 - phone app
 - PDF export reports to the doctor
