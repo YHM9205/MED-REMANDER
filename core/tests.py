@@ -289,6 +289,13 @@ class SettingsTests(BaseCase):
             self.assertEqual(response.status_code, 302, name)
             self.assertIn('/accounts/login/', response['Location'])
 
+    def test_settings_page_has_no_copy_of_the_card_options(self):
+        self.client.login(username='alice', password='pass12345')
+        page = self.client.get(reverse('settings'))
+        self.assertNotContains(page, reverse('account'))
+        self.assertNotContains(page, reverse('password-change'))
+        self.assertNotContains(page, 'name="language"')
+
     def test_settings_page_opens(self):
         self.client.login(username='alice', password='pass12345')
         self.assertContains(self.client.get(reverse('settings')), 'Delete my account')

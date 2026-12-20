@@ -8,19 +8,7 @@
     <h2>{% trans "Account" %}</h2>
     <ul class="settings-list">
       <li><a href="{% url 'profile' %}">{% trans "Birth date" %}</a></li>
-      <li><a href="{% url 'account' %}">{% trans "Username and email" %}</a></li>
-      <li><a href="{% url 'password-change' %}">{% trans "Change password" %}</a></li>
     </ul>
-  </div>
-
-  <div class="card">
-    <h2>{% trans "Language" %}</h2>
-    <form action="{% url 'set_language' %}" method="post" class="settings-row">
-      {% csrf_token %}
-      <input type="hidden" name="next" value="{{ request.get_full_path }}">
-      <button type="submit" name="language" value="en">English</button>
-      <button type="submit" name="language" value="ar">العربية</button>
-    </form>
   </div>
 
   <div class="card">

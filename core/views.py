@@ -137,7 +137,7 @@ class AccountUpdate(LoginRequiredMixin, UpdateView):
 
 class PasswordChange(PasswordChangeView):
     template_name = 'password_change.html'
-    success_url = reverse_lazy('settings')
+    success_url = reverse_lazy('user-card')
 
 
 @login_required
