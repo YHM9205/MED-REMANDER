@@ -9,7 +9,7 @@ from django.utils.translation import gettext_lazy as _
 
 
 class Doctor(models.Model):
-    # owner empty = shared doctor added by the admin, visible to every user
+
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='doctors', null=True, blank=True)
     name = models.CharField(max_length=100)
     specialty = models.CharField(max_length=100, blank=True)
@@ -95,7 +95,7 @@ class Appointment(models.Model):
 
 
 def avatar_path(instance, filename):
-    # a random name: the uploaded name is never used on disk
+
     extension = os.path.splitext(filename)[1].lower()
     return f'avatars/{uuid.uuid4().hex}{extension}'
 

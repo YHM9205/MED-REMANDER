@@ -5,6 +5,7 @@ from . import views
 
 urlpatterns = [
     path('', views.home, name='home'),
+    path('about/', views.about, name='about'),
     path('signup/', views.SignUp.as_view(), name='signup'),
     path('medicines/', views.MedicineList.as_view(), name='medicine-list'),
     path('medicines/add/', views.MedicineCreate.as_view(), name='medicine-create'),
@@ -20,7 +21,7 @@ urlpatterns = [
         name='medicine-delete',
     ),
     path('medicines/<int:pk>/doses/add/', views.dose_add, name='dose-add'),
-    # old pages, now part of the medicines and calendar pages
+
     path('today/', login_required(RedirectView.as_view(pattern_name='medicine-list')), name='today'),
     path('doses/<int:pk>/take/', views.take_dose, name='dose-take'),
     path('history/', views.DoseHistory.as_view(), name='history'),

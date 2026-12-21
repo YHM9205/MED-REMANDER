@@ -48,9 +48,23 @@ Marking a dose as taken lowers the stock by `dose_amount`, once. If the medicine
 ## Tech stack
 
 - Python 3 and Django, with Django's translation system for English and Arabic (`locale/ar`)
-- SQLite
+- SQLite on your own computer, PostgreSQL on the live site
 - HTML and CSS (rem units, responsive, CSS variables for the light and dark themes, no framework)
 - `python-dotenv` for settings kept out of the code
+
+### Libraries (`requirements.txt`)
+
+| Library | Why it is used |
+| --- | --- |
+| `Django` | The web framework |
+| `Pillow` | Profile picture uploads |
+| `python-dotenv` | Reads settings from `.env` |
+| `google-genai` | The chatbot (Google Gemini) |
+| `asgiref`, `sqlparse`, `tzdata` | Required by Django |
+| `gunicorn` | Runs the app on the live server |
+| `whitenoise` | Serves CSS and images on the live server |
+| `psycopg2-binary` | Connects Django to PostgreSQL |
+| `dj-database-url` | Reads the database address from `DATABASE_URL` |
 
 ## ERD
 
@@ -132,6 +146,45 @@ In development, password reset emails are printed in the terminal where `runserv
 python manage.py test
 ```
 
+## Deployment
+
+The steps below use Render. Any host that runs Python and PostgreSQL works the same way. SQLite files are wiped on most free hosts when the app restarts, so use PostgreSQL on the live site.
+
+1. Push the project to GitHub. Make sure `.env` and `db.sqlite3` are not in the repository.
+2. On Render, create a PostgreSQL database and copy its internal database URL.
+3. Create a new Web Service from the GitHub repository.
+4. Build command:
+
+   ```bash
+   pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
+   ```
+
+5. Start command:
+
+   ```bash
+   gunicorn config.wsgi
+   ```
+
+6. Add these environment variables to the Web Service:
+
+   | Variable | Value |
+   | --- | --- |
+   | `SECRET_KEY` | A new long random key (see Getting started) |
+   | `DEBUG` | `False` |
+   | `ALLOWED_HOSTS` | Your site's domain, for example `medreminder.onrender.com` |
+   | `CSRF_TRUSTED_ORIGINS` | `https://` followed by the same domain |
+   | `DATABASE_URL` | The PostgreSQL URL from step 2 |
+   | `SECURE_HTTPS` | `True` |
+   | `GEMINI_API_KEY` | Your Gemini key (optional, only for the chatbot) |
+
+7. After the first deploy, open the Web Service shell and create the admin account:
+
+   ```bash
+   python manage.py createsuperuser
+   ```
+
+Profile pictures are stored in `media/`, which is not kept between restarts on most free hosts. Use a persistent disk or file storage service if you need them to last.
+
 ## Security notes
 
 - Secrets live in `.env`, which is git-ignored.
@@ -140,6 +193,7 @@ python manage.py test
 - Uploaded pictures are checked for type and size, stored under a random name, and the old one is deleted when you replace it.
 - Forms validate dose amounts against the stock.
 - `DEBUG` is off unless `DEBUG=True` is set in `.env`.
+- With `SECURE_HTTPS=True`, the site redirects to HTTPS and uses secure session and CSRF cookies.
 - The chatbot writes replies with `textContent`, not `innerHTML`, and the Gemini key is read from the environment and never sent to the browser.
 
 ## Future features

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MED-Reminder</title>
   <link rel="icon" type="image/png" href="{% static 'core/favicon.png' %}">
-  <link rel="stylesheet" href="{% static 'core/style.css' %}?v=20261220f">
+  <link rel="stylesheet" href="{% static 'core/style.css' %}?v=20261220g">
   <script>
     (function () {
       try {
@@ -43,6 +43,7 @@
   <main class="container">
     {% block content %}{% endblock %}
   </main>
+  <footer class="site-footer"><a href="{% url 'about' %}">{% trans "About" %}</a></footer>
   {% include 'partials/chatbot.html' %}
   <script>
     (function () {

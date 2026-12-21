@@ -33,19 +33,17 @@ SYSTEM_INSTRUCTION = (
 
 
 def is_rate_limited(key):
-    """Allow MAX_REQUESTS_PER_MINUTE messages a minute for each user or address."""
     cache_key = f'chatbot-rate-{key}'
     cache.add(cache_key, 0, timeout=60)
     try:
         count = cache.incr(cache_key)
-    except ValueError:  # the key expired between add and incr
+    except ValueError:
         cache.set(cache_key, 1, timeout=60)
         count = 1
     return count > MAX_REQUESTS_PER_MINUTE
 
 
 def ask_gemini(message):
-    """The model's answer, or None when the key is missing or the call fails."""
     api_key = os.environ.get('GEMINI_API_KEY')
     if not api_key:
         logger.warning('GEMINI_API_KEY is not set.')
@@ -61,9 +59,7 @@ def ask_gemini(message):
             store=False,
             generation_config={'thinking_level': 'low', 'max_output_tokens': 1024},
         )
-        return (interaction.output_text or '').strip() or None   # type: ignore
+        return (interaction.output_text or '').strip() or None  # type: ignore
     except Exception:
         logger.exception('Gemini request failed.')
         return None
-    
-    

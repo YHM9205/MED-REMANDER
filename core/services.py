@@ -7,7 +7,6 @@ from .models import DoseLog
 
 
 def build_schedule(medicine):
-    """Auto mode: one DoseLog per dose, from now until the stock runs out."""
     if medicine.schedule_mode != 'auto':
         return
     now = timezone.now()

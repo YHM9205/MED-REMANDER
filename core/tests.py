@@ -458,6 +458,16 @@ class ExportDoctorTests(BaseCase):
         self.assertEqual(response.json()['appointments'][0]['doctor'], 'Dr A')
 
 
+class AboutTests(BaseCase):
+    def test_about_page_is_open_to_everyone(self):
+        response = self.client.get(reverse('about'))
+        self.assertContains(response, 'About MED-Reminder')
+        self.assertContains(response, 'does not give medical advice')
+
+    def test_every_page_links_to_about(self):
+        self.assertContains(self.client.get(reverse('home')), reverse('about'))
+
+
 class SearchTests(BaseCase):
     def setUp(self):
         super().setUp()

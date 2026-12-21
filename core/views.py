@@ -50,6 +50,10 @@ TIPS = [
 ]
 
 
+def about(request):
+    return render(request, 'about.html')
+
+
 def home(request):
     context: dict[str, object] = {'tip': TIPS[timezone.localdate().toordinal() % len(TIPS)]}
     if request.user.is_authenticated:
@@ -202,7 +206,6 @@ class OwnedMedicineMixin(LoginRequiredMixin):
 
 
 class SearchMixin:
-    """Filters the list by the ?q= text, matching any of search_fields."""
     search_fields = ('name',)
 
     def get_search_text(self):
@@ -268,7 +271,6 @@ class MedicineUpdate(OwnedMedicineMixin, UpdateView):
 
 @login_required
 def dose_add(request, pk):
-    """Manual mode: the user adds each dose by hand."""
     medicine = get_object_or_404(Medicine, pk=pk, owner=request.user)
     if medicine.schedule_mode != 'manual':
         return redirect('medicine-detail', pk=pk)
@@ -296,7 +298,7 @@ class DoctorList(SearchMixin, LoginRequiredMixin, ListView):
     search_fields = ('name', 'specialty')
 
     def get_queryset(self):
-        # the user's own doctors plus the shared ones added by the admin
+
         return self.filter_by_search(Doctor.objects.filter(
             Q(owner=self.request.user) | Q(owner__isnull=True)
         ).order_by('name'))
@@ -375,7 +377,7 @@ class DoseHistory(SearchMixin, LoginRequiredMixin, ListView):
 @require_POST
 def take_dose(request, pk):
     dose = get_object_or_404(DoseLog, pk=pk, medicine__owner=request.user)
-    # one atomic update: a double click cannot take the same dose twice
+
     updated = DoseLog.objects.filter(pk=dose.pk, taken=False).update(
         taken=True, taken_at=timezone.now())
     if updated:
