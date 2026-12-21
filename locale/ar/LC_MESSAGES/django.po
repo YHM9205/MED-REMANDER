@@ -146,6 +146,39 @@ msgstr "مسح"
 msgid "Nothing matches your search."
 msgstr "ما لقينا شي يطابق بحثك."
 
+msgid "About MED-Reminder"
+msgstr "عن MED-Reminder"
+
+msgid "MED-Reminder keeps your medicines, doses, doctors and appointments in one place, so there is one less thing to remember."
+msgstr "MED-Reminder يجمع أدويتك وجرعاتك وأطباءك ومواعيدك في مكان واحد، عشان تنشال عن بالك."
+
+msgid "What you can do"
+msgstr "وش تقدر تسوي"
+
+msgid "Add your medicines and let the app plan your doses."
+msgstr "أضف أدويتك وخل التطبيق يرتب لك الجرعات."
+
+msgid "Mark each dose as taken and see when a medicine is running low."
+msgstr "علّم كل جرعة كمأخوذة وشوف متى الدواء قرّب يخلص."
+
+msgid "Keep your doctors and your appointments, and see them in the calendar."
+msgstr "احفظ أطباءك ومواعيدك وشوفها في التقويم."
+
+msgid "Ask the chatbot if you are not sure how to use the app."
+msgstr "اسأل الشات بوت إذا ما تعرف شلون تستخدم التطبيق."
+
+msgid "Use it in English or Arabic, in light or dark mode."
+msgstr "استخدمه بالعربي أو الإنجليزي، بالوضع الفاتح أو الليلي."
+
+msgid "Please note"
+msgstr "تنبيه"
+
+msgid "MED-Reminder is a reminder tool. It does not give medical advice. For any decision about your treatment, ask your doctor or pharmacist."
+msgstr "MED-Reminder أداة تذكير ولا يعطي نصائح طبية. لأي قرار يخص علاجك اسأل طبيبك أو الصيدلي."
+
+msgid "About"
+msgstr "من نحن"
+
 msgid "Back to calendar"
 msgstr "العودة إلى التقويم"
 

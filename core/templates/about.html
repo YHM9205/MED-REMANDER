@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block content %}
+  <h1>{% trans "About MED-Reminder" %}</h1>
+  <p>{% trans "MED-Reminder keeps your medicines, doses, doctors and appointments in one place, so there is one less thing to remember." %}</p>
+
+  <div class="card">
+    <h2>{% trans "What you can do" %}</h2>
+    <ul class="plain-list">
+      <li>{% trans "Add your medicines and let the app plan your doses." %}</li>
+      <li>{% trans "Mark each dose as taken and see when a medicine is running low." %}</li>
+      <li>{% trans "Keep your doctors and your appointments, and see them in the calendar." %}</li>
+      <li>{% trans "Ask the chatbot if you are not sure how to use the app." %}</li>
+      <li>{% trans "Use it in English or Arabic, in light or dark mode." %}</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>{% trans "Privacy" %}</h2>
+    <p>{% trans "Your medicines, doses, doctors and appointments are visible only to you." %}</p>
+  </div>
+
+  <div class="card tip">
+    <h2>{% trans "Please note" %}</h2>
+    <p>{% trans "MED-Reminder is a reminder tool. It does not give medical advice. For any decision about your treatment, ask your doctor or pharmacist." %}</p>
+  </div>
+{% endblock %}
