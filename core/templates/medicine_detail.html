@@ -2,27 +2,27 @@
 {% load i18n %}
 
 {% block content %}
-  <h1>{{ object.name }}</h1>
+  <h1><span aria-hidden="true">💊</span> {{ object.name }}</h1>
   <div class="table-wrap">
     <table class="data-table detail-table">
       <tbody>
         <tr><th scope="row">{% trans "Strength" %}</th><td>{{ object.dosage }}</td></tr>
-        <tr><th scope="row">{% trans "Left in stock" %}</th><td>{{ object.quantity|floatformat:"-2" }} {{ object.unit_label }}</td></tr>
-        <tr><th scope="row">{% trans "Days of supply left" %}</th><td>{{ object.days_left }}</td></tr>
-        <tr><th scope="row">{% trans "Each dose" %}</th><td>{{ object.dose_amount|floatformat:"-2" }} {{ object.unit_label }}</td></tr>
-        <tr><th scope="row">{% trans "Doses per day" %}</th><td>{{ object.times_per_day }}</td></tr>
-        <tr><th scope="row">{% trans "Schedule mode" %}</th><td>{{ object.mode_label }}</td></tr>
+        <tr><th scope="row">{% trans "I have" %}</th><td>{{ object.quantity|floatformat:"-2" }} {{ object.unit_label }}</td></tr>
+        <tr><th scope="row">{% trans "Enough for (days)" %}</th><td>{{ object.days_left }}</td></tr>
+        <tr><th scope="row">{% trans "Each time" %}</th><td>{{ object.dose_amount|floatformat:"-2" }} {{ object.unit_label }}</td></tr>
+        <tr><th scope="row">{% trans "Times a day" %}</th><td>{{ object.times_per_day }}</td></tr>
+        <tr><th scope="row">{% trans "Dose times" %}</th><td>{{ object.mode_label }}</td></tr>
         <tr><th scope="row">{% trans "Starts" %}</th><td>{{ object.start_date }} {{ object.first_dose_time }}</td></tr>
         <tr><th scope="row">{% trans "Notes" %}</th><td>{{ object.notes|default:"-" }}</td></tr>
       </tbody>
     </table>
   </div>
   {% if object.schedule_mode == 'manual' %}
-    <p><a href="{% url 'dose-add' object.pk %}">+ {% trans "Add a dose" %}</a></p>
+    <p><a class="button" href="{% url 'dose-add' object.pk %}">+ {% trans "Add a dose" %}</a></p>
   {% endif %}
   <p>
-    <a href="{% url 'medicine-update' object.pk %}">{% trans "Edit" %}</a> |
-    <a href="{% url 'medicine-delete' object.pk %}">{% trans "Delete" %}</a> |
-    <a href="{% url 'medicine-list' %}">{% trans "Back" %}</a>
+    <a class="button quiet-button" href="{% url 'medicine-update' object.pk %}"><span aria-hidden="true">✏️</span> {% trans "Edit" %}</a>
+    <a class="button quiet-button" href="{% url 'medicine-delete' object.pk %}"><span aria-hidden="true">🗑️</span> {% trans "Delete" %}</a>
+    <a class="button quiet-button" href="{% url 'medicine-list' %}">{% trans "Back" %}</a>
   </p>
 {% endblock %}

@@ -5,9 +5,7 @@
   <section class="medicine-page">
     <header class="medicine-page-header">
       <div>
-        <p class="medicine-eyebrow">{% trans "LOOKING AFTER YOURSELF" %}</p>
-        <h1>{% trans "My medicines" %}</h1>
-        <p class="medicine-intro">{% trans "Everything you take, in one place, so you do not have to hold it all in your head." %}</p>
+        <h1><span aria-hidden="true">💊</span> {% trans "My medicines" %}</h1>
       </div>
       <a class="button medicine-add-button" href="{% url 'medicine-create' %}">
         <span aria-hidden="true">+</span> {% trans "Add medicine" %}
@@ -16,7 +14,7 @@
 
     {% include 'partials/search.html' %}
     <div class="card today-card">
-      <h2>{% trans "Today's doses" %}</h2>
+      <h2><span aria-hidden="true">🕒</span> {% trans "Take today" %}</h2>
       {% include 'partials/today_doses.html' %}
     </div>
 
@@ -30,19 +28,19 @@
                 <p class="medicine-dosage">{{ m.dosage }}</p>
               </div>
               {% if m.days_left < 3 %}
-                <span class="stock-badge stock-badge-low">{% trans "Refill soon" %}</span>
+                <span class="stock-badge stock-badge-low"><span aria-hidden="true">🔴</span> {% trans "Buy more soon" %}</span>
               {% else %}
-                <span class="stock-badge">{% trans "Well stocked" %}</span>
+                <span class="stock-badge"><span aria-hidden="true">🟢</span> {% trans "Enough" %}</span>
               {% endif %}
             </div>
 
             <div class="medicine-stats">
               <div class="medicine-stat">
-                <span>{% trans "Stock remaining" %}</span>
+                <span>{% trans "I have" %}</span>
                 <strong>{{ m.quantity|floatformat:"-2" }} <small>{{ m.unit_label }}</small></strong>
               </div>
               <div class="medicine-stat">
-                <span>{% trans "Estimated supply" %}</span>
+                <span>{% trans "Enough for" %}</span>
                 <strong>{{ m.days_left }} <small>{% trans "days" %}</small></strong>
               </div>
             </div>
@@ -54,10 +52,10 @@
             </p>
 
             <footer class="medicine-card-actions">
-              <a class="medicine-details-link" href="{% url 'medicine-detail' m.pk %}">{% trans "View details" %}</a>
+              <a class="button quiet-button" href="{% url 'medicine-detail' m.pk %}">{% trans "See more" %}</a>
               <div>
-                <a href="{% url 'medicine-update' m.pk %}">{% trans "Edit" %}</a>
-                <a class="medicine-delete-link" href="{% url 'medicine-delete' m.pk %}">{% trans "Delete" %}</a>
+                <a class="button quiet-button" href="{% url 'medicine-update' m.pk %}"><span aria-hidden="true">✏️</span> {% trans "Edit" %}</a>
+                <a class="button quiet-button" href="{% url 'medicine-delete' m.pk %}"><span aria-hidden="true">🗑️</span> {% trans "Delete" %}</a>
               </div>
             </footer>
           </article>
@@ -69,7 +67,7 @@
       <div class="medicine-empty-state">
         <span class="medicine-empty-icon" aria-hidden="true">+</span>
         <h2>{% trans "Nothing here yet" %}</h2>
-        <p>{% trans "Add your first medicine and the app will keep track of the doses for you." %}</p>
+        <p>{% trans "Add a medicine and the app shows you when to take it." %}</p>
         <a class="button medicine-add-button" href="{% url 'medicine-create' %}">{% trans "Add your first medicine" %}</a>
       </div>
     {% endif %}

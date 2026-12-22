@@ -2,11 +2,11 @@
 {% load i18n %}
 
 {% block content %}
-  <h1>{% trans "Delete doctor" %}</h1>
+  <h1><span aria-hidden="true">🗑️</span> {% trans "Delete doctor" %}</h1>
   <p>{% blocktrans with name=object.name %}Remove {{ name }} from your doctors? Your appointments stay in your list.{% endblocktrans %}</p>
   <form method="post">
     {% csrf_token %}
-    <button type="submit">{% trans "Yes, delete" %}</button>
-    <a href="{% url 'doctor-list' %}">{% trans "Cancel" %}</a>
+    <button type="submit" class="danger-button">{% trans "Yes, delete" %}</button>
+    <a class="button quiet-button" href="{% url 'doctor-list' %}">{% trans "No, keep it" %}</a>
   </form>
 {% endblock %}

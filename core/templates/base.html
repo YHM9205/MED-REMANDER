@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MED-Reminder</title>
   <link rel="icon" type="image/png" href="{% static 'core/favicon.png' %}">
-  <link rel="stylesheet" href="{% static 'core/style.css' %}?v=20261222b">
+  <link rel="stylesheet" href="{% static 'core/style.css' %}?v=20261222d">
   <script src="{% static 'core/theme_init.js' %}"></script>
 </head>
 <body>
@@ -15,11 +15,11 @@
       <a class="brand" href="{% url 'home' %}"><img src="{% static 'core/logo-icon.png' %}" alt="" width="40" height="40">MED-Reminder</a>
       <nav class="nav-links" id="navDrawer" aria-label="{% trans "Menu" %}">
         <span class="nav-pill" id="navPill" aria-hidden="true"></span>
-        <a href="{% url 'home' %}">{% trans "Home" %}</a>
+        <a href="{% url 'home' %}"><span aria-hidden="true">🏠</span> {% trans "Home" %}</a>
         {% if user.is_authenticated %}
-          <a href="{% url 'medicine-list' %}">{% trans "Medicines" %}</a>
-          <a href="{% url 'calendar' %}">{% trans "Calendar" %}</a>
-          <a href="{% url 'doctor-list' %}">{% trans "My doctors" %}</a>
+          <a href="{% url 'medicine-list' %}"><span aria-hidden="true">💊</span> {% trans "Medicines" %}</a>
+          <a href="{% url 'calendar' %}"><span aria-hidden="true">📅</span> {% trans "Calendar" %}</a>
+          <a href="{% url 'doctor-list' %}"><span aria-hidden="true">🩺</span> {% trans "My doctors" %}</a>
         {% else %}
           <a href="{% url 'login' %}">{% trans "Log in" %}</a>
           <a href="{% url 'signup' %}">{% trans "Sign up" %}</a>

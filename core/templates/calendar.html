@@ -6,10 +6,9 @@
   <section class="calendar-page">
     <header class="calendar-header">
       <div>
-        <p class="medicine-eyebrow">{% trans "YOUR SCHEDULE" %}</p>
-        <h1>{% trans "Appointments calendar" %}</h1>
+        <h1><span aria-hidden="true">📅</span> {% trans "My calendar" %}</h1>
       </div>
-      <a class="button" href="{% url 'appointment-create' %}">{% trans "Add appointment" %}</a>
+      <a class="button" href="{% url 'appointment-create' %}">+ {% trans "Add appointment" %}</a>
     </header>
 
     <div class="card today-card">
@@ -29,11 +28,11 @@
 
     {% include 'partials/calendar_grid.html' %}
 
-    <h2>{% trans "Upcoming appointments" %}</h2>
+    <h2>{% trans "Coming next" %}</h2>
     {% for a in upcoming %}
       {% include 'partials/appointment_line.html' %}
     {% empty %}
-      <p>{% trans "No appointments yet. Add one here so you do not have to keep it in your head." %}</p>
+      <p>{% trans "No appointments." %}</p>
     {% endfor %}
   </section>
 {% endblock %}

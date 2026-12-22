@@ -26,20 +26,20 @@
 
   <nav class="action-list">
     <details>
-      <summary>{% trans "Edit name and email" %}</summary>
+      <summary><span aria-hidden="true">🙂</span> {% trans "Edit name and email" %}</summary>
       <form method="post" action="{% url 'account' %}">
         {% csrf_token %}
         {{ account_form.as_p }}
-        <button type="submit">{% trans "Save" %}</button>
+        <button type="submit" class="ok-button">{% trans "Save" %}</button>
       </form>
     </details>
-    <a href="{% url 'password-change' %}">{% trans "Change password" %}</a>
-    <a href="{% url 'history' %}">{% trans "History" %}</a>
-    <a href="{% url 'settings' %}">{% trans "Settings" %}</a>
+    <a href="{% url 'password-change' %}"><span aria-hidden="true">🔑</span> {% trans "Change password" %}</a>
+    <a href="{% url 'history' %}"><span aria-hidden="true">📖</span> {% trans "History" %}</a>
+    <a href="{% url 'settings' %}"><span aria-hidden="true">⚙️</span> {% trans "Settings" %}</a>
     {% include 'partials/preferences.html' %}
     <form action="{% url 'logout' %}" method="post">
       {% csrf_token %}
-      <button type="submit">{% trans "Log out" %}</button>
+      <button type="submit"><span aria-hidden="true">🚪</span> {% trans "Log out" %}</button>
     </form>
   </nav>
 {% endblock %}

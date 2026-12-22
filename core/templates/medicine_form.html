@@ -2,14 +2,14 @@
 {% load i18n %}
 
 {% block content %}
-  <h1>{% trans "Medicine" %}</h1>
-  <p>{% trans "Take your time. You can change any of this later." %}</p>
+  <h1><span aria-hidden="true">💊</span> {% trans "Medicine" %}</h1>
+  <p>{% trans "You can change this later." %}</p>
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit">{% trans "Save" %}</button>
+    <button type="submit" class="ok-button">{% trans "Save" %}</button>
   </form>
-  <p><a href="{% url 'medicine-list' %}">{% trans "Back to list" %}</a></p>
+  <p><a class="button quiet-button" href="{% url 'medicine-list' %}">{% trans "Back" %}</a></p>
   <script>
     document.querySelectorAll('input[type=number]').forEach(function (input) {
       input.addEventListener('wheel', function () { input.blur(); });

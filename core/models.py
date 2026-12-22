@@ -47,7 +47,7 @@ class Medicine(models.Model):
         'drops': _('drop(s)'), 'spoon': _('spoon(s)'), 'puff': _('puff(s)'),
         'injection': _('injection(s)'),
     }
-    MODE_LABELS = {'auto': _('Auto'), 'manual': _('Manual')}
+    MODE_LABELS = {'auto': _('The app'), 'manual': _('Me')}
 
     @property
     def unit_label(self):

@@ -2,12 +2,12 @@
 {% load i18n %}
 
 {% block content %}
-  <h1>{% trans "Appointment" %}: {{ kind_label }}</h1>
-  <p>{% trans "Fill in what you know. You can change it later." %}</p>
+  <h1><span aria-hidden="true">📅</span> {% trans "Appointment" %}: {{ kind_label }}</h1>
+  <p>{% trans "You can change this later." %}</p>
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit">{% trans "Save" %}</button>
+    <button type="submit" class="ok-button">{% trans "Save" %}</button>
   </form>
-  <p><a href="{% url 'calendar' %}">{% trans "Back to calendar" %}</a></p>
+  <p><a class="button quiet-button" href="{% url 'calendar' %}">{% trans "Back" %}</a></p>
 {% endblock %}

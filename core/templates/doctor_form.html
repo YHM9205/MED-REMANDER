@@ -2,12 +2,12 @@
 {% load i18n %}
 
 {% block content %}
-  <h1>{% trans "Doctor" %}</h1>
-  <p>{% trans "Only the name is needed. You can add the rest whenever you like." %}</p>
+  <h1><span aria-hidden="true">🩺</span> {% trans "Doctor" %}</h1>
+  <p>{% trans "Only the name is needed." %}</p>
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit">{% trans "Save" %}</button>
+    <button type="submit" class="ok-button">{% trans "Save" %}</button>
   </form>
-  <p><a href="{% url 'doctor-list' %}">{% trans "Back to list" %}</a></p>
+  <p><a class="button quiet-button" href="{% url 'doctor-list' %}">{% trans "Back" %}</a></p>
 {% endblock %}

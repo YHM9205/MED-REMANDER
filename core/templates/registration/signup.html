@@ -2,8 +2,8 @@
 {% load i18n %}
 
 {% block content %}
-  <h1>{% trans "Create your account" %}</h1>
-  <p>{% trans "It takes a minute, and what you add stays private to you." %}</p>
+  <h1><span aria-hidden="true">🙂</span> {% trans "Create your account" %}</h1>
+  <p><span aria-hidden="true">🔒</span> {% trans "Only you can see your things." %}</p>
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}

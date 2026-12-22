@@ -2,24 +2,29 @@
 {% load i18n %}
 
 {% block content %}
-  <h1>{% trans "Settings" %}</h1>
+  <h1><span aria-hidden="true">⚙️</span> {% trans "Settings" %}</h1>
 
-  <div class="card">
-    <h2>{% trans "Account" %}</h2>
-    <ul class="settings-list">
-      <li><a href="{% url 'profile' %}">{% trans "Birth date" %}</a></li>
-    </ul>
-  </div>
+  <nav class="tiles" aria-label="{% trans "Settings" %}">
+    <a class="tile" href="{% url 'user-card' %}">
+      <span class="tile-icon" aria-hidden="true">🙂</span>
+      <span><strong>{% trans "Me" %}</strong><small>{% trans "My picture, name and password" %}</small></span>
+    </a>
+    <a class="tile" href="{% url 'profile' %}">
+      <span class="tile-icon" aria-hidden="true">🎂</span>
+      <span><strong>{% trans "My birthday" %}</strong><small>{% trans "So the app knows your age" %}</small></span>
+    </a>
+    <a class="tile" href="{% url 'export-data' %}">
+      <span class="tile-icon" aria-hidden="true">📥</span>
+      <span><strong>{% trans "Save a copy" %}</strong><small>{% trans "Download everything I wrote here" %}</small></span>
+    </a>
+  </nav>
 
-  <div class="card">
-    <h2>{% trans "Privacy" %}</h2>
-    <p>{% trans "Your medicines, doses, doctors and appointments are visible only to you." %}</p>
-    <p><a href="{% url 'export-data' %}">{% trans "Download my data" %}</a></p>
-  </div>
+  <p class="muted"><span aria-hidden="true">🔒</span> {% trans "Only you can see your things." %}</p>
 
-  <div class="card danger">
-    <h2>{% trans "Delete my account" %}</h2>
-    <p>{% trans "Remove your account and everything in it, for good." %}</p>
-    <p><a href="{% url 'delete-account' %}">{% trans "Delete my account" %}</a></p>
-  </div>
+  <nav class="tiles tiles-apart" aria-label="{% trans "Delete my account" %}">
+    <a class="tile tile-danger" href="{% url 'delete-account' %}">
+      <span class="tile-icon" aria-hidden="true">🗑️</span>
+      <span><strong>{% trans "Delete my account" %}</strong><small>{% trans "Everything goes away and cannot come back" %}</small></span>
+    </a>
+  </nav>
 {% endblock %}

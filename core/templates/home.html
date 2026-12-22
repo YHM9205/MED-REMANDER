@@ -5,39 +5,39 @@
   {% if user.is_authenticated %}
     {% include 'partials/user_card.html' %}
     <h1>{% blocktrans with name=user.username %}Hello, {{ name }}{% endblocktrans %}</h1>
-    <p>{% trans "Good to see you. Here is how today looks." %}</p>
 
     <div class="card">
-      <h2>{% trans "Today" %}</h2>
+      <h2><span aria-hidden="true">💊</span> {% trans "My medicine today" %}</h2>
       {% if doses_left %}
-        <p>{% blocktrans count counter=doses_left %}You have <strong>{{ counter }}</strong> dose left today. One at a time is fine.{% plural %}You have <strong>{{ counter }}</strong> doses left today. One at a time is fine.{% endblocktrans %}</p>
-        <a href="{% url 'medicine-list' %}"><button type="button">{% trans "See today's doses" %}</button></a>
+        <p class="big-number">{{ doses_left }}</p>
+        <p>{% trans "doses left today" %}</p>
+        <a class="button ok-button" href="{% url 'medicine-list' %}">{% trans "Take my medicine" %}</a>
       {% else %}
-        <p>{% trans "Nothing left to take today. Rest easy." %}</p>
+        <p><span aria-hidden="true">🎉</span> {% trans "All done for today!" %}</p>
       {% endif %}
     </div>
 
     <div class="card">
-      <h2>{% trans "Next appointment" %}</h2>
+      <h2><span aria-hidden="true">📅</span> {% trans "Next appointment" %}</h2>
       {% if next_appointment %}
         <p><strong>{{ next_appointment.title }}</strong><br>
-          {{ next_appointment.appointment_time|date:"l j M Y, H:i" }}<br>
-          {{ next_appointment.location }}</p>
+          <span aria-hidden="true">🕒</span> {{ next_appointment.appointment_time|date:"l j F, H:i" }}
+          {% if next_appointment.location %}<br><span aria-hidden="true">📍</span> {{ next_appointment.location }}{% endif %}</p>
       {% else %}
-        <p>{% trans "Nothing scheduled right now." %}</p>
+        <p>{% trans "No appointments." %}</p>
       {% endif %}
-      <a href="{% url 'calendar' %}"><button type="button">{% trans "All appointments" %}</button></a>
+      <a class="button quiet-button" href="{% url 'calendar' %}">{% trans "Open the calendar" %}</a>
     </div>
 
   {% else %}
     <h1>{% trans "Welcome to MED-Reminder" %}</h1>
-    <p>{% trans "A calm place to keep track of your medicines, so there is one less thing to remember." %}</p>
-    <a href="{% url 'login' %}"><button type="button">{% trans "Log in" %}</button></a>
-    <a href="{% url 'signup' %}"><button type="button">{% trans "Sign up" %}</button></a>
+    <p>{% trans "It shows you when to take your medicine." %}</p>
+    <a class="button" href="{% url 'login' %}">{% trans "Log in" %}</a>
+    <a class="button ok-button" href="{% url 'signup' %}">{% trans "Sign up" %}</a>
   {% endif %}
 
   <div class="card tip">
-    <h2>{% trans "Tip of the day" %}</h2>
+    <h2><span aria-hidden="true">💡</span> {% trans "Tip of the day" %}</h2>
     <p>{{ tip }}</p>
   </div>
 {% endblock %}

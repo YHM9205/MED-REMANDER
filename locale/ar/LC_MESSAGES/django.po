@@ -672,3 +672,222 @@ msgstr "إضافة جرعة"
 
 msgid "Dose date and time"
 msgstr "تاريخ ووقت الجرعة"
+
+msgid "Add a medicine and the app shows you when to take it."
+msgstr "أضف دواء، والتطبيق يبيّن لك متى تأخذه."
+
+msgid "All done for today!"
+msgstr "خلصت أدوية اليوم!"
+
+msgid "Ask for a new link"
+msgstr "اطلب رابطاً جديداً"
+
+msgid "Back to log in"
+msgstr "العودة إلى تسجيل الدخول"
+
+msgid "Buy more soon"
+msgstr "اشترِ المزيد قريباً"
+
+msgid "Check your email"
+msgstr "افتح بريدك الإلكتروني"
+
+msgid "Choose a new password"
+msgstr "اختر كلمة مرور جديدة"
+
+msgid "Coming next"
+msgstr "المواعيد القادمة"
+
+msgid "Do not stop taking your medicine without asking your doctor."
+msgstr "لا توقف دواءك قبل أن تسأل طبيبك."
+
+msgid "Done!"
+msgstr "تم!"
+
+msgid "Dose times"
+msgstr "من يحدد الأوقات"
+
+msgid "Download everything I wrote here"
+msgstr "تنزيل كل ما كتبته هنا"
+
+msgid "Each time"
+msgstr "كل مرة"
+
+msgid "Enough"
+msgstr "يكفي"
+
+msgid "Enough for"
+msgstr "يكفي لمدة"
+
+msgid "Enough for (days)"
+msgstr "يكفي لكم يوم"
+
+msgid "Enter your email and we will send you a link to choose a new password."
+msgstr "اكتب بريدك الإلكتروني ونرسل لك رابطاً لاختيار كلمة مرور جديدة."
+
+msgid "Everything goes away and cannot come back"
+msgstr "كل شيء يُحذف ولا يرجع"
+
+msgid "Example: 1"
+msgstr "مثال: 1"
+
+msgid "Example: 20"
+msgstr "مثال: 20"
+
+msgid "First day"
+msgstr "أول يوم"
+
+msgid "Forgot my password"
+msgstr "نسيت كلمة المرور"
+
+msgid "Going to the doctor."
+msgstr "زيارة الطبيب."
+
+msgid "How many do you have?"
+msgstr "كم عندك"
+
+msgid "How many each time?"
+msgstr "كم تأخذ كل مرة"
+
+msgid "How many times a day?"
+msgstr "كم مرة في اليوم"
+
+msgid "I have"
+msgstr "عندي"
+
+msgid "I took it"
+msgstr "أخذته"
+
+msgid "If an account uses that email, we sent a link to reset the password."
+msgstr "إذا كان هذا البريد مسجلاً، فقد أرسلنا إليه رابطاً لتغيير كلمة المرور."
+
+msgid "It may have expired or been used already."
+msgstr "ربما انتهت مدته أو استُخدم من قبل."
+
+msgid "It shows you when to take your medicine."
+msgstr "يبيّن لك متى تأخذ دواءك."
+
+msgid "Its history goes away too and cannot come back."
+msgstr "سجله يُحذف أيضاً ولا يرجع."
+
+msgid "Me"
+msgstr "أنا"
+
+msgid "Meeting someone."
+msgstr "مقابلة شخص."
+
+msgid "Menu"
+msgstr "القائمة"
+
+msgid "My birthday"
+msgstr "تاريخ ميلادي"
+
+msgid "My calendar"
+msgstr "تقويمي"
+
+msgid "My medicine today"
+msgstr "دوائي اليوم"
+
+msgid "My picture, name and password"
+msgstr "صورتي واسمي وكلمة المرور"
+
+msgid "No appointments."
+msgstr "لا توجد مواعيد."
+
+msgid "No doctors yet. Press the button to add one."
+msgstr "لا يوجد أطباء. اضغط الزر لإضافة طبيب."
+
+msgid "No medicine today."
+msgstr "لا يوجد دواء اليوم."
+
+msgid "No, keep it"
+msgstr "لا، اتركه"
+
+msgid "Only the name is needed."
+msgstr "الاسم فقط مطلوب."
+
+msgid "Only you can see your things."
+msgstr "أنت فقط ترى أشياءك."
+
+msgid "Open the calendar"
+msgstr "افتح التقويم"
+
+msgid "Password changed"
+msgstr "تغيرت كلمة المرور"
+
+msgid "Save a copy"
+msgstr "احفظ نسخة"
+
+msgid "Save password"
+msgstr "حفظ كلمة المرور"
+
+msgid "See more"
+msgstr "المزيد"
+
+msgid "Send link"
+msgstr "أرسل الرابط"
+
+msgid "So the app knows your age"
+msgstr "حتى يعرف التطبيق عمرك"
+
+msgid "Something I must not forget."
+msgstr "شيء لا أريد أن أنساه."
+
+msgid "Sorry, I cannot answer right now. Please try again in a moment."
+msgstr "عذراً، لا أستطيع الرد الآن. حاول مرة ثانية بعد قليل."
+
+msgid "Strength (it is on the box)"
+msgstr "التركيز (مكتوب على العلبة)"
+
+msgid "Take my medicine"
+msgstr "آخذ دوائي"
+
+msgid "Take today"
+msgstr "أدوية اليوم"
+
+msgid "The app"
+msgstr "التطبيق"
+
+msgid "Your medicine from before."
+msgstr "الأدوية التي مرّ وقتها أو أخذتها."
+
+msgid "The picture is too big. Use one under 2 MB."
+msgstr "الصورة كبيرة. اختر صورة أقل من 2 ميغابايت."
+
+msgid "This link does not work"
+msgstr "هذا الرابط لا يعمل"
+
+msgid "Times a day"
+msgstr "كم مرة في اليوم"
+
+msgid "Too many messages. Please wait a minute."
+msgstr "رسائل كثيرة. انتظر دقيقة من فضلك."
+
+msgid "What do you want to add?"
+msgstr "ماذا تريد أن تضيف؟"
+
+msgid "What is it for?"
+msgstr "لماذا تأخذه"
+
+msgid "What time is the first dose?"
+msgstr "متى أول جرعة"
+
+msgid "Who picks the dose times?"
+msgstr "من يحدد أوقات الجرعات"
+
+msgid "You can change this later."
+msgstr "يمكنك تغييره لاحقاً."
+
+msgid "Your medicines, doctors and appointments will all be deleted. They cannot come back."
+msgstr "ستُحذف أدويتك وأطباؤك ومواعيدك كلها، ولن ترجع."
+
+msgid "doses left today"
+msgstr "الجرعات الباقية اليوم"
+
+msgid "Use 24 or less."
+msgstr "اكتب 24 أو أقل."
+
+msgid "Use 5000 or less."
+msgstr "اكتب 5000 أو أقل."
+
+msgid "Check the year."
+msgstr "تأكد من السنة."

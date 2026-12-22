@@ -162,7 +162,7 @@ The steps below use Render. Any host that runs Python and PostgreSQL works the s
 5. Start command:
 
    ```bash
-   gunicorn config.wsgi
+   gunicorn config.wsgi --threads 8
    ```
 
 6. Add these environment variables to the Web Service:

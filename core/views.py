@@ -76,7 +76,7 @@ def calendar_view(request, year=None, month=None):
     today = timezone.localdate()
     year = today.year if year is None else year
     month = today.month if month is None else month
-    if not 1 <= year <= 9999 or not 1 <= month <= 12:
+    if not 1900 <= year <= 2100 or not 1 <= month <= 12:
         raise Http404('Calendar month does not exist.')
 
     rows = Appointment.month_rows(request.user, year, month)
@@ -104,7 +104,7 @@ class ProfileUpdate(LoginRequiredMixin, UpdateView):
     template_name = 'profile_form.html'
     success_url = reverse_lazy('settings')
 
-    def get_object(self):
+    def get_object(self, queryset=None):
         profile, _ = Profile.objects.get_or_create(user=self.request.user)
         return profile
 
@@ -118,7 +118,7 @@ class AccountUpdate(LoginRequiredMixin, UpdateView):
     template_name = 'account_form.html'
     success_url = reverse_lazy('user-card')
 
-    def get_object(self):
+    def get_object(self, queryset=None):
         return self.request.user
 
 

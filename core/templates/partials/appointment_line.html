@@ -1,6 +1,11 @@
-{% load i18n %}<p>
-  <b>{{ a.title }}</b>
-  - {{ a.appointment_time|date:"d M Y, H:i" }}{% if a.location %} - {{ a.location }}{% endif %}
-  | <a href="{% url 'appointment-update' a.pk %}">{% trans "Edit" %}</a>
-  | <a href="{% url 'appointment-delete' a.pk %}">{% trans "Delete" %}</a>
-</p>
+{% load i18n %}<div class="row">
+  <div class="row-main">
+    <strong><span aria-hidden="true">{% if a.kind == 'medical' %}🩺{% elif a.kind == 'reminder' %}🔔{% else %}👥{% endif %}</span> {{ a.title }}</strong>
+    <span class="muted"><span aria-hidden="true">🕒</span> {{ a.appointment_time|date:"l j F, H:i" }}</span>
+    {% if a.location %}<span class="muted"><span aria-hidden="true">📍</span> {{ a.location }}</span>{% endif %}
+  </div>
+  <div class="row-buttons">
+    <a class="button quiet-button" href="{% url 'appointment-update' a.pk %}"><span aria-hidden="true">✏️</span> {% trans "Edit" %}</a>
+    <a class="button quiet-button" href="{% url 'appointment-delete' a.pk %}"><span aria-hidden="true">🗑️</span> {% trans "Delete" %}</a>
+  </div>
+</div>

@@ -1,15 +1,18 @@
 {% load i18n %}{% for d in today_doses %}
-  <p>
-    {{ d.scheduled_time|time:"H:i" }} - <b>{{ d.medicine.name }}</b> ({{ d.medicine.dose_amount|floatformat:"-2" }} {{ d.medicine.unit_label }})
+  <div class="row{% if d.taken %} row-done{% endif %}">
+    <div class="row-main">
+      <strong>{{ d.medicine.name }}</strong>
+      <span class="muted"><span aria-hidden="true">🕒</span> {{ d.scheduled_time|time:"H:i" }} &middot; {{ d.medicine.dose_amount|floatformat:"-2" }} {{ d.medicine.unit_label }}</span>
+    </div>
     {% if d.taken %}
-      ✔ {% trans "Taken, well done" %}
+      <span class="done-mark"><span aria-hidden="true">✅</span> {% trans "Done!" %}</span>
     {% else %}
-      <form method="post" action="{% url 'dose-take' d.pk %}" style="display:inline">
+      <form method="post" action="{% url 'dose-take' d.pk %}">
         {% csrf_token %}
-        <button type="submit">{% trans "Taken" %}</button>
+        <button type="submit" class="ok-button">{% trans "I took it" %}</button>
       </form>
     {% endif %}
-  </p>
+  </div>
 {% empty %}
-  <p>{% trans "No doses today. Enjoy the day." %}</p>
+  <p><span aria-hidden="true">🎉</span> {% trans "No medicine today." %}</p>
 {% endfor %}

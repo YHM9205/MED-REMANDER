@@ -1,11 +1,17 @@
 import logging
 import os
+from concurrent.futures import ThreadPoolExecutor, TimeoutError, as_completed
+from functools import lru_cache
 
 from django.core.cache import cache
 
 logger = logging.getLogger(__name__)
 
-MODEL = os.environ.get('GEMINI_MODEL', 'gemini-4-carbon')
+# Ask the first model; if it is slow, ask the second too and use whichever answers first.
+MODELS = [os.environ.get('GEMINI_MODEL', 'gemini-3.1-flash-lite'), 'gemini-3.5-flash-lite']
+# One try per model, 8 seconds at most, so the user never waits on a stuck request.
+HTTP_OPTIONS = {'timeout': 8000, 'retry_options': {'attempts': 1}}
+SLOW_AFTER_SECONDS = 2
 MAX_MESSAGE_LENGTH = 400
 MAX_REQUESTS_PER_MINUTE = 10
 
@@ -43,23 +49,48 @@ def is_rate_limited(key):
     return count > MAX_REQUESTS_PER_MINUTE
 
 
+pool = ThreadPoolExecutor(max_workers=8)
+
+
+@lru_cache(maxsize=1)
+def get_client(api_key):
+    from google import genai
+
+    return genai.Client(api_key=api_key, http_options=HTTP_OPTIONS)
+
+
+def ask_model(model, message, api_key):
+    try:
+        interaction = get_client(api_key).interactions.create(
+            model=model,
+            input=message[:MAX_MESSAGE_LENGTH],
+            system_instruction=SYSTEM_INSTRUCTION,
+            store=False,
+            generation_config={'thinking_level': 'low', 'max_output_tokens': 400},
+        )
+        return (interaction.output_text or '').strip() or None
+    except Exception as error:
+        logger.warning('Gemini model %s failed: %s', model, error)
+        return None
+
+
 def ask_gemini(message):
     api_key = os.environ.get('GEMINI_API_KEY')
     if not api_key:
         logger.warning('GEMINI_API_KEY is not set.')
         return None
+    first = pool.submit(ask_model, MODELS[0], message, api_key)
     try:
-        from google import genai
-
-        client = genai.Client(api_key=api_key)
-        interaction = client.interactions.create(
-            model=MODEL,
-            input=message[:MAX_MESSAGE_LENGTH],
-            system_instruction=SYSTEM_INSTRUCTION,
-            store=False,
-            generation_config={'thinking_level': 'low', 'max_output_tokens': 1024},
-        )
-        return (interaction.output_text or '').strip() or None  # type: ignore
-    except Exception:
-        logger.exception('Gemini request failed.')
-        return None
+        reply = first.result(timeout=SLOW_AFTER_SECONDS)
+        if reply:
+            return reply
+    except TimeoutError:
+        pass
+    second = pool.submit(ask_model, MODELS[1], message, api_key)
+    try:
+        for answer in as_completed([first, second], timeout=12):
+            if answer.result():
+                return answer.result()
+    except TimeoutError:
+        logger.warning('Gemini took too long.')
+    return None

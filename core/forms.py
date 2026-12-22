@@ -116,22 +116,21 @@ class MedicineForm(forms.ModelForm):
                   'schedule_mode', 'start_date', 'first_dose_time', 'notes']
         labels = {
             'name': _('Medicine name'),
-            'dosage': _('Strength'),
+            'dosage': _('Strength (it is on the box)'),
             'unit': _('Unit'),
-            'quantity': _('Amount in the box (total)'),
-            'dose_amount': _('Amount per dose'),
-            'times_per_day': _('Doses per day'),
-            'schedule_mode': _('Schedule mode'),
-            'start_date': _('Start date'),
-            'first_dose_time': _('First dose time'),
-            'notes': _('Notes (what it is for)'),
+            'quantity': _('How many do you have?'),
+            'dose_amount': _('How many each time?'),
+            'times_per_day': _('How many times a day?'),
+            'schedule_mode': _('Who picks the dose times?'),
+            'start_date': _('First day'),
+            'first_dose_time': _('What time is the first dose?'),
+            'notes': _('What is it for?'),
         }
         help_texts = {
             'dosage': _('Example: 500 mg'),
-            'quantity': _('How much you have now. Example: 20'),
-            'dose_amount': _('How much you take each time. Usually 1.'),
+            'quantity': _('Example: 20'),
+            'dose_amount': _('Example: 1'),
             'times_per_day': _('Example: 2 means every 12 hours.'),
-            'first_dose_time': _('The time of your first dose each day.'),
         }
         widgets = {
             'start_date': forms.DateInput(attrs={'type': 'date'}),
@@ -152,6 +151,13 @@ class MedicineForm(forms.ModelForm):
             self.add_error('dose_amount', _('Must be at least 1.'))
         if times is not None and times < 1:
             self.add_error('times_per_day', _('Must be at least 1.'))
+        if times is not None and times > 24:
+            self.add_error('times_per_day', _('Use 24 or less.'))
+        if quantity is not None and quantity > 5000:
+            self.add_error('quantity', _('Use 5000 or less.'))
+        start_date = cleaned.get('start_date')
+        if start_date and not 2000 <= start_date.year <= 2100:
+            self.add_error('start_date', _('Check the year.'))
         if quantity is not None and dose_amount and quantity < dose_amount:
             self.add_error('quantity', _('The box has less than one dose.'))
         return cleaned

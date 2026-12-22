@@ -411,3 +411,57 @@ html[dir="rtl"] body { font-family: system-ui, -apple-system, "Segoe UI", Tahoma
 .card.danger a { color: var(--red); font-weight: 650; }
 .danger-button { background: var(--red); }
 .danger-button:hover { background: var(--red); filter: brightness(.9); }
+
+/* simple look: big text, big buttons, one clear thing per line */
+button, .button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  min-height: 2.9rem; padding: .6rem 1.2rem; border-radius: .75rem;
+  font-family: inherit; font-size: 1.05rem; font-weight: 700; text-decoration: none;
+}
+a.button { color: #fff; }
+a.button:hover { background: var(--button-hover); }
+.ok-button, a.ok-button { background: #246746; }
+.ok-button:hover, a.ok-button:hover { background: #1b5036; }
+.danger-button, .danger-button:hover { background: #b5342a; }
+.quiet-button, a.quiet-button { background: var(--surface-2); color: var(--blue-dark); border: 1px solid var(--input-border); }
+a.quiet-button:hover { background: var(--hover); }
+.menu-btn { display: none; }
+.muted { color: var(--muted); }
+.card { padding: 1.2rem; border-radius: 1rem; }
+.card h2 { font-size: 1.3rem; }
+.big-number { margin: 0; font-size: 3rem; font-weight: 800; line-height: 1.1; color: var(--blue-dark); }
+.page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+.page-head h1 { margin: 0; }
+form p label { font-size: 1.1rem; }
+form input[type=text], form input[type=email], form input[type=number], form input[type=date], form input[type=time],
+form input[type=datetime-local], form input[type=password], form input[type=search], form select, form textarea { min-height: 2.9rem; border-radius: .6rem; }
+
+.tiles { display: grid; gap: .75rem; margin: 0 0 1.25rem; }
+.tiles-apart { margin-top: 2.5rem; }
+.tile {
+  display: flex; align-items: center; gap: 1rem; padding: 1.1rem;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 1rem;
+  color: var(--text); text-decoration: none;
+}
+.tile:hover { background: var(--hover); border-color: var(--blue); }
+.tile-icon { font-size: 2rem; line-height: 1; }
+.tile strong { display: block; font-size: 1.2rem; }
+.tile small { display: block; color: var(--muted); font-size: 1rem; }
+.tile-danger strong { color: var(--red); }
+
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.row:not(.card) { padding: .8rem 0; border-top: 1px solid var(--border-soft); }
+.row-main { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+.row-main strong { display: block; font-size: 1.15rem; }
+.row-main > .muted { display: block; }
+.row form { margin: 0; }
+.row-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.done-mark { color: var(--ok-text); font-weight: 700; }
+.medicine-card-actions { flex-wrap: wrap; }
+.medicine-card-actions > div { flex-wrap: wrap; gap: .5rem; }
+.action-list a, .action-list button, .action-list summary { display: block; min-height: 2.9rem; }
+@media (max-width: 48rem) { .menu-btn { display: inline-flex; } .nav-links a, .nav-links button { display: block; } }
+@media (min-width: 48.01rem) { .nav-links a, .nav-links button { min-height: 0; font-size: 1rem; padding: .5rem .9rem; } }
+/* room at the end of the page so the round buttons never cover anything */
+.container { padding-bottom: 6.5rem; }
+.card.tip { margin-top: 1rem; }

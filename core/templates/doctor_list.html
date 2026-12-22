@@ -1,40 +1,26 @@
 {% extends 'base.html' %}
 {% load i18n %}
 {% block content %}
-  <h1>{% trans "My doctors" %}</h1>
-  <p><a href="{% url 'doctor-create' %}">+ {% trans "Add doctor" %}</a></p>
-  {% include 'partials/search.html' %}
-  {% if object_list %}
-    <div class="table-wrap">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>{% trans "Name" %}</th>
-            <th>{% trans "Specialty" %}</th>
-            <th>{% trans "Contact info" %}</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for d in object_list %}
-            <tr>
-              <td><strong>{{ d.name }}</strong></td>
-              <td>{{ d.specialty|default:"-" }}</td>
-              <td>{{ d.contact_info|default:"-" }}</td>
-              <td class="row-actions">
-                {% if d.owner_id %}
-                  <a href="{% url 'doctor-update' d.pk %}">{% trans "Edit" %}</a>
-                  <a href="{% url 'doctor-delete' d.pk %}">{% trans "Delete" %}</a>
-                {% endif %}
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+  <header class="page-head">
+    <h1><span aria-hidden="true">🩺</span> {% trans "My doctors" %}</h1>
+    <a class="button" href="{% url 'doctor-create' %}">+ {% trans "Add doctor" %}</a>
+  </header>
+  {% if object_list or q %}{% include 'partials/search.html' %}{% endif %}
+  {% for d in object_list %}
+    <div class="card row">
+      <div class="row-main">
+        <strong>{{ d.name }}</strong>
+        {% if d.specialty %}<span class="muted">{{ d.specialty }}</span>{% endif %}
+        {% if d.contact_info %}<span class="muted"><span aria-hidden="true">📞</span> {{ d.contact_info }}</span>{% endif %}
+      </div>
+      {% if d.owner_id %}
+        <div class="row-buttons">
+          <a class="button quiet-button" href="{% url 'doctor-update' d.pk %}"><span aria-hidden="true">✏️</span> {% trans "Edit" %}</a>
+          <a class="button quiet-button" href="{% url 'doctor-delete' d.pk %}"><span aria-hidden="true">🗑️</span> {% trans "Delete" %}</a>
+        </div>
+      {% endif %}
     </div>
-  {% elif q %}
-    <p>{% trans "Nothing matches your search." %}</p>
-  {% else %}
-    <p>{% trans "No doctors yet. Add the people who look after you, and pick them when you book an appointment." %}</p>
-  {% endif %}
+  {% empty %}
+    <p>{% if q %}{% trans "Nothing matches your search." %}{% else %}{% trans "No doctors yet. Press the button to add one." %}{% endif %}</p>
+  {% endfor %}
 {% endblock %}

@@ -1,8 +1,8 @@
 {% load i18n %}<div class="chatbot">
   <button type="button" id="chatbot-toggle" aria-label="{% trans "Open the chat" %}">💬</button>
-  <div id="chatbot-box" hidden>
+  <div id="chatbot-box" hidden data-greeting="{% trans "Hi, I'm here if you need a hand with your medicines or appointments." %}" data-failure="{% trans "Sorry, I cannot answer right now. Please try again in a moment." %}">
     <div id="chatbot-messages"></div>
-    <form id="chatbot-form">
+    <form id="chatbot-form" method="post" action="{% url 'chatbot' %}">
       {% csrf_token %}
       <input name="message" placeholder="{% trans "Ask me anything about the app" %}" autocomplete="off" required>
       <button type="submit">{% trans "Send" %}</button>
@@ -12,8 +12,8 @@
 <script>
   const box = document.getElementById('chatbot-box');
   const list = document.getElementById('chatbot-messages');
-  const greeting = "{% trans "Hi, I'm here if you need a hand with your medicines or appointments." as greeting_text %}{{ greeting_text|escapejs }}";
-  const failure = "{% trans "Sorry, I cannot answer right now. Please try again in a moment." as failure_text %}{{ failure_text|escapejs }}";
+  const greeting = box.dataset.greeting;
+  const failure = box.dataset.failure;
   let greeted = false;
   document.getElementById('chatbot-toggle').onclick = () => {
     box.hidden = !box.hidden;
@@ -39,7 +39,7 @@
     form.message.value = '';
     send.disabled = true;
     try {
-      const res = await fetch("{% url 'chatbot' %}", { method: 'POST', body: body, signal: AbortSignal.timeout(20000) });
+      const res = await fetch(form.action, { method: 'POST', body: body, signal: AbortSignal.timeout(20000) });
       const data = await res.json();
       addMessage('bot', data.reply);
     } catch (err) {

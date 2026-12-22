@@ -2,20 +2,20 @@
 {% load i18n %}
 
 {% block content %}
-  <h1>{% trans "What kind of appointment?" %}</h1>
+  <h1>{% trans "What do you want to add?" %}</h1>
   <div class="kind-choices">
     <a class="card kind-choice" href="{% url 'appointment-create' %}?kind=medical">
-      <h2>{% trans "Medical" %}</h2>
-      <p>{% trans "A doctor visit, a test or a follow-up." %}</p>
+      <h2><span aria-hidden="true">🩺</span> {% trans "Medical" %}</h2>
+      <p>{% trans "Going to the doctor." %}</p>
     </a>
     <a class="card kind-choice" href="{% url 'appointment-create' %}?kind=general">
-      <h2>{% trans "General" %}</h2>
-      <p>{% trans "A meeting or seeing someone." %}</p>
+      <h2><span aria-hidden="true">👥</span> {% trans "General" %}</h2>
+      <p>{% trans "Meeting someone." %}</p>
     </a>
     <a class="card kind-choice" href="{% url 'appointment-create' %}?kind=reminder">
-      <h2>{% trans "Reminder" %}</h2>
-      <p>{% trans "Something you do not want to forget." %}</p>
+      <h2><span aria-hidden="true">🔔</span> {% trans "Reminder" %}</h2>
+      <p>{% trans "Something I must not forget." %}</p>
     </a>
   </div>
-  <p><a href="{% url 'calendar' %}">{% trans "Back to calendar" %}</a></p>
+  <p><a class="button quiet-button" href="{% url 'calendar' %}">{% trans "Back" %}</a></p>
 {% endblock %}

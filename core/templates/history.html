@@ -1,8 +1,8 @@
 {% extends 'base.html' %}
 {% load i18n %}
 {% block content %}
-  <h1>{% trans "Dose history" %}</h1>
-  <p>{% trans "A look back at your doses. A missed one here and there happens to everyone." %}</p>
+  <h1><span aria-hidden="true">📖</span> {% trans "Dose history" %}</h1>
+  <p>{% trans "Your medicine from before." %}</p>
   {% include 'partials/search.html' %}
   {% if doses %}
     <div class="table-wrap">
@@ -19,7 +19,7 @@
             <tr>
               <td>{{ d.scheduled_time|date:"d M Y, H:i" }}</td>
               <td><strong>{{ d.medicine.name }}</strong></td>
-              <td>{% if d.taken %}✔ {% trans "Taken" %}{% else %}<span class="muted-warning">{% trans "Not marked as taken" %}</span>{% endif %}</td>
+              <td>{% if d.taken %}✅ {% trans "Taken" %}{% else %}<span class="muted-warning">{% trans "Not marked as taken" %}</span>{% endif %}</td>
             </tr>
           {% endfor %}
         </tbody>
