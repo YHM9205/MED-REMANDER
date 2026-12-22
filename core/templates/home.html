@@ -36,6 +36,11 @@
     <a class="button ok-button" href="{% url 'signup' %}">{% trans "Sign up" %}</a>
   {% endif %}
 
+  <a class="tile" href="{% url 'game' %}">
+    <span class="tile-icon" aria-hidden="true">🎮</span>
+    <span><strong>{% trans "Bored?" %}</strong><small>{% trans "Play a short game" %}</small></span>
+  </a>
+
   <div class="card tip">
     <h2><span aria-hidden="true">💡</span> {% trans "Tip of the day" %}</h2>
     <p>{{ tip }}</p>

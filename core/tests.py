@@ -132,6 +132,15 @@ def years_ago(n):
     return date(today.year - n, today.month, min(today.day, 28))
 
 
+class GameTests(BaseCase):
+    def test_everyone_can_open_the_game_from_home(self):
+        for logged_in in (False, True):
+            if logged_in:
+                self.client.login(username='alice', password='pass12345')
+            self.assertContains(self.client.get(reverse('home')), reverse('game'))
+            self.assertContains(self.client.get(reverse('game')), 'game-canvas')
+
+
 class ProfileTests(TestCase):
     def make(self, birth_date):
         user = User.objects.create_user('u%s' % User.objects.count(), password='pass12345')
@@ -143,11 +152,15 @@ class ProfileTests(TestCase):
     def test_no_birth_date_means_no_age(self):
         self.assertIsNone(self.make(None).age)
 
-    def test_age_groups(self):
-        self.assertEqual(self.make(years_ago(8)).age_group, 'child')
-        self.assertEqual(self.make(years_ago(15)).age_group, 'teen')
-        self.assertEqual(self.make(years_ago(30)).age_group, 'adult')
-        self.assertEqual(self.make(years_ago(70)).age_group, 'senior')
+
+class BigInterfaceTests(BaseCase):
+    def test_only_users_aged_60_and_over_get_the_big_interface(self):
+        self.client.login(username='alice', password='pass12345')
+        profile = Profile.objects.create(user=self.alice, birth_date=years_ago(59))
+        self.assertNotContains(self.client.get(reverse('home')), 'big-ui')
+        profile.birth_date = years_ago(60)
+        profile.save()
+        self.assertContains(self.client.get(reverse('home')), 'big-ui')
 
 
 class SignUpTests(TestCase):
@@ -195,6 +208,15 @@ class DoctorOwnershipTests(BaseCase):
         form = AppointmentForm(user=self.alice)
         self.assertEqual(list(form.fields['doctor'].queryset), [self.doctor])
 
+    def test_shared_doctor_can_be_picked_but_not_changed(self):
+        from .forms import AppointmentForm
+        shared = Doctor.objects.create(name='Dr Shared')
+        self.client.login(username='bob', password='pass12345')
+        self.assertContains(self.client.get(reverse('doctor-list')), 'Dr Shared')
+        self.assertIn(shared, AppointmentForm(user=self.bob).fields['doctor'].queryset)
+        for name in ('doctor-update', 'doctor-delete'):
+            self.assertEqual(self.client.post(reverse(name, args=[shared.pk])).status_code, 404)
+
 
 class ChatbotTests(TestCase):
     def setUp(self):
@@ -210,6 +232,30 @@ class ChatbotTests(TestCase):
         from unittest.mock import patch
         with patch('core.views.ask_gemini', return_value='Hello from Gemini'):
             self.assertEqual(self.ask('hi').json()['reply'], 'Hello from Gemini')
+
+    def test_reply_has_no_addresses_or_markdown(self):
+        from core.chatbot import clean_reply
+        self.assertEqual(clean_reply('Open **Settings** (`/settings/`) now'), 'Open Settings now')
+        self.assertEqual(clean_reply('Take 1/2 pill at 8/12/2026'), 'Take 1/2 pill at 8/12/2026')
+
+    def test_reply_gets_buttons_only_for_known_pages(self):
+        from unittest.mock import patch
+        with patch('core.views.ask_gemini', return_value='Press it. [[signup]] [[evil]] [[settings]] [[history]]'):
+            data = self.ask('hi').json()
+        self.assertEqual(data['reply'], 'Press it.')
+        self.assertEqual([link['url'] for link in data['links']], [reverse('signup'), reverse('settings')])
+
+    def test_each_visitor_has_their_own_limit_behind_the_proxy(self):
+        from unittest.mock import patch
+        from django.core.cache import cache
+        cache.clear()
+        proxy = ('HTTP_X_FORWARDED_PROTO', 'https')
+        with self.settings(SECURE_PROXY_SSL_HEADER=proxy), patch('core.views.ask_gemini', return_value='ok') as fake:
+            for _ in range(12):
+                self.client.post(reverse('chatbot'), {'message': 'hi'}, HTTP_X_FORWARDED_FOR='1.1.1.1, 10.0.0.1')
+            self.client.post(reverse('chatbot'), {'message': 'hi'}, HTTP_X_FORWARDED_FOR='2.2.2.2, 10.0.0.1')
+            self.assertEqual(fake.call_count, 11)
+        cache.clear()
 
     def test_failure_gives_a_friendly_reply(self):
         from unittest.mock import patch

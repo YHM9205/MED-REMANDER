@@ -1,6 +1,10 @@
 {% load i18n %}<div class="chatbot">
   <button type="button" id="chatbot-toggle" aria-label="{% trans "Open the chat" %}">💬</button>
-  <div id="chatbot-box" hidden data-greeting="{% trans "Hi, I'm here if you need a hand with your medicines or appointments." %}" data-failure="{% trans "Sorry, I cannot answer right now. Please try again in a moment." %}">
+  <div id="chatbot-box" hidden data-greeting="{% trans "Hi, I'm {name}. Let me know if you need any help." %}" data-failure="{% trans "Sorry, I cannot answer right now. Please try again in a moment." %}">
+    <div class="chatbot-name">
+      <label for="chatbot-name">{% trans "Chatbot name" %}</label>
+      <input id="chatbot-name" type="text" maxlength="30" value="MedReminder" autocomplete="off">
+    </div>
     <div id="chatbot-messages"></div>
     <form id="chatbot-form" method="post" action="{% url 'chatbot' %}">
       {% csrf_token %}
@@ -12,14 +16,27 @@
 <script>
   const box = document.getElementById('chatbot-box');
   const list = document.getElementById('chatbot-messages');
-  const greeting = box.dataset.greeting;
+  const nameInput = document.getElementById('chatbot-name');
   const failure = box.dataset.failure;
-  let greeted = false;
+  let greeting;  // the first message, it follows the chatbot name
+
+  // The name is saved on this device only
+  try { nameInput.value = localStorage.getItem('chatbot-name') || nameInput.value; } catch (e) {}
+
+  function showGreeting() {
+    greeting.textContent = box.dataset.greeting.replace('{name}', () => nameInput.value.trim() || 'MedReminder');
+  }
+
+  nameInput.oninput = () => {
+    showGreeting();
+    try { localStorage.setItem('chatbot-name', nameInput.value.trim()); } catch (e) {}
+  };
+
   document.getElementById('chatbot-toggle').onclick = () => {
     box.hidden = !box.hidden;
-    if (!box.hidden && !greeted) {
-      addMessage('bot', greeting);
-      greeted = true;
+    if (!box.hidden && !greeting) {
+      greeting = addMessage('bot', '');
+      showGreeting();
     }
   };
 
@@ -28,6 +45,7 @@
     div.className = 'msg ' + who;
     div.textContent = text;  // textContent, not innerHTML: protects from XSS
     list.appendChild(div);
+    return div;
   }
 
   document.getElementById('chatbot-form').onsubmit = async (e) => {
@@ -41,7 +59,15 @@
     try {
       const res = await fetch(form.action, { method: 'POST', body: body, signal: AbortSignal.timeout(20000) });
       const data = await res.json();
-      addMessage('bot', data.reply);
+      const bubble = addMessage('bot', data.reply);
+      (data.links || []).forEach((link) => {   // buttons to the pages the bot talked about
+        const a = document.createElement('a');
+        a.className = 'chat-link';
+        a.href = link.url;
+        a.textContent = link.label;
+        bubble.appendChild(a);
+      });
+      list.scrollTop = list.scrollHeight;
     } catch (err) {
       addMessage('bot', failure);
     } finally {

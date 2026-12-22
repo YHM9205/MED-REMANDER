@@ -150,16 +150,3 @@ class Profile(models.Model):
         if (today.month, today.day) < (self.birth_date.month, self.birth_date.day):
             years -= 1
         return years
-
-    @property
-    def age_group(self):
-        age = self.age
-        if age is None:
-            return 'adult'
-        if age < 13:
-            return 'child'
-        if age < 18:
-            return 'teen'
-        if age < 60:
-            return 'adult'
-        return 'senior'

@@ -891,3 +891,45 @@ msgstr "اكتب 5000 أو أقل."
 
 msgid "Check the year."
 msgstr "تأكد من السنة."
+
+msgid "Pill Flight"
+msgstr "طيران الحبة"
+
+msgid "Your score:"
+msgstr "نقاطك:"
+
+msgid "New best score!"
+msgstr "رقم قياسي جديد!"
+
+msgid "Play again"
+msgstr "العب مرة ثانية"
+
+msgid "Fly the pill!"
+msgstr "طيّر الحبة!"
+
+msgid "Catch"
+msgstr "اجمع"
+
+msgid "Avoid"
+msgstr "ابتعد عن"
+
+msgid "Move your finger, the mouse or the arrow keys."
+msgstr "حرّك إصبعك أو الماوس أو الأسهم."
+
+msgid "Play"
+msgstr "ابدأ"
+
+msgid "Just for fun. It has nothing to do with your real medicine."
+msgstr "للتسلية فقط، ولا علاقة لها بدوائك الحقيقي."
+
+msgid "Bored?"
+msgstr "تشعر بالملل؟"
+
+msgid "Play a short game"
+msgstr "العب لعبة قصيرة"
+
+msgid "Hi, I'm {name}. Let me know if you need any help."
+msgstr "مرحبًا، أنا {name}. أخبرني إذا احتجت إلى أي مساعدة."
+
+msgid "Chatbot name"
+msgstr "اسم المساعد"

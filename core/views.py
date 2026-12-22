@@ -1,6 +1,7 @@
 import calendar
 from datetime import date
 
+from django.conf import settings
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -32,7 +33,7 @@ from .models import (
     Medicine,
     Profile,
 )
-from .chatbot import ask_gemini, is_rate_limited
+from .chatbot import ask_gemini, clean_reply, is_rate_limited, split_links
 from .services import build_schedule
 
 TIPS = [
@@ -62,6 +63,10 @@ def home(request):
             taken=False,
         ).count()
     return render(request, 'home.html', context)
+
+
+def game(request):
+    return render(request, 'game.html')
 
 
 class SignUp(CreateView):
@@ -414,7 +419,11 @@ def user_card(request):
 def client_key(request):
     if request.user.is_authenticated:
         return f'user-{request.user.pk}'
-    return f"ip-{request.META.get('REMOTE_ADDR', 'unknown')}"
+    address = request.META.get('REMOTE_ADDR', 'unknown')
+    if settings.SECURE_PROXY_SSL_HEADER:
+        # On Render every request comes through its proxy, which puts the visitor's address first here
+        address = request.META.get('HTTP_X_FORWARDED_FOR', address).split(',')[0].strip()
+    return f'ip-{address}'
 
 
 @require_POST
@@ -426,5 +435,6 @@ def chatbot(request):
         return JsonResponse({'reply': _('Too many messages. Please wait a minute.')})
     reply = ask_gemini(message)
     if reply is None:
-        reply = _('Sorry, I cannot answer right now. Please try again in a moment.')
-    return JsonResponse({'reply': reply})
+        return JsonResponse({'reply': _('Sorry, I cannot answer right now. Please try again in a moment.')})
+    reply, links = split_links(reply)
+    return JsonResponse({'reply': clean_reply(reply), 'links': links})

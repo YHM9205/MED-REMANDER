@@ -47,6 +47,7 @@ urlpatterns = [
         'doctors/<int:pk>/delete/', views.DoctorDelete.as_view(), name='doctor-delete'
     ),
     path('chatbot/', views.chatbot, name='chatbot'),
+    path('play/', views.game, name='game'),
     path('calendar/', views.calendar_view, name='calendar'),
     path(
         'calendar/<int:year>/<int:month>/',

@@ -288,7 +288,27 @@ form input[type=file] { min-height: 0; border-radius: .375rem; }
 }
 #chatbot-messages { display: flex; flex-direction: column; gap: .4rem; max-height: 18rem; overflow-y: auto; padding: .6rem; }
 #chatbot-messages .msg { max-width: 85%; padding: .4rem .7rem; border-radius: 10px; line-height: 1.4; }
+#chatbot-messages .chat-link { display: block; margin-top: .4rem; padding: .35rem .6rem; border-radius: 8px; background: #1f6089; color: #fff; text-align: center; text-decoration: none; font-weight: 600; }
 #chatbot-messages .user { align-self: flex-end; background: #1f6089; color: #fff; }
 #chatbot-messages .bot { align-self: flex-start; background: var(--surface-2); }
+@media (max-width: 700px) { body:has(#chatbot-box:not([hidden])) .night-mode { display: none; } }  /* it would cover the message box */
+.chatbot-name { display: flex; align-items: center; gap: .5rem; padding: .5rem; border-bottom: 1px solid var(--border); font-size: .9rem; }
+.chatbot-name label { margin: 0; white-space: nowrap; }
+.chatbot-name input { flex: 1; min-width: 0; margin: 0; }
 #chatbot-form { display: flex; gap: .4rem; margin: 0; padding: .5rem; border-top: 1px solid var(--border); }
 #chatbot-form input { flex: 1; min-width: 0; }
+
+/* 12. Game */
+.game { position: relative; overflow: hidden; height: min(72vh, 36rem); margin-bottom: .75rem; border-radius: 1rem; background: #1b3a66; color: #fff; }
+#game-canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; }
+.game-numbers {
+  position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; padding: .6rem 1rem;
+  font-size: 1.2rem; text-shadow: 0 1px 3px #000; pointer-events: none;
+}
+.game-panel {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem;
+  padding: 1rem; background: rgba(10, 22, 40, .72); text-align: center;
+}
+.game-panel[hidden] { display: none; }
+.game-panel strong { font-size: 1.8rem; }
+.playing .chatbot, .playing .night-mode { display: none; }

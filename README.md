@@ -8,33 +8,36 @@ MedReminder is a Django web app for keeping track of your medicines. Each user h
 
 **Account**
 - Sign up with a username, email, password and birth date. Log in, log out, and reset a forgotten password by email.
-- A profile page (click your name at the top right) with your picture, name, email, age, dose history, settings, language, light or dark mode and log out.
+- A profile page (click your name at the top right) with your picture, name, email, age, dose history, settings, language and log out.
 - Profile picture upload (PNG, JPG, WebP or GIF, up to 2 MB).
 - Settings: change your username, email or password, download your data, or delete your account.
 
 **Medicines and doses**
 - Add, view, edit and delete your own medicines (full CRUD). Each has a unit (tablet, capsule, ml, drops, spoon, puff or injection), and doses can be decimals, such as 1.5 per dose (at least 1).
 - Auto schedule: the app creates every dose from the amount you have. Manual schedule: you add each dose yourself.
-- The Medicines page starts with today's doses and a "Taken" button. Taking a dose lowers the stock once, even if you click twice.
-- A "Refill soon" badge shows when less than 3 days of supply are left.
-- Dose history shows which doses were taken and which were missed.
+- The Medicines page starts with today's doses and an "I took it" button. Taking a dose lowers the stock once, even if you click twice.
+- A "Buy more soon" badge shows when less than 3 days of supply are left.
+- Dose history shows which past doses were taken and which were not marked as taken.
+- Search your medicines, doctors and dose history by name.
 
 **Doctors and appointments**
-- Add, edit and delete your doctors and appointments (full CRUD). An appointment is linked to one doctor, and you pick the doctor from a list.
-- The admin can add shared doctors that every user can pick but not change.
+- Add, edit and delete your doctors and appointments (full CRUD).
+- Three kinds of appointment: medical (you pick a doctor from your list), general (a title and an optional place) and reminder (a title and a time).
+- The admin can add shared doctors in `/admin/` by leaving the owner empty. Every user can pick them but not change them.
 - The Calendar page shows today's appointments, a month view with previous and next buttons, and your upcoming appointments.
 
 **Home page**
 - A summary box with your picture, name, email and age, the doses you have left today, your next appointment and a tip of the day.
+- Pill Flight, a one-minute browser game for when you are bored. It works with a finger, a mouse or the arrow keys, and needs no download. The best score stays on your device.
 
 **Everywhere**
 - Works on PC and phone. On small screens the menu opens as a side panel.
 - English and Arabic, with right-to-left layout in Arabic. The language choice is remembered.
 - Light and dark mode. The first visit follows your device setting, and the choice is remembered.
-- Users aged 60 and over get a larger interface (based on the birth date).
+- Users aged 60 and over get a larger interface, 25% bigger, after they log in (based on the birth date).
 - A chatbot on every page, powered by Google Gemini (needs `GEMINI_API_KEY`). It only helps with using the app and never gives medical advice. Each visitor can send 10 messages a minute.
-- Every page except the home page, log in, sign up, password reset and the chatbot needs a login, and users only see their own data (other users get a 404).
-- Automated tests cover ownership, schedules, taking doses, profiles, sign up, password reset, pictures, doctors, appointments, the chatbot and the home page. Run them with `python manage.py test`.
+- Every page except the home page, the game, log in, sign up, password reset and the chatbot needs a login, and users only see their own data (other users get a 404).
+- Automated tests cover ownership, schedules, taking doses, profiles, sign up, password reset, pictures, doctors, appointments, the chatbot, search, languages and the home page. Run them with `python manage.py test`.
 
 ## How the schedule works
 
@@ -50,6 +53,7 @@ Marking a dose as taken lowers the stock by `dose_amount`, once. If the medicine
 - Python 3 and Django, with Django's translation system for English and Arabic (`locale/ar`)
 - SQLite on your own computer, PostgreSQL on the live site
 - HTML and CSS (rem units, responsive, CSS variables for the light and dark themes, no framework)
+- Plain JavaScript and `<canvas>` for the game, no libraries
 - `python-dotenv` for settings kept out of the code
 
 ### Libraries (`requirements.txt`)
@@ -76,14 +80,14 @@ Marking a dose as taken lowers the stock by `dose_amount`, once. If the medicine
 | `Medicine` | A medicine owned by a user, with its stock and schedule mode (full CRUD) |
 | `DoseLog` | One scheduled dose of a medicine, marked taken or not |
 | `Doctor` | A doctor owned by a user, with specialty and contact info (full CRUD) |
-| `Appointment` | A doctor visit owned by a user, linked to a `Doctor` (full CRUD) |
+| `Appointment` | A medical visit, general appointment or reminder owned by a user; a medical one can be linked to a `Doctor` (full CRUD) |
 | `Profile` | One-to-one with `User`; stores the birth date (used for the larger interface for ages 60 and over) and the profile picture |
 
 Relationships: one `User` has one `Profile`, many `Medicine`, many `Doctor` and many `Appointment`. One `Medicine` has many `DoseLog`. One `Doctor` has many `Appointment`. A doctor with no owner is shared by every user.
 
 ## User stories
 
-1. As a new visitor, I want to sign up with a username and password, so that I have a private account.
+1. As a new visitor, I want to sign up with a username, email, password and birth date, so that I have a private account.
 2. As a user, I want to log in and log out, so that only I can reach my data.
 3. As a user, I want to add a medicine with its dosage, quantity and times per day, so that the app knows what I take and how much I have.
 4. As a user, I want the app to build my dose schedule from the quantity I have, so that I do not enter every dose myself.
@@ -91,8 +95,8 @@ Relationships: one `User` has one `Profile`, many `Medicine`, many `Doctor` and 
 6. As a user, I want to view, edit and delete my medicines, so that my list and stock stay correct.
 7. As a user, I want to see today's doses and mark each as taken, so that I know what to take and my stock goes down.
 8. As a user, I want a warning when a medicine is about to run out, so that I can refill it in time.
-9. As a user, I want to see my past doses marked as taken or missed, so that I can check my history.
-10. As a user, I want to add, edit and delete appointments with the doctor's name, time and place, so that I do not forget them.
+9. As a user, I want to see which past doses I marked as taken, so that I can check my history.
+10. As a user, I want to add, edit and delete medical visits, general appointments and reminders, so that I do not forget them.
 11. As a user, I want to see my next appointment and a calendar of all my appointments, so that I know what is coming up.
 12. As a user, I want to see short tips on the first page, so that I feel supported when I am unwell.
 13. As a user, I want to use the site in Arabic or English, so that I understand everything.
@@ -177,21 +181,23 @@ The steps below use Render. Any host that runs Python and PostgreSQL works the s
    | `SECURE_HTTPS` | `True` |
    | `GEMINI_API_KEY` | Your Gemini key (optional, only for the chatbot) |
 
-7. After the first deploy, open the Web Service shell and create the admin account:
+7. Optional: create the admin account. Render's free plan has no shell, so run this on your computer with `DATABASE_URL` in `.env` set to the database's external URL, then remove it:
 
    ```bash
    python manage.py createsuperuser
    ```
 
-Profile pictures are stored in `media/`, which is not kept between restarts on most free hosts. Use a persistent disk or file storage service if you need them to last.
+Profile pictures are stored in `media/` and are only shown when `DEBUG=True`. On the live site, use a file storage service if you need them.
+
+On Render's free plan, the site sleeps after 15 minutes without visitors and takes about a minute to wake up, and a free database expires after 30 days.
 
 ## Security notes
 
 - Secrets live in `.env`, which is git-ignored.
 - Views filter by `owner=request.user`, so another user's object returns 404.
-- "Taken" and the chatbot only accept POST requests and are protected by CSRF.
+- "I took it" and the chatbot only accept POST requests and are protected by CSRF.
 - Uploaded pictures are checked for type and size, stored under a random name, and the old one is deleted when you replace it.
-- Forms validate dose amounts against the stock.
+- Forms check dose amounts against the stock and reject extreme numbers and dates.
 - `DEBUG` is off unless `DEBUG=True` is set in `.env`.
 - With `SECURE_HTTPS=True`, the site redirects to HTTPS and uses secure session and CSRF cookies.
 - The chatbot writes replies with `textContent`, not `innerHTML`, and the Gemini key is read from the environment and never sent to the browser.
@@ -204,6 +210,7 @@ Profile pictures are stored in `media/`, which is not kept between restarts on m
 - PDF reports to share with a doctor
 - Family accounts
 - More languages besides English and Arabic
+- Medical reports
 
 ## Author
 
