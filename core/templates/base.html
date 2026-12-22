@@ -5,16 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MED-Reminder</title>
   <link rel="icon" type="image/png" href="{% static 'core/favicon.png' %}">
-  <link rel="stylesheet" href="{% static 'core/style.css' %}?v=20261220g">
-  <script>
-    (function () {
-      try {
-        var saved = localStorage.getItem('theme');
-        var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-      } catch (e) {}
-    })();
-  </script>
+  <link rel="stylesheet" href="{% static 'core/style.css' %}?v=20261222b">
+  <script src="{% static 'core/theme_init.js' %}"></script>
 </head>
 <body>
   <header class="navbar">
@@ -43,8 +35,8 @@
   <main class="container">
     {% block content %}{% endblock %}
   </main>
-  <footer class="site-footer"><a href="{% url 'about' %}">{% trans "About" %}</a></footer>
   {% include 'partials/chatbot.html' %}
+  {% include 'partials/night_mode.html' %}
   <script>
     (function () {
       var menuBtn = document.getElementById('menuBtn');
@@ -86,23 +78,6 @@
         movePill(drawer.querySelector('a.active'));
       });
       window.addEventListener('load', function () { movePill(drawer.querySelector('a.active')); });
-    })();
-  </script>
-  <script>
-    (function () {
-      var button = document.getElementById('theme-toggle');
-      if (!button) return;
-      function sync() {
-        var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-        button.textContent = dark ? '☀️ ' + button.dataset.light : '🌙 ' + button.dataset.dark;
-      }
-      sync();
-      button.addEventListener('click', function () {
-        var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        try { localStorage.setItem('theme', next); } catch (e) {}
-        sync();
-      });
     })();
   </script>
 </body>

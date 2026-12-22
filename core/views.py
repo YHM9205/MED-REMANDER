@@ -50,10 +50,6 @@ TIPS = [
 ]
 
 
-def about(request):
-    return render(request, 'about.html')
-
-
 def home(request):
     context: dict[str, object] = {'tip': TIPS[timezone.localdate().toordinal() % len(TIPS)]}
     if request.user.is_authenticated:
@@ -73,6 +69,7 @@ class SignUp(CreateView):
     template_name = 'registration/signup.html'
     success_url = reverse_lazy('login')
 
+#make the calender view as a system for the appointments and the user can see the appointments in a calender view and can add, edit and delete appointments
 
 @login_required
 def calendar_view(request, year=None, month=None):
@@ -82,25 +79,11 @@ def calendar_view(request, year=None, month=None):
     if not 1 <= year <= 9999 or not 1 <= month <= 12:
         raise Http404('Calendar month does not exist.')
 
-    weeks = calendar.Calendar(firstweekday=calendar.MONDAY).monthdatescalendar(year, month)
-    appointments_by_day = {}
-    appointments = Appointment.objects.filter(
-        owner=request.user,
-        appointment_time__year=year,
-        appointment_time__month=month,
-    ).select_related('doctor').order_by('appointment_time')
-    for appointment in appointments:
-        appointment_day = timezone.localtime(appointment.appointment_time).date()
-        appointments_by_day.setdefault(appointment_day, []).append(appointment)
-
-    rows = [
-        [(day, appointments_by_day.get(day, [])) for day in week]
-        for week in weeks
-    ]
+    rows = Appointment.month_rows(request.user, year, month)
     previous_month = (year, month - 1) if month > 1 else (year - 1, 12)
     next_month = (year, month + 1) if month < 12 else (year + 1, 1)
 
-    my_appointments = Appointment.objects.filter(owner=request.user).select_related('doctor')
+    my_appointments = Appointment.for_owner(request.user)
     return render(request, 'calendar.html', {
         'today_appointments': my_appointments.filter(appointment_time__date=today).order_by('appointment_time'),
         'upcoming': my_appointments.filter(appointment_time__gte=timezone.now()).order_by('appointment_time')[:10],
@@ -173,7 +156,8 @@ def export_data(request):
         ],
         'appointments': [
             {
-                'doctor': a.doctor.name if a.doctor else a.doctor_name,
+                'kind': a.kind,
+                'doctor': a.title,
                 'appointment_time': a.appointment_time,
                 'location': a.location,
                 'notes': a.notes,
@@ -335,10 +319,25 @@ class AppointmentCreate(LoginRequiredMixin, CreateView):
     template_name = 'appointment_form.html'
     success_url = reverse_lazy('calendar')
 
+    def get_kind(self):
+        kind = self.request.GET.get('kind')
+        return kind if kind in dict(Appointment.KINDS) else None
+
+    def get(self, request, *args, **kwargs):
+        if self.get_kind() is None:
+            return render(request, 'appointment_kind.html')
+        return super().get(request, *args, **kwargs)
+
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs['user'] = self.request.user
+        kwargs['kind'] = self.get_kind() or 'medical'
         return kwargs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['kind_label'] = dict(Appointment.KINDS)[self.get_kind() or 'medical']
+        return context
 
     def form_valid(self, form):
         form.instance.owner = self.request.user
@@ -353,7 +352,13 @@ class AppointmentUpdate(OwnedAppointmentMixin, UpdateView):
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs['user'] = self.request.user
+        kwargs['kind'] = self.object.kind
         return kwargs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['kind_label'] = self.object.get_kind_display()
+        return context
 
 
 class AppointmentDelete(OwnedAppointmentMixin, DeleteView):

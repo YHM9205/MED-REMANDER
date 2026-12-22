@@ -62,17 +62,32 @@ class AccountForm(forms.ModelForm):
 
 
 class AppointmentForm(forms.ModelForm):
-    def __init__(self, *args, user=None, **kwargs):
+    KIND_FIELDS = {
+        'medical': ('doctor', 'appointment_time', 'location', 'notes'),
+        'general': ('doctor_name', 'appointment_time', 'location', 'notes'),
+        'reminder': ('doctor_name', 'appointment_time', 'notes'),
+    }
+
+    def __init__(self, *args, user=None, kind='medical', **kwargs):
         super().__init__(*args, **kwargs)
-        doctor_field = self.fields['doctor']
-        if isinstance(doctor_field, forms.ModelChoiceField):
-            doctor_field.queryset = Doctor.objects.filter(Q(owner=user) | Q(owner__isnull=True))
+        self.instance.kind = kind
+        for name in list(self.fields):
+            if name not in self.KIND_FIELDS[kind]:
+                del self.fields[name]
+        if kind == 'medical':
+            doctor_field = self.fields['doctor']
+            if isinstance(doctor_field, forms.ModelChoiceField):
+                doctor_field.queryset = Doctor.objects.filter(Q(owner=user) | Q(owner__isnull=True))
+        if kind == 'general':
+            self.fields['location'].required = False
+            self.fields['location'].label = _('Place')
 
     class Meta:
         model = Appointment
-        fields = ['doctor', 'appointment_time', 'location', 'notes']
+        fields = ['doctor', 'doctor_name', 'appointment_time', 'location', 'notes']
         labels = {
             'doctor': _('Doctor'),
+            'doctor_name': _('Title'),
             'appointment_time': _('Date and time'),
             'location': _('Clinic or hospital'),
             'notes': _('Notes'),

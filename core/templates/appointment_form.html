@@ -2,7 +2,7 @@
 {% load i18n %}
 
 {% block content %}
-  <h1>{% trans "Appointment" %}</h1>
+  <h1>{% trans "Appointment" %}: {{ kind_label }}</h1>
   <p>{% trans "Fill in what you know. You can change it later." %}</p>
   <form method="post">
     {% csrf_token %}

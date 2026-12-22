@@ -214,6 +214,18 @@ html.big-ui { font-size: 125%; }
 .nav-logout { display: inline; }
 .nav-logout button { background: none; border: none; color: inherit; font: inherit; cursor: pointer; }
 
+/* appointment kinds */
+.kind-choices { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); margin: 1rem 0; }
+.kind-choice { text-decoration: none; color: inherit; }
+.kind-choice h2 { margin-top: 0; }
+.calendar-event.kind-general { border-inline-start: 3px solid var(--accent); }
+.calendar-event.kind-reminder { border-inline-start: 3px solid var(--green); }
+
+/* night mode button */
+.night-mode { position: fixed; bottom: 1rem; left: 1rem; z-index: 50; }
+#theme-toggle { width: 3.2rem; height: 3.2rem; border-radius: 50%; font-size: 1.4rem; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); padding: 0; }
+html[dir="rtl"] .night-mode { left: auto; right: 1rem; }
+
 /* chatbot widget */
 .chatbot { position: fixed; bottom: 1rem; right: 1rem; z-index: 50; display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; }
 #chatbot-toggle { width: 3.2rem; height: 3.2rem; border-radius: 50%; font-size: 1.4rem; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }

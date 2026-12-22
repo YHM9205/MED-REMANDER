@@ -22,7 +22,8 @@ class DoseLogAdmin(admin.ModelAdmin):
 
 @admin.register(Appointment)
 class AppointmentAdmin(admin.ModelAdmin):
-    list_display = ('doctor', 'owner', 'appointment_time', 'location')
+    list_display = ('title', 'kind', 'owner', 'appointment_time', 'location')
+    list_filter = ('kind',)
 
 
 @admin.register(Profile)

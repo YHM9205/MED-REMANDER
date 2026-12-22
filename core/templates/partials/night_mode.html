@@ -1,0 +1,22 @@
+{% load i18n %}<div class="night-mode">
+  <button type="button" id="theme-toggle" data-light="{% trans "Light mode" %}" data-dark="{% trans "Dark mode" %}"></button>
+</div>
+<script>
+  (function () {
+    var button = document.getElementById('theme-toggle');
+    function sync() {
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      button.textContent = dark ? '☀️' : '🌙';
+      var label = dark ? button.dataset.light : button.dataset.dark;
+      button.title = label;
+      button.setAttribute('aria-label', label);
+    }
+    sync();
+    button.addEventListener('click', function () {
+      var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      sync();
+    });
+  })();
+</script>

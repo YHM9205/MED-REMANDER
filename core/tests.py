@@ -458,16 +458,6 @@ class ExportDoctorTests(BaseCase):
         self.assertEqual(response.json()['appointments'][0]['doctor'], 'Dr A')
 
 
-class AboutTests(BaseCase):
-    def test_about_page_is_open_to_everyone(self):
-        response = self.client.get(reverse('about'))
-        self.assertContains(response, 'About MED-Reminder')
-        self.assertContains(response, 'does not give medical advice')
-
-    def test_every_page_links_to_about(self):
-        self.assertContains(self.client.get(reverse('home')), reverse('about'))
-
-
 class SearchTests(BaseCase):
     def setUp(self):
         super().setUp()
@@ -621,3 +611,65 @@ class AvatarTests(BaseCase):
         self.assertContains(response, 'class="user-card"')
         self.assertContains(response, 'alice@example.com')
 
+
+
+class AppointmentKindTests(BaseCase):
+    def setUp(self):
+        super().setUp()
+        self.client.login(username='alice', password='pass12345')
+        self.url = reverse('appointment-create')
+
+    def test_new_appointment_asks_for_the_kind_first(self):
+        response = self.client.get(self.url)
+        for kind in ('medical', 'general', 'reminder'):
+            self.assertContains(response, f'?kind={kind}')
+
+    def test_unknown_kind_shows_the_choices_again(self):
+        response = self.client.get(self.url, {'kind': 'nonsense'})
+        self.assertContains(response, '?kind=general')
+
+    def test_medical_form_has_a_doctor_and_no_title(self):
+        form = self.client.get(self.url, {'kind': 'medical'}).context['form']
+        self.assertIn('doctor', form.fields)
+        self.assertNotIn('doctor_name', form.fields)
+
+    def test_general_form_has_a_title_and_an_optional_place(self):
+        form = self.client.get(self.url, {'kind': 'general'}).context['form']
+        self.assertIn('doctor_name', form.fields)
+        self.assertNotIn('doctor', form.fields)
+        self.assertFalse(form.fields['location'].required)
+
+    def test_reminder_form_has_only_title_time_and_notes(self):
+        form = self.client.get(self.url, {'kind': 'reminder'}).context['form']
+        self.assertEqual(list(form.fields), ['doctor_name', 'appointment_time', 'notes'])
+
+    def test_saving_a_general_appointment_keeps_its_kind_and_title(self):
+        response = self.client.post(self.url + '?kind=general', {
+            'doctor_name': 'Meeting with Ahmed', 'appointment_time': '2030-01-01T10:00'})
+        self.assertRedirects(response, reverse('calendar'))
+        saved = Appointment.objects.get(doctor_name='Meeting with Ahmed')
+        self.assertEqual((saved.kind, saved.owner, saved.title), ('general', self.alice, 'Meeting with Ahmed'))
+
+    def test_a_reminder_needs_a_title(self):
+        response = self.client.post(self.url + '?kind=reminder', {'appointment_time': '2030-01-01T10:00'})
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Appointment.objects.filter(kind='reminder').exists())
+
+    def test_existing_appointments_are_medical(self):
+        self.assertEqual(self.appt.kind, 'medical')
+        self.assertEqual(self.appt.title, 'Dr A')
+
+    def test_editing_uses_the_kind_the_appointment_was_saved_with(self):
+        note = Appointment.objects.create(
+            owner=self.alice, kind='reminder', doctor_name='Call the bank',
+            appointment_time=timezone.now() + timedelta(days=1))
+        form = self.client.get(reverse('appointment-update', args=[note.pk])).context['form']
+        self.assertEqual(list(form.fields), ['doctor_name', 'appointment_time', 'notes'])
+
+    def test_calendar_shows_the_title_of_an_appointment_without_a_doctor(self):
+        Appointment.objects.create(
+            owner=self.alice, kind='general', doctor_name='Team meeting',
+            appointment_time=timezone.now())
+        response = self.client.get(reverse('calendar'))
+        self.assertContains(response, 'Team meeting')
+        self.assertContains(response, 'kind-general')

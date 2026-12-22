@@ -9,13 +9,9 @@
       <div class="calendar-day{% if day == today %} calendar-day-today{% endif %}{% if day.month != month %} calendar-day-outside{% endif %}">
         <span class="calendar-day-number">{{ day.day }}</span>
         {% for appointment in appointments %}
-          <a class="calendar-event" href="{% url 'appointment-update' appointment.pk %}">
+          <a class="calendar-event kind-{{ appointment.kind }}" href="{% url 'appointment-update' appointment.pk %}">
             <time>{{ appointment.appointment_time|time:"H:i" }}</time>
-            {% if appointment.doctor %}
-              {{ appointment.doctor.name }}
-            {% else %}
-              {{ appointment.doctor_name }}
-            {% endif %}
+            {{ appointment.title }}
           </a>
         {% endfor %}
       </div>

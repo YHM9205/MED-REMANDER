@@ -1,3 +1,4 @@
+import calendar
 import os
 import uuid
 
@@ -79,6 +80,13 @@ class DoseLog(models.Model):
 
 
 class Appointment(models.Model):
+    KINDS = [
+        ('medical', _('Medical')),
+        ('general', _('General')),
+        ('reminder', _('Reminder')),
+    ]
+
+    kind = models.CharField(max_length=10, choices=KINDS, default='medical')
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='appointments')
     doctor_name = models.CharField(max_length=100)
     doctor = models.ForeignKey(
@@ -89,9 +97,31 @@ class Appointment(models.Model):
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    @property
+    def title(self):
+        if self.doctor:
+            return self.doctor.name
+        return self.doctor_name or self.get_kind_display()
+
     def __str__(self):
-        who = self.doctor.name if self.doctor else self.doctor_name
-        return f'{who} - {self.appointment_time:%Y-%m-%d %H:%M}'
+        return f'{self.title} - {self.appointment_time:%Y-%m-%d %H:%M}'
+
+    @classmethod
+    def for_owner(cls, owner):
+        return cls.objects.filter(owner=owner).select_related('doctor')
+
+    @classmethod
+    def month_rows(cls, owner, year, month):
+        weeks = calendar.Calendar(firstweekday=calendar.SUNDAY).monthdatescalendar(year, month)
+        appointments = cls.for_owner(owner).filter(
+            appointment_time__year=year,
+            appointment_time__month=month,
+        ).order_by('appointment_time')
+        by_day = {}
+        for appointment in appointments:
+            day = timezone.localtime(appointment.appointment_time).date()
+            by_day.setdefault(day, []).append(appointment)
+        return [[(day, by_day.get(day, [])) for day in week] for week in weeks]
 
 
 def avatar_path(instance, filename):

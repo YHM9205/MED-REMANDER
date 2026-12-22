@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block content %}
+  <h1>{% trans "What kind of appointment?" %}</h1>
+  <div class="kind-choices">
+    <a class="card kind-choice" href="{% url 'appointment-create' %}?kind=medical">
+      <h2>{% trans "Medical" %}</h2>
+      <p>{% trans "A doctor visit, a test or a follow-up." %}</p>
+    </a>
+    <a class="card kind-choice" href="{% url 'appointment-create' %}?kind=general">
+      <h2>{% trans "General" %}</h2>
+      <p>{% trans "A meeting or seeing someone." %}</p>
+    </a>
+    <a class="card kind-choice" href="{% url 'appointment-create' %}?kind=reminder">
+      <h2>{% trans "Reminder" %}</h2>
+      <p>{% trans "Something you do not want to forget." %}</p>
+    </a>
+  </div>
+  <p><a href="{% url 'calendar' %}">{% trans "Back to calendar" %}</a></p>
+{% endblock %}
