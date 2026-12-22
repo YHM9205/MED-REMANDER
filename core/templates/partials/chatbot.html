@@ -39,7 +39,7 @@
     form.message.value = '';
     send.disabled = true;
     try {
-      const res = await fetch("{% url 'chatbot' %}", { method: 'POST', body: body });
+      const res = await fetch("{% url 'chatbot' %}", { method: 'POST', body: body, signal: AbortSignal.timeout(20000) });
       const data = await res.json();
       addMessage('bot', data.reply);
     } catch (err) {

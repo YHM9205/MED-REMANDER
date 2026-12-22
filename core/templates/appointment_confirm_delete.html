@@ -3,7 +3,7 @@
 
 {% block content %}
   <h1>{% trans "Delete appointment" %}</h1>
-  <p>{% blocktrans with doctor=object.doctor %}Delete the appointment with {{ doctor }}? You can always add it again.{% endblocktrans %}</p>
+  <p>{% blocktrans with doctor=object.title %}Delete the appointment with {{ doctor }}? You can always add it again.{% endblocktrans %}</p>
   <form method="post">
     {% csrf_token %}
     <button type="submit">{% trans "Yes, delete" %}</button>

@@ -363,25 +363,25 @@ msgid "Next month"
 msgstr "الشهر التالي"
 
 msgid "Mon"
-msgstr "اثن"
+msgstr "الاثنين"
 
 msgid "Tue"
-msgstr "ثلا"
+msgstr "الثلاثاء"
 
 msgid "Wed"
-msgstr "أرب"
+msgstr "الأربعاء"
 
 msgid "Thu"
-msgstr "خمي"
+msgstr "الخميس"
 
 msgid "Fri"
-msgstr "جمع"
+msgstr "الجمعة"
 
 msgid "Sat"
-msgstr "سبت"
+msgstr "السبت"
 
 msgid "Sun"
-msgstr "أحد"
+msgstr "الأحد"
 
 msgid "Open the chat"
 msgstr "فتح المحادثة"
@@ -642,3 +642,33 @@ msgstr "اجتماع أو مقابلة شخص."
 
 msgid "Something you do not want to forget."
 msgstr "شي ما تبي تنساه."
+
+msgid "Today's appointments"
+msgstr "مواعيد اليوم"
+
+msgid "No appointments today."
+msgstr "لا توجد مواعيد اليوم."
+
+msgid "Upcoming appointments"
+msgstr "المواعيد القادمة"
+
+msgid "Profile picture"
+msgstr "الصورة الشخصية"
+
+msgid "Save picture"
+msgstr "حفظ الصورة"
+
+msgid "Edit name and email"
+msgstr "تعديل الاسم والبريد الإلكتروني"
+
+msgid "Dark mode"
+msgstr "الوضع الليلي"
+
+msgid "Light mode"
+msgstr "الوضع النهاري"
+
+msgid "Add a dose"
+msgstr "إضافة جرعة"
+
+msgid "Dose date and time"
+msgstr "تاريخ ووقت الجرعة"

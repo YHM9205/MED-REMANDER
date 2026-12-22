@@ -19,7 +19,7 @@
         {% if user.is_authenticated %}
           <a href="{% url 'medicine-list' %}">{% trans "Medicines" %}</a>
           <a href="{% url 'calendar' %}">{% trans "Calendar" %}</a>
-          <a href="{% url 'doctor-list' %}">{% trans "Doctors" %}</a>
+          <a href="{% url 'doctor-list' %}">{% trans "My doctors" %}</a>
         {% else %}
           <a href="{% url 'login' %}">{% trans "Log in" %}</a>
           <a href="{% url 'signup' %}">{% trans "Sign up" %}</a>

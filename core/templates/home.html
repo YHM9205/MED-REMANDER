@@ -20,8 +20,8 @@
     <div class="card">
       <h2>{% trans "Next appointment" %}</h2>
       {% if next_appointment %}
-        <p><strong>{{ next_appointment.doctor }}</strong><br>
-          {{ next_appointment.appointment_time|date:"D j M Y, H:i" }}<br>
+        <p><strong>{{ next_appointment.title }}</strong><br>
+          {{ next_appointment.appointment_time|date:"l j M Y, H:i" }}<br>
           {{ next_appointment.location }}</p>
       {% else %}
         <p>{% trans "Nothing scheduled right now." %}</p>

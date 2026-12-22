@@ -92,7 +92,7 @@ def calendar_view(request, year=None, month=None):
         'month': month,
         'month_name': calendar.month_name[month],
         'month_date': date(year, month, 1),
-        'weekdays': [_('Mon'), _('Tue'), _('Wed'), _('Thu'), _('Fri'), _('Sat'), _('Sun')],
+        'weekdays': [_('Sun'), _('Mon'), _('Tue'), _('Wed'), _('Thu'), _('Fri'), _('Sat')],
         'today': today,
         'prev': previous_month,
         'next': next_month,
@@ -373,8 +373,8 @@ class DoseHistory(SearchMixin, LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         return self.filter_by_search(DoseLog.objects.filter(
+            Q(scheduled_time__lt=timezone.now()) | Q(taken=True),
             medicine__owner=self.request.user,
-            scheduled_time__lt=timezone.now(),
         ).select_related('medicine').order_by('-scheduled_time'))
 
 
