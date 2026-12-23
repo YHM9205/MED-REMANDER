@@ -1,9 +1,6 @@
 import calendar
-import os
-import uuid
 
 from django.conf import settings
-from django.core.validators import FileExtensionValidator
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -125,18 +122,19 @@ class Appointment(models.Model):
 
 
 def avatar_path(instance, filename):
-
-    extension = os.path.splitext(filename)[1].lower()
-    return f'avatars/{uuid.uuid4().hex}{extension}'
+    """Not used any more (pictures live in the database). Old migrations still name it."""
+    return filename
 
 
 class Profile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='profile')
     birth_date = models.DateField(null=True, blank=True)
-    avatar = models.ImageField(
-        upload_to=avatar_path, blank=True,
-        validators=[FileExtensionValidator(['png', 'jpg', 'jpeg', 'webp', 'gif'])],
-    )
+    # The picture is a small JPEG kept in the database: the free host erases uploaded files
+    avatar_data = models.BinaryField(blank=True, default=b'', editable=False)
+
+    @property
+    def has_avatar(self):
+        return bool(self.avatar_data)
 
     def __str__(self):
         return f'Profile of {self.user}'

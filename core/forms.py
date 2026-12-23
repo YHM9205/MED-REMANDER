@@ -1,6 +1,7 @@
+import io
+
 from django import forms
 from django.core.exceptions import ValidationError
-from django.core.files.uploadedfile import UploadedFile
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 from django.contrib.auth.forms import UserCreationForm
@@ -35,23 +36,37 @@ class ProfileForm(forms.ModelForm):
         }
 
 
-MAX_AVATAR_BYTES = 2 * 1024 * 1024
+MAX_AVATAR_BYTES = 15 * 1024 * 1024   # phone photos are big, so we shrink them instead of refusing
+MAX_AVATAR_PIXELS = 60_000_000
+AVATAR_SIZE = 400
 
 
-class AvatarForm(forms.ModelForm):
-    class Meta:
-        model = Profile
-        fields = ['avatar']
-        labels = {'avatar': _('Profile picture')}
-        widgets = {
-            'avatar': forms.FileInput(attrs={'accept': 'image/png,image/jpeg,image/webp,image/gif'}),
-        }
+def make_avatar(upload):
+    """Turn any picture into a small square-ish JPEG (max 400 px) as bytes."""
+    from PIL import Image, ImageOps
+    image = Image.open(upload)
+    if image.width * image.height > MAX_AVATAR_PIXELS:
+        raise ValidationError(_('The picture is too big. Use one under 15 MB.'))
+    image = ImageOps.exif_transpose(image).convert('RGBA')   # exif_transpose: phone photos are often rotated
+    flat = Image.new('RGB', image.size, 'white')              # transparent parts become white
+    flat.paste(image, mask=image.getchannel('A'))
+    flat.thumbnail((AVATAR_SIZE, AVATAR_SIZE))
+    out = io.BytesIO()
+    flat.save(out, 'JPEG', quality=85, optimize=True)
+    return out.getvalue()
+
+
+class AvatarForm(forms.Form):
+    avatar = forms.ImageField(
+        label=_('Profile picture'),
+        widget=forms.FileInput(attrs={'accept': 'image/png,image/jpeg,image/webp,image/gif'}),
+    )
 
     def clean_avatar(self):
-        avatar = self.cleaned_data.get('avatar')
-        if isinstance(avatar, UploadedFile) and avatar.size > MAX_AVATAR_BYTES:
-            raise ValidationError(_('The picture is too big. Use one under 2 MB.'))
-        return avatar
+        avatar = self.cleaned_data['avatar']
+        if avatar.size > MAX_AVATAR_BYTES:
+            raise ValidationError(_('The picture is too big. Use one under 15 MB.'))
+        return make_avatar(avatar)
 
 
 class AccountForm(forms.ModelForm):

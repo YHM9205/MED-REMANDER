@@ -133,6 +133,11 @@ def years_ago(n):
 
 
 class GameTests(BaseCase):
+    def test_game_has_pause_and_stop(self):
+        page = self.client.get(reverse('game'))
+        self.assertContains(page, 'id="game-pause"')
+        self.assertContains(page, 'id="game-stop"')
+
     def test_everyone_can_open_the_game_from_home(self):
         for logged_in in (False, True):
             if logged_in:
@@ -256,6 +261,13 @@ class ChatbotTests(TestCase):
             self.client.post(reverse('chatbot'), {'message': 'hi'}, HTTP_X_FORWARDED_FOR='2.2.2.2, 10.0.0.1')
             self.assertEqual(fake.call_count, 11)
         cache.clear()
+
+    def test_logged_in_user_gets_no_login_or_signup_buttons(self):
+        from unittest.mock import patch
+        with patch('core.views.ask_gemini', return_value='Go. [[login]] [[signup]] [[settings]]'):
+            self.client.login(username='alice', password='pass12345')
+            data = self.ask('hi').json()
+        self.assertEqual([link['url'] for link in data['links']], [reverse('settings')])
 
     def test_failure_gives_a_friendly_reply(self):
         from unittest.mock import patch
@@ -580,70 +592,69 @@ def png_bytes():
 
 class AvatarTests(BaseCase):
     def setUp(self):
-        import tempfile
-        from django.test import override_settings
         super().setUp()
-        folder = tempfile.TemporaryDirectory()
-        self.addCleanup(folder.cleanup)
-        media = override_settings(MEDIA_ROOT=folder.name)
-        media.enable()
-        self.addCleanup(media.disable)
         self.client.login(username='alice', password='pass12345')
 
     def upload(self, name, data, content_type='image/png'):
         from django.core.files.uploadedfile import SimpleUploadedFile
         return self.client.post(reverse('user-card'), {'avatar': SimpleUploadedFile(name, data, content_type)})
 
-    def test_valid_picture_is_saved_and_shown(self):
+    def test_valid_picture_is_saved_in_the_database_and_shown(self):
         response = self.upload('me.png', png_bytes())
         self.assertRedirects(response, reverse('user-card'))
         self.alice.profile.refresh_from_db()
-        self.assertTrue(self.alice.profile.avatar.name.startswith('avatars/'))
-        self.assertNotIn('me', self.alice.profile.avatar.name.split('/')[-1].split('.')[0])
-        self.assertContains(self.client.get(reverse('home')), self.alice.profile.avatar.url)
+        self.assertTrue(self.alice.profile.has_avatar)
+        self.assertContains(self.client.get(reverse('home')), reverse('avatar'))
+        picture = self.client.get(reverse('avatar'))
+        self.assertEqual(picture.status_code, 200)
+        self.assertEqual(picture['Content-Type'], 'image/jpeg')
+
+    def test_picture_is_not_downloaded_again_when_unchanged(self):
+        self.upload('me.png', png_bytes())
+        first = self.client.get(reverse('avatar'))
+        again = self.client.get(reverse('avatar'), HTTP_IF_NONE_MATCH=first['ETag'])
+        self.assertEqual(again.status_code, 304)
+
+    def test_big_phone_photo_is_shrunk_not_refused(self):
+        import io
+        from PIL import Image
+        buffer = io.BytesIO()
+        Image.new('RGB', (3000, 2000), 'red').save(buffer, 'JPEG')
+        self.assertRedirects(self.upload('photo.jpg', buffer.getvalue(), 'image/jpeg'), reverse('user-card'))
+        self.alice.profile.refresh_from_db()
+        saved = Image.open(io.BytesIO(bytes(self.alice.profile.avatar_data)))
+        self.assertLessEqual(max(saved.size), 400)
 
     def test_a_text_file_named_png_is_rejected(self):
         response = self.upload('fake.png', b'not an image')
         self.assertEqual(response.status_code, 200)
         self.alice.profile.refresh_from_db()
-        self.assertFalse(self.alice.profile.avatar)
+        self.assertFalse(self.alice.profile.has_avatar)
 
-    def test_wrong_extension_is_rejected(self):
-        response = self.upload('run.exe', png_bytes())
-        self.assertEqual(response.status_code, 200)
-        self.alice.profile.refresh_from_db()
-        self.assertFalse(self.alice.profile.avatar)
-
-    def test_big_picture_is_rejected(self):
+    def test_too_big_file_is_rejected(self):
         from unittest.mock import patch
         with patch('core.forms.MAX_AVATAR_BYTES', 10):
             response = self.upload('big.png', png_bytes())
         self.assertEqual(response.status_code, 200)
         self.alice.profile.refresh_from_db()
-        self.assertFalse(self.alice.profile.avatar)
+        self.assertFalse(self.alice.profile.has_avatar)
 
-    def test_new_picture_replaces_and_deletes_the_old_file(self):
-        self.upload('one.png', png_bytes())
-        self.alice.profile.refresh_from_db()
-        old = self.alice.profile.avatar
-        old_name = old.name
-        self.upload('two.png', png_bytes())
-        self.alice.profile.refresh_from_db()
-        self.assertNotEqual(self.alice.profile.avatar.name, old_name)
-        self.assertFalse(old.storage.exists(old_name))
+    def test_user_without_a_picture_gets_404(self):
+        self.assertEqual(self.client.get(reverse('avatar')).status_code, 404)
 
-    def test_remove_deletes_the_picture_and_the_file(self):
+    def test_everyone_only_sees_their_own_picture(self):
         self.upload('me.png', png_bytes())
-        self.alice.profile.refresh_from_db()
-        old = self.alice.profile.avatar
-        old_name = old.name
+        self.client.logout()
+        self.client.login(username='bob', password='pass12345')
+        self.assertEqual(self.client.get(reverse('avatar')).status_code, 404)
+
+    def test_remove_deletes_the_picture(self):
+        self.upload('me.png', png_bytes())
         page = self.client.get(reverse('user-card'))
         self.assertContains(page, 'name="remove"')
-        self.assertNotContains(page, 'avatar-clear')
         self.assertRedirects(self.client.post(reverse('user-card'), {'remove': '1'}), reverse('user-card'))
         self.alice.profile.refresh_from_db()
-        self.assertFalse(self.alice.profile.avatar)
-        self.assertFalse(old.storage.exists(old_name))
+        self.assertFalse(self.alice.profile.has_avatar)
         self.assertNotContains(self.client.get(reverse('user-card')), 'name="remove"')
 
     def test_guest_cannot_upload(self):

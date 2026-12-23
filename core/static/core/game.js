@@ -7,6 +7,8 @@
   const panel = document.getElementById('game-panel');
   const message = document.getElementById('game-message');
   const startButton = document.getElementById('game-start');
+  const stopButton = document.getElementById('game-stop');
+  const pauseButton = document.getElementById('game-pause');
   const show = {
     time: document.getElementById('game-time'),
     score: document.getElementById('game-score'),
@@ -33,7 +35,7 @@
   };
 
   let width, height, zoom, horizon;
-  let pill, items, buildings, keys, state, playing = false, lastFrame = 0;
+  let pill, items, buildings, keys, state, playing = false, paused = false, lastFrame = 0;
 
   // ---------- the 3D street ----------
   function resize() {
@@ -240,6 +242,8 @@
 
   function start() {
     reset();
+    paused = false;
+    stopButton.hidden = true;
     panel.hidden = true;
     playing = true;
     document.body.classList.add('playing');   // hides the round buttons
@@ -249,8 +253,32 @@
     requestAnimationFrame(frame);
   }
 
+  function pause() {
+    if (!playing) return;
+    playing = false;
+    paused = true;
+    keys = {};
+    message.textContent = game.dataset.paused;
+    startButton.textContent = game.dataset.resume;
+    stopButton.hidden = false;
+    panel.hidden = false;
+    startButton.focus({ preventScroll: true });
+  }
+
+  function resume() {
+    paused = false;
+    stopButton.hidden = true;
+    panel.hidden = true;
+    playing = true;
+    lastFrame = performance.now();   // the time spent paused does not count
+    canvas.focus({ preventScroll: true });
+    requestAnimationFrame(frame);
+  }
+
   function finish() {
     playing = false;
+    paused = false;
+    stopButton.hidden = true;
     document.body.classList.remove('playing');
     const isBest = state.score > readBest();
     if (isBest) saveBest(state.score);
@@ -297,7 +325,16 @@
   window.addEventListener('keyup', (event) => { delete keys[event.code]; });
   window.addEventListener('blur', () => { keys = {}; });
   window.addEventListener('resize', () => { resize(); draw(); });
-  startButton.addEventListener('click', start);
+  startButton.addEventListener('click', () => (paused ? resume() : start()));
+  stopButton.addEventListener('click', finish);
+  pauseButton.addEventListener('click', pause);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });   // switching tabs or apps pauses
+  window.addEventListener('keydown', (event) => {
+    if (event.code === 'Escape' || event.code === 'KeyP') {
+      if (playing) pause();
+      else if (paused) resume();
+    }
+  });
 
   reset();
   resize();

@@ -1,4 +1,5 @@
 import calendar
+import hashlib
 from datetime import date
 
 from django.conf import settings
@@ -7,7 +8,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import PasswordChangeView
 from django.db.models import Q
-from django.http import Http404, JsonResponse
+from django.http import Http404, HttpResponse, HttpResponseNotModified, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils import timezone
@@ -400,20 +401,29 @@ def take_dose(request, pk):
 @login_required
 def user_card(request):
     profile, _created = Profile.objects.get_or_create(user=request.user)
-    old_avatar = profile.avatar.name
     if request.method == 'POST' and 'remove' in request.POST:
-        if old_avatar:
-            profile.avatar.storage.delete(old_avatar)
-            profile.avatar = ''
-            profile.save()
+        profile.avatar_data = b''
+        profile.save(update_fields=['avatar_data'])
         return redirect('user-card')
-    form = AvatarForm(request.POST or None, request.FILES or None, instance=profile)
+    form = AvatarForm(request.POST or None, request.FILES or None)
     if request.method == 'POST' and form.is_valid():
-        form.save()
-        if old_avatar and old_avatar != profile.avatar.name:
-            profile.avatar.storage.delete(old_avatar)
+        profile.avatar_data = form.cleaned_data['avatar']
+        profile.save(update_fields=['avatar_data'])
         return redirect('user-card')
     return render(request, 'user_card.html', {'form': form, 'account_form': AccountForm(instance=request.user)})
+
+
+@login_required
+def avatar_image(request):
+    """Your own picture. Nobody else gets one, so there is nothing to look up by number."""
+    data = bytes(Profile.objects.filter(user=request.user).values_list('avatar_data', flat=True).first() or b'')
+    if not data:
+        raise Http404
+    etag = '"' + hashlib.md5(data).hexdigest() + '"'
+    headers = {'ETag': etag, 'Cache-Control': 'private, no-cache'}   # the browser asks again, and gets 304 if unchanged
+    if request.headers.get('If-None-Match') == etag:
+        return HttpResponseNotModified(headers=headers)
+    return HttpResponse(data, content_type='image/jpeg', headers=headers)
 
 
 def client_key(request):
@@ -433,8 +443,9 @@ def chatbot(request):
         return JsonResponse({'reply': _('Please write a message.')})
     if is_rate_limited(client_key(request)):
         return JsonResponse({'reply': _('Too many messages. Please wait a minute.')})
-    reply = ask_gemini(message)
+    logged_in = request.user.is_authenticated
+    reply = ask_gemini(message, logged_in)
     if reply is None:
         return JsonResponse({'reply': _('Sorry, I cannot answer right now. Please try again in a moment.')})
-    reply, links = split_links(reply)
+    reply, links = split_links(reply, logged_in)
     return JsonResponse({'reply': clean_reply(reply), 'links': links})

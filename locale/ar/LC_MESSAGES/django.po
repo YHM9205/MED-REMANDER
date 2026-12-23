@@ -850,8 +850,8 @@ msgstr "التطبيق"
 msgid "Your medicine from before."
 msgstr "الأدوية التي مرّ وقتها أو أخذتها."
 
-msgid "The picture is too big. Use one under 2 MB."
-msgstr "الصورة كبيرة. اختر صورة أقل من 2 ميغابايت."
+msgid "The picture is too big. Use one under 15 MB."
+msgstr "الصورة كبيرة. اختر صورة أقل من 15 ميغابايت."
 
 msgid "This link does not work"
 msgstr "هذا الرابط لا يعمل"
@@ -933,3 +933,18 @@ msgstr "مرحبًا، أنا {name}. أخبرني إذا احتجت إلى أي
 
 msgid "Chatbot name"
 msgstr "اسم المساعد"
+
+msgid "The picture is too big. Use one under 2 MB."
+msgstr "الصورة كبيرة. اختر صورة أقل من 2 ميغابايت."
+
+msgid "Pause"
+msgstr "إيقاف مؤقت"
+
+msgid "Paused"
+msgstr "متوقفة"
+
+msgid "Continue"
+msgstr "كمّل"
+
+msgid "Stop"
+msgstr "إنهاء"

@@ -1,1 +1,1 @@
-{% if user.profile.avatar %}<img class="{{ cls }} avatar-img" src="{{ user.profile.avatar.url }}" alt="">{% else %}<span class="{{ cls }}">{{ user.username|slice:":1"|upper }}</span>{% endif %}
+{% if user.profile.has_avatar %}<img class="{{ cls }} avatar-img" src="{% url 'avatar' %}" alt="">{% else %}<span class="{{ cls }}">{{ user.username|slice:":1"|upper }}</span>{% endif %}

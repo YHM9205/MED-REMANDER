@@ -53,6 +53,8 @@ SYSTEM_INSTRUCTION = (
     '[[history]] [[me]] [[settings]] [[password]] [[export]] [[delete-account]] [[game]]. '
     'Use only these keys. '
     'If the guide does not cover it, say you are not sure; never invent a page or button. '
+    'The message starts with a note saying whether the user is logged in. Never tell a '
+    'logged-in user to log in or sign up; a user who is not logged in has no name or menu yet. '
     'Write plain text only: no Markdown, no links and no web addresses such as /settings/. '
     'Be friendly and a little funny, but never rude or sarcastic. If the user asks '
     'for a joke, tell a short, clean joke about medicine or doctors. '
@@ -103,13 +105,16 @@ PAGES = {
 }
 
 
-def split_links(text):
+GUEST_ONLY = {'signup', 'login', 'forgot'}   # pointless for someone who is already logged in
+
+
+def split_links(text, logged_in=False):
     """Take the [[key]] marks out of the reply; return the clean text and the buttons."""
     keys = re.findall(r'\[\[([a-z-]+)\]\]', text)
     text = re.sub(r'\s*\[\[[a-z-]+\]\]', '', text)
     links = []
     for key in dict.fromkeys(keys):   # no repeats, in order
-        if key in PAGES and len(links) < 2:
+        if key in PAGES and len(links) < 2 and not (logged_in and key in GUEST_ONLY):
             name, label = PAGES[key]
             links.append({'url': reverse(name), 'label': str(_(label))})
     return text, links
@@ -122,11 +127,11 @@ def clean_reply(text):
     return re.sub(r' {2,}', ' ', text).strip()
 
 
-def ask_model(model, message, api_key):
+def ask_model(model, message, api_key, logged_in=False):
     try:
         interaction = get_client(api_key).interactions.create(
             model=model,
-            input=message[:MAX_MESSAGE_LENGTH],
+            input=('(The user is logged in.) ' if logged_in else '(The user is not logged in.) ') + message[:MAX_MESSAGE_LENGTH],
             system_instruction=SYSTEM_INSTRUCTION,
             store=False,
             generation_config={'thinking_level': 'low', 'max_output_tokens': 400},
@@ -137,19 +142,19 @@ def ask_model(model, message, api_key):
         return None
 
 
-def ask_gemini(message):
+def ask_gemini(message, logged_in=False):
     api_key = os.environ.get('GEMINI_API_KEY')
     if not api_key:
         logger.warning('GEMINI_API_KEY is not set.')
         return None
-    first = pool.submit(ask_model, MODELS[0], message, api_key)
+    first = pool.submit(ask_model, MODELS[0], message, api_key, logged_in)
     try:
         reply = first.result(timeout=SLOW_AFTER_SECONDS)
         if reply:
             return reply
     except TimeoutError:
         pass
-    second = pool.submit(ask_model, MODELS[1], message, api_key)
+    second = pool.submit(ask_model, MODELS[1], message, api_key, logged_in)
     try:
         for answer in as_completed([first, second], timeout=12):
             if answer.result():

@@ -55,6 +55,7 @@ urlpatterns = [
         name='calendar-month',
     ),
     path('card/', views.user_card, name='user-card'),
+    path('card/picture/', views.avatar_image, name='avatar'),
     path('profile/', views.ProfileUpdate.as_view(), name='profile'),
     path('settings/', views.settings_page, name='settings'),
     path('settings/account/', views.AccountUpdate.as_view(), name='account'),

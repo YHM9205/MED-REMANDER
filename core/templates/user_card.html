@@ -17,7 +17,7 @@
     {{ form.as_p }}
     <button type="submit">{% trans "Save picture" %}</button>
   </form>
-  {% if user.profile.avatar %}
+  {% if user.profile.has_avatar %}
     <form method="post">
       {% csrf_token %}
       <button type="submit" name="remove" value="1" class="danger-button">{% trans "Remove picture" %}</button>

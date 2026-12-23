@@ -3,21 +3,23 @@
 
 {% block content %}
   <h1><span aria-hidden="true">🎮</span> {% trans "Pill Flight" %}</h1>
-  <div class="game" id="game" data-over="{% trans "Your score:" %}" data-best="{% trans "New best score!" %}" data-again="{% trans "Play again" %}">
+  <div class="game" id="game" data-over="{% trans "Your score:" %}" data-best="{% trans "New best score!" %}" data-again="{% trans "Play again" %}" data-paused="{% trans "Paused" %}" data-resume="{% trans "Continue" %}" data-play="{% trans "Play" %}">
     <canvas id="game-canvas" tabindex="0" aria-label="{% trans "Pill Flight" %}"></canvas>
     <div class="game-numbers">
       <span>⏱️ <b id="game-time"></b></span>
       <span>⭐ <b id="game-score"></b></span>
       <span id="game-lives"></span>
+      <button type="button" id="game-pause" aria-label="{% trans "Pause" %}">⏸</button>
     </div>
     <div class="game-panel" id="game-panel">
       <strong id="game-message" role="status">{% trans "Fly the pill!" %}</strong>
       <p>{% trans "Catch" %} 💧 ❤️ &nbsp; {% trans "Avoid" %} 🦠 🦹</p>
       <p>{% trans "Move your finger, the mouse or the arrow keys." %}</p>
       <button type="button" id="game-start" class="ok-button">{% trans "Play" %}</button>
+      <button type="button" id="game-stop" class="danger-button" hidden>{% trans "Stop" %}</button>
       <p>🏆 <span id="game-best"></span></p>
     </div>
   </div>
   <p class="muted">{% trans "Just for fun. It has nothing to do with your real medicine." %}</p>
-  <script src="{% static 'core/game.js' %}?v=2"></script>
+  <script src="{% static 'core/game.js' %}?v=3"></script>
 {% endblock %}

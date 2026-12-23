@@ -9,7 +9,7 @@ MedReminder is a Django web app for keeping track of your medicines. Each user h
 **Account**
 - Sign up with a username, email, password and birth date. Log in, log out, and reset a forgotten password by email.
 - A profile page (click your name at the top right) with your picture, name, email, age, dose history, settings, language and log out.
-- Profile picture upload (PNG, JPG, WebP or GIF, up to 2 MB).
+- Profile picture upload (PNG, JPG, WebP or GIF, up to 15 MB). Big photos are shrunk to 400 px and saved in the database, so they work on the live site too.
 - Settings: change your username, email or password, download your data, or delete your account.
 
 **Medicines and doses**
@@ -81,7 +81,7 @@ Marking a dose as taken lowers the stock by `dose_amount`, once. If the medicine
 | `DoseLog` | One scheduled dose of a medicine, marked taken or not |
 | `Doctor` | A doctor owned by a user, with specialty and contact info (full CRUD) |
 | `Appointment` | A medical visit, general appointment or reminder owned by a user; a medical one can be linked to a `Doctor` (full CRUD) |
-| `Profile` | One-to-one with `User`; stores the birth date (used for the larger interface for ages 60 and over) and the profile picture |
+| `Profile` | One-to-one with `User`; stores the birth date (used for the larger interface for ages 60 and over) and the profile picture (a small JPEG) |
 
 Relationships: one `User` has one `Profile`, many `Medicine`, many `Doctor` and many `Appointment`. One `Medicine` has many `DoseLog`. One `Doctor` has many `Appointment`. A doctor with no owner is shared by every user.
 
@@ -187,7 +187,7 @@ The steps below use Render. Any host that runs Python and PostgreSQL works the s
    python manage.py createsuperuser
    ```
 
-Profile pictures are stored in `media/` and are only shown when `DEBUG=True`. On the live site, use a file storage service if you need them.
+Profile pictures are saved in the database (shrunk to a small JPEG), so they survive restarts and deploys on the free host.
 
 On Render's free plan, the site sleeps after 15 minutes without visitors and takes about a minute to wake up, and a free database expires after 30 days.
 
@@ -196,7 +196,7 @@ On Render's free plan, the site sleeps after 15 minutes without visitors and tak
 - Secrets live in `.env`, which is git-ignored.
 - Views filter by `owner=request.user`, so another user's object returns 404.
 - "I took it" and the chatbot only accept POST requests and are protected by CSRF.
-- Uploaded pictures are checked for type and size, stored under a random name, and the old one is deleted when you replace it.
+- Uploaded pictures are checked to be real images, re-encoded as small JPEGs (this also removes anything hidden inside the file), and only their owner can see them.
 - Forms check dose amounts against the stock and reject extreme numbers and dates.
 - `DEBUG` is off unless `DEBUG=True` is set in `.env`.
 - With `SECURE_HTTPS=True`, the site redirects to HTTPS and uses secure session and CSRF cookies.
