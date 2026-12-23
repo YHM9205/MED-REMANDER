@@ -2,6 +2,8 @@
 
 # MedReminder
 
+**Live site:** https://medreminder-ljem.onrender.com (the first visit can take about a minute while the free server wakes up)
+
 MedReminder is a Django web app for keeping track of your medicines. Each user has a private list of medicines, sees today's doses and marks them as taken, and keeps their doctors and appointments in one place. A chatbot answers questions about using the app.
 
 ## Features
