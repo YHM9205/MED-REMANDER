@@ -36,19 +36,18 @@ class ProfileForm(forms.ModelForm):
         }
 
 
-MAX_AVATAR_BYTES = 15 * 1024 * 1024   # phone photos are big, so we shrink them instead of refusing
+MAX_AVATAR_BYTES = 15 * 1024 * 1024
 MAX_AVATAR_PIXELS = 60_000_000
 AVATAR_SIZE = 400
 
 
 def make_avatar(upload):
-    """Turn any picture into a small square-ish JPEG (max 400 px) as bytes."""
-    from PIL import Image, ImageOps
+    from PIL import Image, ImageOps  # type: ignore
     image = Image.open(upload)
     if image.width * image.height > MAX_AVATAR_PIXELS:
         raise ValidationError(_('The picture is too big. Use one under 15 MB.'))
-    image = ImageOps.exif_transpose(image).convert('RGBA')   # exif_transpose: phone photos are often rotated
-    flat = Image.new('RGB', image.size, 'white')              # transparent parts become white
+    image = ImageOps.exif_transpose(image).convert('RGBA')
+    flat = Image.new('RGB', image.size, 'white')
     flat.paste(image, mask=image.getchannel('A'))
     flat.thumbnail((AVATAR_SIZE, AVATAR_SIZE))
     out = io.BytesIO()
@@ -154,8 +153,8 @@ class MedicineForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['unit'].choices = [(code, Medicine.UNIT_LABELS[code]) for code, _label in Medicine.UNITS]
-        self.fields['schedule_mode'].choices = [(code, Medicine.MODE_LABELS[code]) for code, _label in Medicine.MODES]
+        self.fields['unit'].choices = [(code, Medicine.UNIT_LABELS[code]) for code, _label in Medicine.UNITS]  # type: ignore
+        self.fields['schedule_mode'].choices = [(code, Medicine.MODE_LABELS[code]) for code, _label in Medicine.MODES]  # type: ignore
 
     def clean(self):
         cleaned = super().clean()

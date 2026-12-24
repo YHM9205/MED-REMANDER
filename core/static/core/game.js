@@ -1,6 +1,5 @@
-// Pill Flight: a small game drawn on a <canvas>, with no libraries.
-// Everything has a place in a 3D street (x: left/right, y: height, z: distance).
-// project() turns that place into a point on the screen.
+
+
 (function () {
   const game = document.getElementById('game');
   const canvas = document.getElementById('game-canvas');
@@ -18,12 +17,12 @@
   const ctx = canvas.getContext('2d');
 
   const ROUND_SECONDS = 60;
-  const FAR = 170;       // how far we can see
-  const PILL_Z = 10;     // the pill stays at this distance
+  const FAR = 170;
+  const PILL_Z = 10;
   const CAMERA_Y = 5;
-  const CATCH_SIZE = 2.4;   // good things are easy to catch
-  const HIT_SIZE = 1.1;     // bad things must really touch the pill
-  const MOVES = {           // event.code works with an Arabic keyboard too
+  const CATCH_SIZE = 2.4;
+  const HIT_SIZE = 1.1;
+  const MOVES = {
     ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0],
     ArrowUp: [0, 1], KeyW: [0, 1], ArrowDown: [0, -1], KeyS: [0, -1],
   };
@@ -37,7 +36,6 @@
   let width, height, zoom, horizon;
   let pill, items, buildings, keys, state, playing = false, paused = false, lastFrame = 0;
 
-  // ---------- the 3D street ----------
   function resize() {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     width = canvas.clientWidth;
@@ -71,8 +69,8 @@
     const near = Math.max(b.z, 2), far = b.z + 13;
     if (far <= near) return;
     const inner = b.side * 9, outer = b.side * 20;
-    const light = 20 + 32 * Math.min(b.z / FAR, 1);   // far buildings fade into the sky
-    // the wall that faces us, then the wall along the street
+    const light = 20 + 32 * Math.min(b.z / FAR, 1);
+
     shape([project(inner, 0, near), project(inner, b.height, near), project(outer, b.height, near), project(outer, 0, near)],
       `hsl(${b.hue} 35% ${light + 5}%)`);
     shape([project(inner, 0, near), project(inner, b.height, near), project(inner, b.height, far), project(inner, 0, far)],
@@ -120,12 +118,12 @@
     ctx.beginPath();
     ctx.ellipse(shadow.x, shadow.y, size * 0.9, size * 0.2, 0, 0, Math.PI * 2);
     ctx.fill();
-    if (state.safe > 0 && Math.floor(state.safe * 10) % 2) return;   // blink after a hit
+    if (state.safe > 0 && Math.floor(state.safe * 10) % 2) return;
 
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate(-0.5 + (pill.toX - pill.x) * 0.12);
-    ctx.fillStyle = '#ffb347';   // the flame
+    ctx.fillStyle = '#ffb347';
     ctx.beginPath();
     ctx.moveTo(-size, -size * 0.3);
     ctx.lineTo(-size * random(1.6, 2.3), 0);
@@ -152,7 +150,6 @@
     items.filter((i) => i.z < PILL_Z).forEach(drawItem);
   }
 
-  // ---------- the rules ----------
   function reset() {
     pill = { x: 0, y: 4, toX: 0, toY: 4 };
     items = [];
@@ -167,7 +164,7 @@
   }
 
   function update(seconds) {
-    const speed = 30 + (ROUND_SECONDS - state.time) * 0.45;   // faster and faster
+    const speed = 30 + (ROUND_SECONDS - state.time) * 0.45;
     state.time -= seconds;
     state.distance += speed * seconds;
     state.safe -= seconds;
@@ -215,7 +212,6 @@
     if (state.time <= 0 || state.lives <= 0) finish();
   }
 
-  // Returns true when the item is used up.
   function touch(kind) {
     if (kind.lives < 0) {
       if (state.safe > 0) return false;
@@ -232,7 +228,6 @@
     show.lives.textContent = '❤️'.repeat(Math.max(state.lives, 0));
   }
 
-  // The best score stays on this device only.
   function readBest() {
     try { return Number(localStorage.getItem('pill-best')) || 0; } catch (e) { return 0; }
   }
@@ -246,7 +241,7 @@
     stopButton.hidden = true;
     panel.hidden = true;
     playing = true;
-    document.body.classList.add('playing');   // hides the round buttons
+    document.body.classList.add('playing');
     game.scrollIntoView({ block: 'center' });
     lastFrame = performance.now();
     canvas.focus({ preventScroll: true });
@@ -270,7 +265,7 @@
     stopButton.hidden = true;
     panel.hidden = true;
     playing = true;
-    lastFrame = performance.now();   // the time spent paused does not count
+    lastFrame = performance.now();
     canvas.focus({ preventScroll: true });
     requestAnimationFrame(frame);
   }
@@ -291,7 +286,7 @@
 
   function frame(now) {
     if (!playing) return;
-    const seconds = Math.min((now - lastFrame) / 1000, 0.05);   // also pauses when the page is hidden
+    const seconds = Math.min((now - lastFrame) / 1000, 0.05);
     lastFrame = now;
     update(seconds);
     draw();
@@ -299,19 +294,18 @@
     if (playing) requestAnimationFrame(frame);
   }
 
-  // ---------- controls: arrows, mouse or finger ----------
-  let finger = null;   // where the finger was a moment ago
+  let finger = null;
   canvas.addEventListener('pointerdown', (event) => { finger = event; });
   canvas.addEventListener('pointermove', (event) => {
     if (!playing) return;
     const scale = zoom / PILL_Z;
-    if (event.pointerType === 'touch') {   // swipe anywhere: the pill moves the same way, a little faster
+    if (event.pointerType === 'touch') {
       if (finger) {
         pill.toX += (event.clientX - finger.clientX) / scale * 1.5;
         pill.toY -= (event.clientY - finger.clientY) / scale * 1.5;
       }
       finger = event;
-    } else {                               // the pill goes where the mouse is
+    } else {
       const box = canvas.getBoundingClientRect();
       pill.toX = (event.clientX - box.left - width / 2) / scale;
       pill.toY = CAMERA_Y - (event.clientY - box.top - horizon) / scale;
@@ -328,7 +322,7 @@
   startButton.addEventListener('click', () => (paused ? resume() : start()));
   stopButton.addEventListener('click', finish);
   pauseButton.addEventListener('click', pause);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });   // switching tabs or apps pauses
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
   window.addEventListener('keydown', (event) => {
     if (event.code === 'Escape' || event.code === 'KeyP') {
       if (playing) pause();

@@ -1,3 +1,4 @@
+# type: ignore
 import calendar
 
 from django.conf import settings
@@ -122,14 +123,12 @@ class Appointment(models.Model):
 
 
 def avatar_path(instance, filename):
-    """Not used any more (pictures live in the database). Old migrations still name it."""
     return filename
 
 
 class Profile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='profile')
     birth_date = models.DateField(null=True, blank=True)
-    # The picture is a small JPEG kept in the database: the free host erases uploaded files
     avatar_data = models.BinaryField(blank=True, default=b'', editable=False)
 
     @property

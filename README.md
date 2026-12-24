@@ -136,7 +136,6 @@ Then:
 
 ```bash
 python manage.py migrate
-python manage.py createsuperuser   # optional, for /admin/
 python manage.py runserver
 ```
 
@@ -181,11 +180,21 @@ The steps below use Render. Any host that runs Python and PostgreSQL works the s
    | `SECURE_HTTPS` | `True` |
    | `GEMINI_API_KEY` | Your Gemini key (optional, only for the chatbot) |
 
-7. Optional: create the admin account. Render's free plan has no shell, so run this on your computer with `DATABASE_URL` in `.env` set to the database's external URL, then remove it:
+7. Optional: create the admin account. Render's free plan has no shell, so let the build do it. Add these three variables to the Web Service:
+
+   | Variable | Value |
+   | --- | --- |
+   | `DJANGO_SUPERUSER_USERNAME` | A name nobody has signed up with yet (not `admin`) |
+   | `DJANGO_SUPERUSER_EMAIL` | Your email |
+   | `DJANGO_SUPERUSER_PASSWORD` | A long, hard password |
+
+   Then change the build command to:
 
    ```bash
-   python manage.py createsuperuser
+   pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate && (python manage.py createsuperuser --noinput || true)
    ```
+
+   After the deploy, log in at `/admin/`. If the username is already taken, the build prints "That username is already taken" and carries on, so pick a new name. Once you can log in, delete `DJANGO_SUPERUSER_PASSWORD` from Render.
 
 Profile pictures are saved in the database (shrunk to a small JPEG), so they survive restarts and deploys on the free host.
 

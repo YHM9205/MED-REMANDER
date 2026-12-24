@@ -10,9 +10,7 @@ from django.utils.translation import gettext as _
 
 logger = logging.getLogger(__name__)
 
-# Ask the first model; if it is slow, ask the second too and use whichever answers first.
 MODELS = [os.environ.get('GEMINI_MODEL', 'gemini-3.1-flash-lite'), 'gemini-3.5-flash-lite']
-# One try per model, 8 seconds at most, so the user never waits on a stuck request.
 HTTP_OPTIONS = {'timeout': 8000, 'retry_options': {'attempts': 1}}
 SLOW_AFTER_SECONDS = 2
 MAX_MESSAGE_LENGTH = 400
@@ -84,7 +82,6 @@ def get_client(api_key):
     return genai.Client(api_key=api_key, http_options=HTTP_OPTIONS)
 
 
-# The keys the bot may use, and the page each one opens.
 PAGES = {
     'signup': ('signup', 'Sign up'),
     'login': ('login', 'Log in'),
@@ -105,15 +102,14 @@ PAGES = {
 }
 
 
-GUEST_ONLY = {'signup', 'login', 'forgot'}   # pointless for someone who is already logged in
+GUEST_ONLY = {'signup', 'login', 'forgot'}
 
 
 def split_links(text, logged_in=False):
-    """Take the [[key]] marks out of the reply; return the clean text and the buttons."""
     keys = re.findall(r'\[\[([a-z-]+)\]\]', text)
     text = re.sub(r'\s*\[\[[a-z-]+\]\]', '', text)
     links = []
-    for key in dict.fromkeys(keys):   # no repeats, in order
+    for key in dict.fromkeys(keys):
         if key in PAGES and len(links) < 2 and not (logged_in and key in GUEST_ONLY):
             name, label = PAGES[key]
             links.append({'url': reverse(name), 'label': str(_(label))})
@@ -121,7 +117,6 @@ def split_links(text, logged_in=False):
 
 
 def clean_reply(text):
-    """Remove what people should not see: Markdown marks and page addresses like /settings/."""
     text = re.sub(r'[`*]+', '', text)
     text = re.sub(r'\(?(?<![\w/])/[a-z-]+/(?![\w/])\)?', '', text)
     return re.sub(r' {2,}', ' ', text).strip()

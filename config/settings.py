@@ -9,7 +9,7 @@ LOGOUT_REDIRECT_URL = 'home'
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / '.env', override=True)  # override: a reload picks up changes in .env
+load_dotenv(BASE_DIR / '.env', override=True)
 
 
 SECRET_KEY = os.environ['SECRET_KEY']

@@ -1,4 +1,4 @@
-/* 1. Colors: light, then dark */
+
 :root {
   color-scheme: light;
   --bg: #f7f7f7; --nav-bg: #f7f7f7; --surface: #fff; --surface-2: #f6f8fa; --hover: #e3e8ec;
@@ -22,14 +22,13 @@ html[data-theme="dark"] {
   --ok-bg: #183a29; --ok-text: #7fd1a2; --warn-bg: #3d2a14; --warn-text: #f2b27a; --warning-text: #f0b361;
 }
 
-/* 2. Page */
 * { box-sizing: border-box; }
-html.big-ui { font-size: 125%; }  /* age 60 and over */
+html.big-ui { font-size: 125%; }
 body {
   margin: 0; color: var(--text); background: var(--bg); line-height: 1.6;
   font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Roboto, sans-serif;
 }
-.container { max-width: 50rem; margin: 0 auto; padding: 1.25rem 1rem 6.5rem; }  /* bottom: room for the round buttons */
+.container { max-width: 50rem; margin: 0 auto; padding: 1.25rem 1rem 6.5rem; }
 h1 { margin: 0 0 1rem; color: var(--blue-dark); font-size: 1.75rem; }
 p { margin: 0 0 .75rem; }
 a { color: var(--link); }
@@ -37,7 +36,6 @@ a { color: var(--link); }
 .muted-warning { color: var(--warning-text); }
 .done-mark { color: var(--ok-text); font-weight: 700; }
 
-/* 3. Buttons */
 button, .button {
   display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
   min-height: 2.9rem; padding: .6rem 1.2rem; border: 0; border-radius: .75rem;
@@ -52,7 +50,6 @@ button:hover, a.button:hover { background: var(--button-hover); }
 a.quiet-button { background: var(--surface-2); color: var(--blue-dark); border: 1px solid var(--input-border); }
 a.quiet-button:hover { background: var(--hover); }
 
-/* 4. Forms */
 main form { margin: 0 0 1.5rem; }
 form p label { display: block; margin-bottom: .2rem; font-size: 1.1rem; font-weight: 600; }
 form input[type], form select, form textarea {
@@ -61,12 +58,11 @@ form input[type], form select, form textarea {
   background: var(--surface); color: var(--text); font-size: 1rem;
 }
 form input[type=file] { min-height: 0; border-radius: .375rem; }
-.helptext { display: block; color: var(--muted); font-size: .85rem; }  /* Django adds these two */
+.helptext { display: block; color: var(--muted); font-size: .85rem; }
 .errorlist { margin: 0 0 .25rem; padding-inline-start: 1rem; color: var(--red); }
 .search-form { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0 0 1rem; }
 .search-form input[type=search] { flex: 1 1 12rem; max-width: 22rem; border-radius: .375rem; }
 
-/* 5. Top bar: links in a line, or a side menu on phones */
 .navbar { position: sticky; top: 0; z-index: 20; background: var(--nav-bg); border-bottom: 3px solid var(--blue-dark); }
 .navbar-inner { display: flex; align-items: center; gap: 1rem; max-width: 64rem; margin: 0 auto; padding: .5rem 1rem; }
 .brand { display: flex; align-items: center; gap: .6rem; color: var(--blue-dark); font-size: 1.15rem; font-weight: 700; text-decoration: none; }
@@ -82,7 +78,7 @@ form input[type=file] { min-height: 0; border-radius: .375rem; }
 }
 .nav-links a:hover, .nav-links button:hover { background: var(--hover); color: var(--blue-dark); }
 .nav-links a.active, .nav-links a.active:hover { background: transparent; color: #fff; }
-.nav-pill {  /* the blue shape behind the open page's link */
+.nav-pill {
   position: absolute; top: 0; left: 0; z-index: 0; width: 0; height: 100%;
   border-radius: 999px; background: var(--blue); pointer-events: none;
   transition: transform .25s ease, width .25s ease;
@@ -121,7 +117,6 @@ form input[type=file] { min-height: 0; border-radius: .375rem; }
 }
 @media (prefers-reduced-motion: reduce) { .nav-links, .nav-pill { transition: none; } }
 
-/* 6. Cards, rows and tiles */
 .card {
   margin: 0 0 1rem; padding: 1.2rem; border-radius: 1rem;
   background: var(--surface); border: 1px solid var(--border); border-inline-start: 4px solid var(--blue);
@@ -151,7 +146,6 @@ form input[type=file] { min-height: 0; border-radius: .375rem; }
 .tile small { display: block; color: var(--muted); font-size: 1rem; }
 .tile-danger strong { color: var(--red); }
 
-/* 7. Tables */
 .table-wrap { overflow-x: auto; margin: 1rem 0; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface); }
 .data-table { width: 100%; border-collapse: collapse; }
 .data-table th, .data-table td { padding: .65rem .9rem; border-bottom: 1px solid var(--border-soft); text-align: start; vertical-align: top; }
@@ -160,7 +154,6 @@ form input[type=file] { min-height: 0; border-radius: .375rem; }
 .data-table tbody tr:hover { background: var(--hover); }
 .detail-table th { width: 40%; color: var(--muted); font-weight: 600; }
 
-/* 8. Medicines */
 .medicine-page-header {
   display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem;
   margin: 0 0 1.5rem; padding: 1.5rem; border: 1px solid var(--border-soft); border-radius: 1rem;
@@ -208,7 +201,6 @@ form input[type=file] { min-height: 0; border-radius: .375rem; }
   border-radius: 50%; background: var(--tint); color: var(--blue); font-size: 1.8rem;
 }
 
-/* 9. Calendar and appointments */
 .calendar-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
 .calendar-header h1 { margin: 0; }
 .calendar-month-navigation {
@@ -250,7 +242,6 @@ form input[type=file] { min-height: 0; border-radius: .375rem; }
   .calendar-event { padding: .2rem; font-size: .62rem; }
 }
 
-/* 10. My card */
 .user-card {
   display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; padding: 1rem;
   background: var(--surface); border: 1px solid var(--border); border-radius: 1rem;
@@ -275,7 +266,6 @@ form input[type=file] { min-height: 0; border-radius: .375rem; }
 .action-list details button { width: auto; background: var(--button); color: #fff; border-color: transparent; }
 .action-list details button:hover { background: var(--button-hover); border-color: transparent; }
 
-/* 11. Round buttons: night mode and chatbot */
 .night-mode { position: fixed; bottom: 1rem; inset-inline-start: 1rem; z-index: 50; }
 .chatbot {
   position: fixed; bottom: 1rem; inset-inline-end: 1rem; z-index: 50;
@@ -291,14 +281,13 @@ form input[type=file] { min-height: 0; border-radius: .375rem; }
 #chatbot-messages .chat-link { display: block; margin-top: .4rem; padding: .35rem .6rem; border-radius: 8px; background: #1f6089; color: #fff; text-align: center; text-decoration: none; font-weight: 600; }
 #chatbot-messages .user { align-self: flex-end; background: #1f6089; color: #fff; }
 #chatbot-messages .bot { align-self: flex-start; background: var(--surface-2); }
-@media (max-width: 700px) { body:has(#chatbot-box:not([hidden])) .night-mode { display: none; } }  /* it would cover the message box */
+@media (max-width: 700px) { body:has(#chatbot-box:not([hidden])) .night-mode { display: none; } }
 .chatbot-name { display: flex; align-items: center; gap: .5rem; padding: .5rem; border-bottom: 1px solid var(--border); font-size: .9rem; }
 .chatbot-name label { margin: 0; white-space: nowrap; }
 .chatbot-name input { flex: 1; min-width: 0; margin: 0; }
 #chatbot-form { display: flex; gap: .4rem; margin: 0; padding: .5rem; border-top: 1px solid var(--border); }
 #chatbot-form input { flex: 1; min-width: 0; }
 
-/* 12. Game */
 .game { position: relative; overflow: hidden; height: min(72vh, 36rem); margin-bottom: .75rem; border-radius: 1rem; background: #1b3a66; color: #fff; }
 #game-canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; }
 .game-numbers {

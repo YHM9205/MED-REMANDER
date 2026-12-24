@@ -1,3 +1,4 @@
+# type: ignore
 import calendar
 import hashlib
 from datetime import date
@@ -75,7 +76,6 @@ class SignUp(CreateView):
     template_name = 'registration/signup.html'
     success_url = reverse_lazy('login')
 
-#make the calender view as a system for the appointments and the user can see the appointments in a calender view and can add, edit and delete appointments
 
 @login_required
 def calendar_view(request, year=None, month=None):
@@ -415,12 +415,11 @@ def user_card(request):
 
 @login_required
 def avatar_image(request):
-    """Your own picture. Nobody else gets one, so there is nothing to look up by number."""
     data = bytes(Profile.objects.filter(user=request.user).values_list('avatar_data', flat=True).first() or b'')
     if not data:
         raise Http404
     etag = '"' + hashlib.md5(data).hexdigest() + '"'
-    headers = {'ETag': etag, 'Cache-Control': 'private, no-cache'}   # the browser asks again, and gets 304 if unchanged
+    headers = {'ETag': etag, 'Cache-Control': 'private, no-cache'}
     if request.headers.get('If-None-Match') == etag:
         return HttpResponseNotModified(headers=headers)
     return HttpResponse(data, content_type='image/jpeg', headers=headers)
@@ -431,7 +430,6 @@ def client_key(request):
         return f'user-{request.user.pk}'
     address = request.META.get('REMOTE_ADDR', 'unknown')
     if settings.SECURE_PROXY_SSL_HEADER:
-        # On Render every request comes through its proxy, which puts the visitor's address first here
         address = request.META.get('HTTP_X_FORWARDED_FOR', address).split(',')[0].strip()
     return f'ip-{address}'
 

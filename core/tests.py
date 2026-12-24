@@ -69,7 +69,7 @@ class TakeDoseTests(BaseCase):
         self.client.login(username='alice', password='pass12345')
         url = reverse('dose-take', args=[self.dose.pk])
         self.client.post(url)
-        self.client.post(url)  # double click
+        self.client.post(url)
         self.dose.refresh_from_db()
         self.med.refresh_from_db()
         self.assertTrue(self.dose.taken)
@@ -667,7 +667,6 @@ class AvatarTests(BaseCase):
         response = self.client.get(reverse('home'))
         self.assertContains(response, 'class="user-card"')
         self.assertContains(response, 'alice@example.com')
-
 
 
 class AppointmentKindTests(BaseCase):
