@@ -877,7 +877,9 @@ msgstr "من يحدد أوقات الجرعات"
 msgid "You can change this later."
 msgstr "يمكنك تغييره لاحقاً."
 
-msgid "Your medicines, doctors and appointments will all be deleted. They cannot come back."
+msgid ""
+"Your medicines, doctors and appointments will all be deleted. They cannot "
+"come back."
 msgstr "ستُحذف أدويتك وأطباؤك ومواعيدك كلها، ولن ترجع."
 
 msgid "doses left today"
@@ -948,3 +950,10 @@ msgstr "كمّل"
 
 msgid "Stop"
 msgstr "إنهاء"
+
+#, python-format
+msgid "%(doses_left)s of %(total)s left"
+msgstr "باقي %(doses_left)s من %(total)s"
+
+msgid "All done for today"
+msgstr "خلصت أدوية اليوم"

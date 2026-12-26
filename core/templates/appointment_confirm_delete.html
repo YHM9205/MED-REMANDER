@@ -2,7 +2,7 @@
 {% load i18n %}
 
 {% block content %}
-  <h1><span aria-hidden="true">🗑️</span> {% trans "Delete appointment" %}</h1>
+  <h1>{% trans "Delete appointment" %}</h1>
   <p>{% blocktrans with doctor=object.title %}Delete the appointment with {{ doctor }}? You can always add it again.{% endblocktrans %}</p>
   <form method="post">
     {% csrf_token %}

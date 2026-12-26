@@ -1,0 +1,1 @@
+<span class="stock{% if days < 3 %} stock-low{% endif %}" aria-hidden="true">{% for i in "1234567" %}<i{% if forloop.counter <= days %} class="full"{% endif %}></i>{% endfor %}</span>

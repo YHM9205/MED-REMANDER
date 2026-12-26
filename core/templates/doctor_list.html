@@ -2,25 +2,27 @@
 {% load i18n %}
 {% block content %}
   <header class="page-head">
-    <h1><span aria-hidden="true">🩺</span> {% trans "My doctors" %}</h1>
-    <a class="button" href="{% url 'doctor-create' %}">+ {% trans "Add doctor" %}</a>
+    <h1>{% trans "My doctors" %}</h1>
+    <a class="button" href="{% url 'doctor-create' %}">{% include 'partials/icon.html' with n='plus' %} {% trans "Add doctor" %}</a>
   </header>
   {% if object_list or q %}{% include 'partials/search.html' %}{% endif %}
+  <div class="list doctors">
   {% for d in object_list %}
-    <div class="card row">
+    <div class="row">
       <div class="row-main">
-        <strong>{{ d.name }}</strong>
-        {% if d.specialty %}<span class="muted">{{ d.specialty }}</span>{% endif %}
-        {% if d.contact_info %}<span class="muted"><span aria-hidden="true">📞</span> {{ d.contact_info }}</span>{% endif %}
+        <strong><bdi>{{ d.name }}</bdi></strong>
+        {% if d.specialty %}<span class="muted"><bdi>{{ d.specialty }}</bdi></span>{% endif %}
+        {% if d.contact_info %}<span class="muted">{% include 'partials/icon.html' with n='phone' %} <bdi dir="ltr">{{ d.contact_info }}</bdi></span>{% endif %}
       </div>
       {% if d.owner_id %}
         <div class="row-buttons">
-          <a class="button quiet-button" href="{% url 'doctor-update' d.pk %}"><span aria-hidden="true">✏️</span> {% trans "Edit" %}</a>
-          <a class="button quiet-button" href="{% url 'doctor-delete' d.pk %}"><span aria-hidden="true">🗑️</span> {% trans "Delete" %}</a>
+          <a class="button quiet-button" href="{% url 'doctor-update' d.pk %}">{% include 'partials/icon.html' with n='pencil' %} {% trans "Edit" %}</a>
+          <a class="button quiet-button" href="{% url 'doctor-delete' d.pk %}">{% include 'partials/icon.html' with n='trash-2' %} {% trans "Delete" %}</a>
         </div>
       {% endif %}
     </div>
   {% empty %}
-    <p>{% if q %}{% trans "Nothing matches your search." %}{% else %}{% trans "No doctors yet. Press the button to add one." %}{% endif %}</p>
+    <p class="muted">{% if q %}{% trans "Nothing matches your search." %}{% else %}{% trans "No doctors yet. Press the button to add one." %}{% endif %}</p>
   {% endfor %}
+  </div>
 {% endblock %}

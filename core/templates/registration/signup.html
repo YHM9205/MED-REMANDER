@@ -2,8 +2,8 @@
 {% load i18n %}
 
 {% block content %}
-  <h1><span aria-hidden="true">🙂</span> {% trans "Create your account" %}</h1>
-  <p><span aria-hidden="true">🔒</span> {% trans "Only you can see your things." %}</p>
+  <h1>{% trans "Create your account" %}</h1>
+  <p>{% include 'partials/icon.html' with n='lock' %} {% trans "Only you can see your things." %}</p>
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}

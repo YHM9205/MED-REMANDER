@@ -59,11 +59,14 @@ def home(request):
         context['next_appointment'] = Appointment.objects.filter(
             owner=request.user, appointment_time__gte=timezone.now()
         ).order_by('appointment_time').first()
-        context['doses_left'] = DoseLog.objects.filter(
+        today_doses = list(DoseLog.objects.filter(
             medicine__owner=request.user,
             scheduled_time__date=timezone.localdate(),
-            taken=False,
-        ).count()
+        ).select_related('medicine'))
+        waiting = [dose for dose in today_doses if not dose.taken]
+        context['today_doses'] = today_doses
+        context['doses_left'] = len(waiting)
+        context['next_dose'] = waiting[0] if waiting else None
     return render(request, 'home.html', context)
 
 

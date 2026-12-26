@@ -2,28 +2,28 @@
 {% load i18n %}
 
 {% block content %}
-  <h1><span aria-hidden="true">⚙️</span> {% trans "Settings" %}</h1>
+  <h1>{% trans "Settings" %}</h1>
 
-  <nav class="tiles" aria-label="{% trans "Settings" %}">
+  <nav class="list" aria-label="{% trans "Settings" %}">
     <a class="tile" href="{% url 'user-card' %}">
-      <span class="tile-icon" aria-hidden="true">🙂</span>
+      {% include 'partials/icon.html' with n='user' %}
       <span><strong>{% trans "Me" %}</strong><small>{% trans "My picture, name and password" %}</small></span>
     </a>
     <a class="tile" href="{% url 'profile' %}">
-      <span class="tile-icon" aria-hidden="true">🎂</span>
+      {% include 'partials/icon.html' with n='cake' %}
       <span><strong>{% trans "My birthday" %}</strong><small>{% trans "So the app knows your age" %}</small></span>
     </a>
     <a class="tile" href="{% url 'export-data' %}">
-      <span class="tile-icon" aria-hidden="true">📥</span>
+      {% include 'partials/icon.html' with n='download' %}
       <span><strong>{% trans "Save a copy" %}</strong><small>{% trans "Download everything I wrote here" %}</small></span>
     </a>
   </nav>
 
-  <p class="muted"><span aria-hidden="true">🔒</span> {% trans "Only you can see your things." %}</p>
+  <p class="muted">{% include 'partials/icon.html' with n='lock' %} {% trans "Only you can see your things." %}</p>
 
-  <nav class="tiles tiles-apart" aria-label="{% trans "Delete my account" %}">
+  <nav class="list" aria-label="{% trans "Delete my account" %}">
     <a class="tile tile-danger" href="{% url 'delete-account' %}">
-      <span class="tile-icon" aria-hidden="true">🗑️</span>
+      {% include 'partials/icon.html' with n='trash-2' %}
       <span><strong>{% trans "Delete my account" %}</strong><small>{% trans "Everything goes away and cannot come back" %}</small></span>
     </a>
   </nav>

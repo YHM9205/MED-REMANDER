@@ -2,13 +2,10 @@
 {% load i18n %}
 
 {% block content %}
-  {% get_current_language_bidi as BIDI %}
   <section class="calendar-page">
-    <header class="calendar-header">
-      <div>
-        <h1><span aria-hidden="true">📅</span> {% trans "My calendar" %}</h1>
-      </div>
-      <a class="button" href="{% url 'appointment-create' %}">+ {% trans "Add appointment" %}</a>
+    <header class="page-head">
+      <h1>{% trans "My calendar" %}</h1>
+      <a class="button" href="{% url 'appointment-create' %}">{% include 'partials/icon.html' with n='plus' %} {% trans "Add appointment" %}</a>
     </header>
 
     <div class="card today-card">
@@ -16,23 +13,25 @@
       {% for a in today_appointments %}
         {% include 'partials/appointment_line.html' %}
       {% empty %}
-        <p>{% trans "No appointments today." %}</p>
+        <p class="muted">{% trans "No appointments today." %}</p>
       {% endfor %}
     </div>
 
     <div class="calendar-month-navigation">
-      <a href="{% url 'calendar-month' prev.0 prev.1 %}" aria-label="{% trans "Previous month" %}">{% if BIDI %}&rarr;{% else %}&larr;{% endif %}</a>
+      <a href="{% url 'calendar-month' prev.0 prev.1 %}" aria-label="{% trans "Previous month" %}"><span class="back">{% include 'partials/icon.html' with n='chevron-right' %}</span></a>
       <h2>{{ month_date|date:"F Y" }}</h2>
-      <a href="{% url 'calendar-month' next.0 next.1 %}" aria-label="{% trans "Next month" %}">{% if BIDI %}&larr;{% else %}&rarr;{% endif %}</a>
+      <a href="{% url 'calendar-month' next.0 next.1 %}" aria-label="{% trans "Next month" %}">{% include 'partials/icon.html' with n='chevron-right' %}</a>
     </div>
 
     {% include 'partials/calendar_grid.html' %}
 
+    <div class="card">
     <h2>{% trans "Coming next" %}</h2>
     {% for a in upcoming %}
       {% include 'partials/appointment_line.html' %}
     {% empty %}
-      <p>{% trans "No appointments." %}</p>
+      <p class="muted">{% trans "No appointments." %}</p>
     {% endfor %}
+    </div>
   </section>
 {% endblock %}

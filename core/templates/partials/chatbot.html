@@ -1,5 +1,5 @@
 {% load i18n %}<div class="chatbot">
-  <button type="button" id="chatbot-toggle" aria-label="{% trans "Open the chat" %}">💬</button>
+  <button type="button" id="chatbot-toggle" aria-label="{% trans "Open the chat" %}">{% include 'partials/icon.html' with n='message-circle' %}{% include 'partials/icon.html' with n='x' %}</button>
   <div id="chatbot-box" hidden data-greeting="{% trans "Hi, I'm {name}. Let me know if you need any help." %}" data-failure="{% trans "Sorry, I cannot answer right now. Please try again in a moment." %}">
     <div class="chatbot-name">
       <label for="chatbot-name">{% trans "Chatbot name" %}</label>
@@ -33,6 +33,7 @@
 
   document.getElementById('chatbot-toggle').onclick = () => {
     box.hidden = !box.hidden;
+    document.getElementById('chatbot-toggle').classList.toggle('open', !box.hidden);
     if (!box.hidden && !greeting) {
       greeting = addMessage('bot', '');
       showGreeting();

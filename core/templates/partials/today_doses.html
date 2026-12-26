@@ -1,18 +1,19 @@
 {% load i18n %}{% for d in today_doses %}
   <div class="row{% if d.taken %} row-done{% endif %}">
+    <span class="dome dome-small">{% if d.taken %}{% include 'partials/icon.html' with n='check' %}{% else %}<i class="capsule"></i>{% endif %}</span>
     <div class="row-main">
-      <strong>{{ d.medicine.name }}</strong>
-      <span class="muted"><span aria-hidden="true">🕒</span> {{ d.scheduled_time|time:"H:i" }} &middot; {{ d.medicine.dose_amount|floatformat:"-2" }} {{ d.medicine.unit_label }}</span>
+      <strong><bdi>{{ d.medicine.name }}</bdi></strong>
+      <span class="muted">{{ d.scheduled_time|time:"H:i" }} &middot; {{ d.medicine.dose_amount|floatformat:"-2" }} {{ d.medicine.unit_label }}</span>
     </div>
     {% if d.taken %}
-      <span class="done-mark"><span aria-hidden="true">✅</span> {% trans "Done!" %}</span>
+      <span class="done-mark">{% trans "Taken" %}</span>
     {% else %}
       <form method="post" action="{% url 'dose-take' d.pk %}">
         {% csrf_token %}
-        <button type="submit" class="ok-button">{% trans "I took it" %}</button>
+        <button type="submit">{% trans "I took it" %}</button>
       </form>
     {% endif %}
   </div>
 {% empty %}
-  <p><span aria-hidden="true">🎉</span> {% trans "No medicine today." %}</p>
+  <p class="muted">{% trans "No medicine today." %}</p>
 {% endfor %}

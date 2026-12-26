@@ -2,11 +2,11 @@
 {% load i18n %}
 
 {% block content %}
-  <h1><span aria-hidden="true">🎂</span> {% trans "My birthday" %}</h1>
+  <h1>{% trans "My birthday" %}</h1>
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit" class="ok-button">{% trans "Save" %}</button>
+    <button type="submit">{% trans "Save" %}</button>
   </form>
   <p><a class="button quiet-button" href="{% url 'settings' %}">{% trans "Back" %}</a></p>
 {% endblock %}

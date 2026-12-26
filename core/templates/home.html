@@ -3,46 +3,81 @@
 
 {% block content %}
   {% if user.is_authenticated %}
-    {% include 'partials/user_card.html' %}
-    <h1>{% blocktrans with name=user.username %}Hello, {{ name }}{% endblocktrans %}</h1>
+    <h1>{% now "l j F" %}</h1>
+    <div class="home">
+      <section class="card today">
+        <header class="card-head">
+          <h2>{% trans "My medicine today" %}</h2>
+          {% if today_doses %}<span class="muted">{% blocktrans with total=today_doses|length %}{{ doses_left }} of {{ total }} left{% endblocktrans %}</span>{% endif %}
+        </header>
+        {% if next_dose %}
+          <div class="next-dose">
+            <time>{{ next_dose.scheduled_time|time:"H:i" }}</time>
+            <div>
+              <strong><bdi>{{ next_dose.medicine.name }}</bdi></strong>
+              <span class="muted">{{ next_dose.medicine.dose_amount|floatformat:"-2" }} {{ next_dose.medicine.unit_label }}</span>
+            </div>
+            <form method="post" action="{% url 'dose-take' next_dose.pk %}">
+              {% csrf_token %}
+              <button type="submit">{% include 'partials/icon.html' with n='check' %} {% trans "I took it" %}</button>
+            </form>
+          </div>
+        {% elif today_doses %}
+          <p class="all-done">{% trans "All done for today" %}</p>
+        {% else %}
+          <p>{% trans "No medicine today." %}</p>
+        {% endif %}
+        {% if today_doses %}{% include 'partials/strip.html' %}{% endif %}
+        <a class="more" href="{% url 'medicine-list' %}">{% trans "My medicines" %} {% include 'partials/icon.html' with n='chevron-right' %}</a>
+      </section>
 
-    <div class="card">
-      <h2><span aria-hidden="true">💊</span> {% trans "My medicine today" %}</h2>
-      {% if doses_left %}
-        <p class="big-number">{{ doses_left }}</p>
-        <p>{% trans "doses left today" %}</p>
-        <a class="button ok-button" href="{% url 'medicine-list' %}">{% trans "Take my medicine" %}</a>
-      {% else %}
-        <p><span aria-hidden="true">🎉</span> {% trans "All done for today!" %}</p>
-      {% endif %}
+      <aside>
+        <section class="card">
+          <h2>{% trans "Next appointment" %}</h2>
+          {% if next_appointment %}
+            <p class="next-visit"><strong><bdi>{{ next_appointment.title }}</bdi></strong>
+              <span>{% include 'partials/icon.html' with n='clock' %} {{ next_appointment.appointment_time|date:"l j F, H:i" }}</span>
+              {% if next_appointment.location %}<span>{% include 'partials/icon.html' with n='map-pin' %} <bdi>{{ next_appointment.location }}</bdi></span>{% endif %}</p>
+          {% else %}
+            <p class="muted">{% trans "No appointments." %}</p>
+          {% endif %}
+          <a class="more" href="{% url 'calendar' %}">{% trans "Open the calendar" %} {% include 'partials/icon.html' with n='chevron-right' %}</a>
+        </section>
+        <section class="tip">
+          <h2>{% trans "Tip of the day" %}</h2>
+          <p>{{ tip }}</p>
+        </section>
+        <nav class="list">
+          {% include 'partials/user_card.html' %}
+          {% include 'partials/game_link.html' %}
+        </nav>
+      </aside>
     </div>
-
-    <div class="card">
-      <h2><span aria-hidden="true">📅</span> {% trans "Next appointment" %}</h2>
-      {% if next_appointment %}
-        <p><strong>{{ next_appointment.title }}</strong><br>
-          <span aria-hidden="true">🕒</span> {{ next_appointment.appointment_time|date:"l j F, H:i" }}
-          {% if next_appointment.location %}<br><span aria-hidden="true">📍</span> {{ next_appointment.location }}{% endif %}</p>
-      {% else %}
-        <p>{% trans "No appointments." %}</p>
-      {% endif %}
-      <a class="button quiet-button" href="{% url 'calendar' %}">{% trans "Open the calendar" %}</a>
-    </div>
-
   {% else %}
-    <h1>{% trans "Welcome to MED-Reminder" %}</h1>
-    <p>{% trans "It shows you when to take your medicine." %}</p>
-    <a class="button" href="{% url 'login' %}">{% trans "Log in" %}</a>
-    <a class="button ok-button" href="{% url 'signup' %}">{% trans "Sign up" %}</a>
+    <section class="welcome">
+      <div>
+        <p class="muted">{% trans "Welcome to MED-Reminder" %}</p>
+        <h1>{% trans "It shows you when to take your medicine." %}</h1>
+        <p class="actions">
+          <a class="button" href="{% url 'signup' %}">{% trans "Sign up" %}</a>
+          <a class="button quiet-button" href="{% url 'login' %}">{% trans "Log in" %}</a>
+        </p>
+      </div>
+      <ol class="strip" aria-hidden="true">
+        <li class="pocket is-taken"><span class="dome">{% include 'partials/icon.html' with n='check' %}</span><time>08:00</time></li>
+        <li class="pocket is-taken"><span class="dome">{% include 'partials/icon.html' with n='check' %}</span><time>09:00</time></li>
+        <li class="pocket is-next"><span class="dome"><i class="capsule"></i></span><time>13:00</time></li>
+        <li class="pocket"><span class="dome"><i class="capsule"></i></span><time>14:00</time></li>
+        <li class="pocket"><span class="dome"><i class="capsule"></i></span><time>20:00</time></li>
+        <li class="pocket"><span class="dome"><i class="capsule"></i></span><time>21:00</time></li>
+      </ol>
+    </section>
+    <div class="welcome-more">
+      <section class="tip">
+        <h2>{% trans "Tip of the day" %}</h2>
+        <p>{{ tip }}</p>
+      </section>
+      <nav class="list">{% include 'partials/game_link.html' %}</nav>
+    </div>
   {% endif %}
-
-  <a class="tile" href="{% url 'game' %}">
-    <span class="tile-icon" aria-hidden="true">🎮</span>
-    <span><strong>{% trans "Bored?" %}</strong><small>{% trans "Play a short game" %}</small></span>
-  </a>
-
-  <div class="card tip">
-    <h2><span aria-hidden="true">💡</span> {% trans "Tip of the day" %}</h2>
-    <p>{{ tip }}</p>
-  </div>
 {% endblock %}

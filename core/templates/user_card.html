@@ -26,20 +26,20 @@
 
   <nav class="action-list">
     <details>
-      <summary><span aria-hidden="true">🙂</span> {% trans "Edit name and email" %}</summary>
+      <summary>{% include 'partials/icon.html' with n='user' %} {% trans "Edit name and email" %}</summary>
       <form method="post" action="{% url 'account' %}">
         {% csrf_token %}
         {{ account_form.as_p }}
-        <button type="submit" class="ok-button">{% trans "Save" %}</button>
+        <button type="submit">{% trans "Save" %}</button>
       </form>
     </details>
-    <a href="{% url 'password-change' %}"><span aria-hidden="true">🔑</span> {% trans "Change password" %}</a>
-    <a href="{% url 'history' %}"><span aria-hidden="true">📖</span> {% trans "History" %}</a>
-    <a href="{% url 'settings' %}"><span aria-hidden="true">⚙️</span> {% trans "Settings" %}</a>
+    <a href="{% url 'password-change' %}">{% include 'partials/icon.html' with n='key-round' %} {% trans "Change password" %}</a>
+    <a href="{% url 'history' %}">{% include 'partials/icon.html' with n='history' %} {% trans "History" %}</a>
+    <a href="{% url 'settings' %}">{% include 'partials/icon.html' with n='settings' %} {% trans "Settings" %}</a>
     {% include 'partials/preferences.html' %}
     <form action="{% url 'logout' %}" method="post">
       {% csrf_token %}
-      <button type="submit"><span aria-hidden="true">🚪</span> {% trans "Log out" %}</button>
+      <button type="submit">{% include 'partials/icon.html' with n='log-out' %} {% trans "Log out" %}</button>
     </form>
   </nav>
 {% endblock %}

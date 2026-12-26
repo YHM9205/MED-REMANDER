@@ -2,11 +2,11 @@
 {% load i18n %}
 
 {% block content %}
-  <h1><span aria-hidden="true">💊</span> {{ object.name }}</h1>
+  <h1><bdi>{{ object.name }}</bdi></h1>
   <div class="table-wrap">
     <table class="data-table detail-table">
       <tbody>
-        <tr><th scope="row">{% trans "Strength" %}</th><td>{{ object.dosage }}</td></tr>
+        <tr><th scope="row">{% trans "Strength" %}</th><td><bdi>{{ object.dosage }}</bdi></td></tr>
         <tr><th scope="row">{% trans "I have" %}</th><td>{{ object.quantity|floatformat:"-2" }} {{ object.unit_label }}</td></tr>
         <tr><th scope="row">{% trans "Enough for (days)" %}</th><td>{{ object.days_left }}</td></tr>
         <tr><th scope="row">{% trans "Each time" %}</th><td>{{ object.dose_amount|floatformat:"-2" }} {{ object.unit_label }}</td></tr>
@@ -18,11 +18,11 @@
     </table>
   </div>
   {% if object.schedule_mode == 'manual' %}
-    <p><a class="button" href="{% url 'dose-add' object.pk %}">+ {% trans "Add a dose" %}</a></p>
+    <p><a class="button" href="{% url 'dose-add' object.pk %}">{% include 'partials/icon.html' with n='plus' %} {% trans "Add a dose" %}</a></p>
   {% endif %}
-  <p>
-    <a class="button quiet-button" href="{% url 'medicine-update' object.pk %}"><span aria-hidden="true">✏️</span> {% trans "Edit" %}</a>
-    <a class="button quiet-button" href="{% url 'medicine-delete' object.pk %}"><span aria-hidden="true">🗑️</span> {% trans "Delete" %}</a>
+  <p class="actions">
+    <a class="button quiet-button" href="{% url 'medicine-update' object.pk %}">{% include 'partials/icon.html' with n='pencil' %} {% trans "Edit" %}</a>
+    <a class="button quiet-button" href="{% url 'medicine-delete' object.pk %}">{% include 'partials/icon.html' with n='trash-2' %} {% trans "Delete" %}</a>
     <a class="button quiet-button" href="{% url 'medicine-list' %}">{% trans "Back" %}</a>
   </p>
 {% endblock %}

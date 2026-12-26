@@ -2,7 +2,7 @@
 {% load static i18n %}
 
 {% block content %}
-  <h1><span aria-hidden="true">🎮</span> {% trans "Pill Flight" %}</h1>
+  <h1>{% trans "Pill Flight" %}</h1>
   <div class="game" id="game" data-over="{% trans "Your score:" %}" data-best="{% trans "New best score!" %}" data-again="{% trans "Play again" %}" data-paused="{% trans "Paused" %}" data-resume="{% trans "Continue" %}" data-play="{% trans "Play" %}">
     <canvas id="game-canvas" tabindex="0" aria-label="{% trans "Pill Flight" %}"></canvas>
     <div class="game-numbers">

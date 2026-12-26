@@ -2,7 +2,7 @@
 {% load i18n %}
 
 {% block content %}
-  <h1><span aria-hidden="true">🗑️</span> {% trans "Delete my account" %}</h1>
+  <h1>{% trans "Delete my account" %}</h1>
   <p>{% trans "Your medicines, doctors and appointments will all be deleted. They cannot come back." %}</p>
   {% if error %}<p class="muted-warning">{{ error }}</p>{% endif %}
   <form method="post" onsubmit="return confirm('{% trans "Are you sure? This cannot be undone." as sure %}{{ sure|escapejs }}');">

@@ -1,0 +1,10 @@
+{% load i18n %}<ol class="strip">
+  {% for d in today_doses %}
+    <li class="pocket{% if d.taken %} is-taken{% elif d == next_dose %} is-next{% endif %}">
+      <span class="dome">{% if d.taken %}{% include 'partials/icon.html' with n='check' %}{% else %}<i class="capsule"></i>{% endif %}</span>
+      <time>{{ d.scheduled_time|time:"H:i" }}</time>
+      <bdi>{{ d.medicine.name }}</bdi>
+      {% if d.taken %}<span class="sr-only">{% trans "Taken" %}</span>{% endif %}
+    </li>
+  {% endfor %}
+</ol>

@@ -11,7 +11,7 @@
         {% for appointment in appointments %}
           <a class="calendar-event kind-{{ appointment.kind }}" href="{% url 'appointment-update' appointment.pk %}">
             <time>{{ appointment.appointment_time|time:"H:i" }}</time>
-            {{ appointment.title }}
+            <span dir="auto">{{ appointment.title }}</span>
           </a>
         {% endfor %}
       </div>

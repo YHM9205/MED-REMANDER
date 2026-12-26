@@ -1,12 +1,11 @@
 {% load i18n %}<div class="night-mode">
-  <button type="button" id="theme-toggle" data-light="{% trans "Light mode" %}" data-dark="{% trans "Dark mode" %}"></button>
+  <button type="button" id="theme-toggle" data-light="{% trans "Light mode" %}" data-dark="{% trans "Dark mode" %}">{% include 'partials/icon.html' with n='moon' %}{% include 'partials/icon.html' with n='sun' %}</button>
 </div>
 <script>
   (function () {
     var button = document.getElementById('theme-toggle');
     function sync() {
       var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-      button.textContent = dark ? '☀️' : '🌙';
       var label = dark ? button.dataset.light : button.dataset.dark;
       button.title = label;
       button.setAttribute('aria-label', label);

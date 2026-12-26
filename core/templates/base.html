@@ -5,29 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MED-Reminder</title>
   <link rel="icon" type="image/png" href="{% static 'core/favicon.png' %}">
-  <link rel="stylesheet" href="{% static 'core/style.css' %}?v=20261223d">
+  <link rel="stylesheet" href="{% static 'core/style.css' %}?v=20261227">
   <script src="{% static 'core/theme_init.js' %}"></script>
 </head>
 <body>
   <header class="navbar">
     <div class="navbar-inner">
-      <button type="button" class="menu-btn" id="menuBtn" aria-label="{% trans "Menu" %}" aria-expanded="false" aria-controls="navDrawer">&#9776;</button>
+      <button type="button" class="menu-btn" id="menuBtn" aria-label="{% trans "Menu" %}" aria-expanded="false" aria-controls="navDrawer">{% include 'partials/icon.html' with n='menu' %}</button>
       <a class="brand" href="{% url 'home' %}"><img src="{% static 'core/logo-icon.png' %}" alt="" width="40" height="40">MED-Reminder</a>
       <nav class="nav-links" id="navDrawer" aria-label="{% trans "Menu" %}">
-        <span class="nav-pill" id="navPill" aria-hidden="true"></span>
-        <a href="{% url 'home' %}"><span aria-hidden="true">🏠</span> {% trans "Home" %}</a>
+        <a href="{% url 'home' %}">{% include 'partials/icon.html' with n='house' %} {% trans "Home" %}</a>
         {% if user.is_authenticated %}
-          <a href="{% url 'medicine-list' %}"><span aria-hidden="true">💊</span> {% trans "Medicines" %}</a>
-          <a href="{% url 'calendar' %}"><span aria-hidden="true">📅</span> {% trans "Calendar" %}</a>
-          <a href="{% url 'doctor-list' %}"><span aria-hidden="true">🩺</span> {% trans "My doctors" %}</a>
+          <a href="{% url 'medicine-list' %}">{% include 'partials/icon.html' with n='pill' %} {% trans "Medicines" %}</a>
+          <a href="{% url 'calendar' %}">{% include 'partials/icon.html' with n='calendar' %} {% trans "Calendar" %}</a>
+          <a href="{% url 'doctor-list' %}">{% include 'partials/icon.html' with n='stethoscope' %} {% trans "My doctors" %}</a>
         {% else %}
           <a href="{% url 'login' %}">{% trans "Log in" %}</a>
           <a href="{% url 'signup' %}">{% trans "Sign up" %}</a>
           {% include 'partials/preferences.html' %}
         {% endif %}
       </nav>
+      {% include 'partials/night_mode.html' %}
       {% if user.is_authenticated %}
-        <a class="nav-profile" href="{% url 'user-card' %}">{% include 'partials/avatar.html' with cls="nav-avatar" %}<span class="nav-name">{{ user.get_full_name|default:user.username }}</span></a>
+        <a class="nav-profile" href="{% url 'user-card' %}">{% include 'partials/avatar.html' with cls="nav-avatar" %}<bdi class="nav-name">{{ user.get_full_name|default:user.username }}</bdi></a>
       {% endif %}
     </div>
   </header>
@@ -36,13 +36,11 @@
     {% block content %}{% endblock %}
   </main>
   {% include 'partials/chatbot.html' %}
-  {% include 'partials/night_mode.html' %}
   <script>
     (function () {
       var menuBtn = document.getElementById('menuBtn');
       var drawer = document.getElementById('navDrawer');
       var backdrop = document.getElementById('backdrop');
-      var pill = document.getElementById('navPill');
       var links = Array.prototype.slice.call(drawer.querySelectorAll('a'));
 
       function setDrawer(open) {
@@ -59,15 +57,8 @@
         });
         return best;
       }
-      function movePill(el) {
-        if (!pill) return;
-        if (!el) { pill.style.width = '0px'; return; }
-        pill.style.width = el.offsetWidth + 'px';
-        pill.style.transform = 'translateX(' + el.offsetLeft + 'px)';
-      }
       var active = current();
-      if (active) active.classList.add('active');
-      movePill(active);
+      if (active) { active.classList.add('active'); active.setAttribute('aria-current', 'page'); }
 
       menuBtn.addEventListener('click', function () { setDrawer(!drawer.classList.contains('open')); });
       backdrop.addEventListener('click', function () { setDrawer(false); });
@@ -75,9 +66,7 @@
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setDrawer(false); });
       window.addEventListener('resize', function () {
         if (window.innerWidth > 768) setDrawer(false);
-        movePill(drawer.querySelector('a.active'));
       });
-      window.addEventListener('load', function () { movePill(drawer.querySelector('a.active')); });
     })();
 </script>
 </body>
