@@ -957,3 +957,6 @@ msgstr "باقي %(doses_left)s من %(total)s"
 
 msgid "All done for today"
 msgstr "خلصت أدوية اليوم"
+
+msgid "Too many wrong attempts. Please wait 15 minutes."
+msgstr "محاولات غلط وايد. انتظر 15 دقيقة."

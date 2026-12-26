@@ -14,7 +14,7 @@ MODELS = [os.environ.get('GEMINI_MODEL', 'gemini-3.1-flash-lite'), 'gemini-3.5-f
 HTTP_OPTIONS = {'timeout': 8000, 'retry_options': {'attempts': 1}}
 SLOW_AFTER_SECONDS = 2
 MAX_MESSAGE_LENGTH = 400
-MAX_REQUESTS_PER_MINUTE = 10
+MAX_REQUESTS_PER_MINUTE = 30
 
 SYSTEM_INSTRUCTION = (
     'You are the helper inside MED-Reminder, a web app where people track their '

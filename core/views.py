@@ -28,6 +28,7 @@ from .forms import (
     ProfileForm,
     SignUpForm,
 )
+from .limits import client_address
 from .models import (
     Appointment,
     Doctor,
@@ -431,10 +432,7 @@ def avatar_image(request):
 def client_key(request):
     if request.user.is_authenticated:
         return f'user-{request.user.pk}'
-    address = request.META.get('REMOTE_ADDR', 'unknown')
-    if settings.SECURE_PROXY_SSL_HEADER:
-        address = request.META.get('HTTP_X_FORWARDED_FOR', address).split(',')[0].strip()
-    return f'ip-{address}'
+    return f'ip-{client_address(request)}'
 
 
 @require_POST

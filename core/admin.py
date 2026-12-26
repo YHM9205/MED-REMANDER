@@ -1,5 +1,9 @@
 from django.contrib import admin
+from .limits import AdminLoginForm
 from .models import Appointment, Doctor, DoseLog, Medicine, Profile
+
+
+admin.site.login_form = AdminLoginForm
 
 
 class DoseLogInline(admin.TabularInline):

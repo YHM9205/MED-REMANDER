@@ -1,6 +1,7 @@
 from datetime import date, time, timedelta
 
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -256,10 +257,11 @@ class ChatbotTests(TestCase):
         cache.clear()
         proxy = ('HTTP_X_FORWARDED_PROTO', 'https')
         with self.settings(SECURE_PROXY_SSL_HEADER=proxy), patch('core.views.ask_gemini', return_value='ok') as fake:
-            for _ in range(12):
-                self.client.post(reverse('chatbot'), {'message': 'hi'}, HTTP_X_FORWARDED_FOR='1.1.1.1, 10.0.0.1')
-            self.client.post(reverse('chatbot'), {'message': 'hi'}, HTTP_X_FORWARDED_FOR='2.2.2.2, 10.0.0.1')
-            self.assertEqual(fake.call_count, 11)
+            for _ in range(32):
+                self.client.post(reverse('chatbot'), {'message': 'hi'}, HTTP_CF_CONNECTING_IP='1.1.1.1',
+                                 HTTP_X_FORWARDED_FOR=f'9.9.9.{_}')
+            self.client.post(reverse('chatbot'), {'message': 'hi'}, HTTP_CF_CONNECTING_IP='2.2.2.2')
+            self.assertEqual(fake.call_count, 31)
         cache.clear()
 
     def test_logged_in_user_gets_no_login_or_signup_buttons(self):
@@ -285,10 +287,10 @@ class ChatbotTests(TestCase):
         from django.core.cache import cache
         cache.clear()
         with patch('core.views.ask_gemini', return_value='ok') as fake:
-            for _ in range(10):
+            for _ in range(30):
                 self.ask('hi')
             self.ask('hi')
-            self.assertEqual(fake.call_count, 10)
+            self.assertEqual(fake.call_count, 30)
         cache.clear()
 
 
@@ -729,3 +731,30 @@ class AppointmentKindTests(BaseCase):
         response = self.client.get(reverse('calendar'))
         self.assertContains(response, 'Team meeting')
         self.assertContains(response, 'kind-general')
+
+
+class LoginLimitTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        User.objects.create_user('alice', password='pass12345')
+        self.addCleanup(cache.clear)
+
+    def log_in(self, password, url=None):
+        return self.client.post(url or reverse('login'), {'username': 'alice', 'password': password})
+
+    def test_locked_after_five_wrong_passwords(self):
+        for _ in range(5):
+            self.log_in('wrong')
+        response = self.log_in('pass12345')
+        self.assertContains(response, 'Too many wrong attempts')
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_right_password_still_works_before_the_limit(self):
+        for _ in range(4):
+            self.log_in('wrong')
+        self.assertEqual(self.log_in('pass12345').status_code, 302)
+
+    def test_admin_login_is_limited_too(self):
+        for _ in range(5):
+            self.log_in('wrong', reverse('admin:login'))
+        self.assertContains(self.log_in('pass12345', reverse('admin:login')), 'Too many wrong attempts')
