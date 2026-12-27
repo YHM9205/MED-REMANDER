@@ -6,6 +6,7 @@ from functools import lru_cache
 from threading import Lock
 
 from django.core.cache import cache
+from django.core.signals import request_started
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
@@ -94,7 +95,8 @@ def get_client(api_key):
         return make_client(api_key)
 
 
-def warm_up():
+def warm_up(**kwargs):
+    request_started.disconnect(warm_up)
     api_key = os.environ.get('GEMINI_API_KEY')
     if api_key:
         pool.submit(get_client, api_key)
