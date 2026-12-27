@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% load i18n %}
 {% block content %}
+  {% url 'user-card' as to %}{% include 'partials/back.html' %}
   <h1>{% trans "Dose history" %}</h1>
   <p>{% trans "Your medicine from before." %}</p>
   {% include 'partials/search.html' %}

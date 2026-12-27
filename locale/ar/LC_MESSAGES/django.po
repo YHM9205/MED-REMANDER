@@ -960,3 +960,21 @@ msgstr "خلصت أدوية اليوم"
 
 msgid "Too many wrong attempts. Please wait 15 minutes."
 msgstr "محاولات غلط وايد. انتظر 15 دقيقة."
+
+msgid "Ask for help"
+msgstr "اسأل المساعد"
+
+msgid "Chatbot"
+msgstr "المساعد"
+
+msgid "Close the chat"
+msgstr "إغلاق المحادثة"
+
+msgid "How do I add a medicine?"
+msgstr "كيف أضيف دواء؟"
+
+msgid "How do I add an appointment?"
+msgstr "كيف أضيف موعداً؟"
+
+msgid "How do I change the language?"
+msgstr "كيف أغيّر اللغة؟"

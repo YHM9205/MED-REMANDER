@@ -2,11 +2,11 @@
 {% load i18n %}
 
 {% block content %}
+  {% url 'user-card' as to %}{% include 'partials/back.html' %}
   <h1>{% trans "Username and email" %}</h1>
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
     <button type="submit">{% trans "Save" %}</button>
   </form>
-  <p><a class="button quiet-button" href="{% url 'user-card' %}">{% trans "Back" %}</a></p>
 {% endblock %}

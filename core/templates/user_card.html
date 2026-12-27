@@ -2,6 +2,7 @@
 {% load i18n %}
 
 {% block content %}
+  {% url 'home' as to %}{% include 'partials/back.html' %}
   <div class="user-card">
     {% include 'partials/avatar.html' with cls="avatar" %}
     <div>

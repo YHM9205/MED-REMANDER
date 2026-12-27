@@ -3,6 +3,7 @@ import os
 import re
 from concurrent.futures import ThreadPoolExecutor, TimeoutError, as_completed
 from functools import lru_cache
+from threading import Lock
 
 from django.core.cache import cache
 from django.urls import reverse
@@ -75,11 +76,28 @@ def is_rate_limited(key):
 pool = ThreadPoolExecutor(max_workers=8)
 
 
+client_lock = Lock()
+
+
 @lru_cache(maxsize=1)
-def get_client(api_key):
+def make_client(api_key):
     from google import genai
 
-    return genai.Client(api_key=api_key, http_options=HTTP_OPTIONS)
+    client = genai.Client(api_key=api_key, http_options=HTTP_OPTIONS)
+    client.interactions  # loads the slow part now, not during the first question
+    return client
+
+
+def get_client(api_key):
+    # One at a time: two clients made together would close each other
+    with client_lock:
+        return make_client(api_key)
+
+
+def warm_up():
+    api_key = os.environ.get('GEMINI_API_KEY')
+    if api_key:
+        pool.submit(get_client, api_key)
 
 
 PAGES = {
@@ -124,7 +142,8 @@ def clean_reply(text):
 
 def ask_model(model, message, api_key, logged_in=False):
     try:
-        interaction = get_client(api_key).interactions.create(
+        client = get_client(api_key)
+        interaction = client.interactions.create(
             model=model,
             input=('(The user is logged in.) ' if logged_in else '(The user is not logged in.) ') + message[:MAX_MESSAGE_LENGTH],
             system_instruction=SYSTEM_INSTRUCTION,
@@ -141,6 +160,11 @@ def ask_gemini(message, logged_in=False):
     api_key = os.environ.get('GEMINI_API_KEY')
     if not api_key:
         logger.warning('GEMINI_API_KEY is not set.')
+        return None
+    try:
+        get_client(api_key)
+    except Exception as error:
+        logger.warning('Gemini client failed to start: %s', error)
         return None
     first = pool.submit(ask_model, MODELS[0], message, api_key, logged_in)
     try:

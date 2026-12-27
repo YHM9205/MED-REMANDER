@@ -2,11 +2,11 @@
 {% load i18n %}
 
 {% block content %}
+  {% url 'medicine-detail' medicine.pk as to %}{% include 'partials/back.html' %}
   <h1>{% trans "Add a dose" %}: {{ medicine.name }}</h1>
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
     <button type="submit">{% trans "Save" %}</button>
   </form>
-  <p><a class="button quiet-button" href="{% url 'medicine-detail' medicine.pk %}">{% trans "Back" %}</a></p>
 {% endblock %}

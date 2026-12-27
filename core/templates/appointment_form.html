@@ -2,6 +2,7 @@
 {% load i18n %}
 
 {% block content %}
+  {% url 'calendar' as to %}{% include 'partials/back.html' %}
   <h1>{% trans "Appointment" %}: {{ kind_label }}</h1>
   <p>{% trans "You can change this later." %}</p>
   <form method="post">
@@ -9,5 +10,4 @@
     {{ form.as_p }}
     <button type="submit">{% trans "Save" %}</button>
   </form>
-  <p><a class="button quiet-button" href="{% url 'calendar' %}">{% trans "Back" %}</a></p>
 {% endblock %}

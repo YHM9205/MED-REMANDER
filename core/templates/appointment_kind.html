@@ -2,6 +2,7 @@
 {% load i18n %}
 
 {% block content %}
+  {% url 'calendar' as to %}{% include 'partials/back.html' %}
   <h1>{% trans "What do you want to add?" %}</h1>
   <nav class="list">
     <a class="tile" href="{% url 'appointment-create' %}?kind=medical">
@@ -17,5 +18,4 @@
       <span><strong>{% trans "Reminder" %}</strong><small>{% trans "Something I must not forget." %}</small></span>
     </a>
   </nav>
-  <p><a class="button quiet-button" href="{% url 'calendar' %}">{% trans "Back" %}</a></p>
 {% endblock %}

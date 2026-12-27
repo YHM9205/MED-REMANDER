@@ -2,6 +2,7 @@
 {% load i18n %}
 
 {% block content %}
+  {% url 'doctor-list' as to %}{% include 'partials/back.html' %}
   <h1>{% trans "Doctor" %}</h1>
   <p>{% trans "Only the name is needed." %}</p>
   <form method="post">
@@ -9,5 +10,4 @@
     {{ form.as_p }}
     <button type="submit">{% trans "Save" %}</button>
   </form>
-  <p><a class="button quiet-button" href="{% url 'doctor-list' %}">{% trans "Back" %}</a></p>
 {% endblock %}

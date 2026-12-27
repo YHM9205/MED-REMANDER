@@ -1,4 +1,6 @@
 from datetime import date, time, timedelta
+from time import sleep
+from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
@@ -6,6 +8,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from . import chatbot
 from .forms import MedicineForm
 from .models import Appointment, Doctor, DoseLog, Medicine, Profile
 
@@ -758,3 +761,31 @@ class LoginLimitTests(TestCase):
         for _ in range(5):
             self.log_in('wrong', reverse('admin:login'))
         self.assertContains(self.log_in('pass12345', reverse('admin:login')), 'Too many wrong attempts')
+
+
+class ChatbotColdStartTests(TestCase):
+    def test_slow_client_start_does_not_eat_the_answer_time(self):
+        def slow_client(api_key):
+            sleep(0.3)
+
+        with mock.patch.dict('os.environ', {'GEMINI_API_KEY': 'x'}), \
+                mock.patch('core.chatbot.SLOW_AFTER_SECONDS', 0.2), \
+                mock.patch('core.chatbot.get_client', side_effect=slow_client), \
+                mock.patch('core.chatbot.ask_model', return_value='hello') as ask:
+            self.assertEqual(chatbot.ask_gemini('hi'), 'hello')
+        self.assertEqual(ask.call_count, 1)
+
+    def test_two_first_questions_share_one_client(self):
+        made = []
+
+        def slow_make(**kwargs):
+            sleep(0.1)
+            made.append(mock.Mock())
+            return made[-1]
+
+        chatbot.make_client.cache_clear()
+        self.addCleanup(chatbot.make_client.cache_clear)
+        with mock.patch('google.genai.Client', side_effect=slow_make):
+            answers = [chatbot.pool.submit(chatbot.get_client, 'x') for _ in range(4)]
+            clients = {id(answer.result()) for answer in answers}
+        self.assertEqual((len(made), len(clients)), (1, 1))

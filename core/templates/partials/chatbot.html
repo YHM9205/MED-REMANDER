@@ -1,15 +1,21 @@
 {% load i18n %}<div class="chatbot">
-  <button type="button" id="chatbot-toggle" aria-label="{% trans "Open the chat" %}">{% include 'partials/icon.html' with n='message-circle' %}{% include 'partials/icon.html' with n='x' %}</button>
-  <div id="chatbot-box" hidden data-greeting="{% trans "Hi, I'm {name}. Let me know if you need any help." %}" data-failure="{% trans "Sorry, I cannot answer right now. Please try again in a moment." %}">
-    <div class="chatbot-name">
-      <label for="chatbot-name">{% trans "Chatbot name" %}</label>
-      <input id="chatbot-name" type="text" maxlength="30" value="MedReminder" autocomplete="off">
+  <button type="button" id="chatbot-toggle" aria-expanded="false" aria-controls="chatbot-box">{% include 'partials/icon.html' with n='message-circle' %} {% trans "Ask for help" %}</button>
+  <div id="chatbot-box" role="dialog" aria-label="{% trans "Chatbot" %}" hidden data-greeting="{% trans "Hi, I'm {name}. Let me know if you need any help." %}" data-failure="{% trans "Sorry, I cannot answer right now. Please try again in a moment." %}">
+    <div class="chatbot-head">
+      <span class="dome dome-small" aria-hidden="true"><i class="capsule"></i></span>
+      <input id="chatbot-name" type="text" maxlength="30" value="MedReminder" autocomplete="off" aria-label="{% trans "Chatbot name" %}" title="{% trans "Chatbot name" %}">
+      <button type="button" id="chatbot-close" aria-label="{% trans "Close the chat" %}">{% include 'partials/icon.html' with n='x' %}</button>
     </div>
-    <div id="chatbot-messages"></div>
+    <div id="chatbot-messages" aria-live="polite"></div>
+    <div id="chatbot-ideas">
+      <button type="button">{% trans "How do I add a medicine?" %}</button>
+      <button type="button">{% trans "How do I add an appointment?" %}</button>
+      <button type="button">{% trans "How do I change the language?" %}</button>
+    </div>
     <form id="chatbot-form" method="post" action="{% url 'chatbot' %}">
       {% csrf_token %}
       <input name="message" placeholder="{% trans "Ask me anything about the app" %}" autocomplete="off" required>
-      <button type="submit">{% trans "Send" %}</button>
+      <button type="submit" aria-label="{% trans "Send" %}">{% include 'partials/icon.html' with n='send' %}</button>
     </form>
   </div>
 </div>
@@ -31,13 +37,28 @@
     try { localStorage.setItem('chatbot-name', nameInput.value.trim()); } catch (e) {}
   };
 
-  document.getElementById('chatbot-toggle').onclick = () => {
-    box.hidden = !box.hidden;
-    document.getElementById('chatbot-toggle').classList.toggle('open', !box.hidden);
-    if (!box.hidden && !greeting) {
+  const toggle = document.getElementById('chatbot-toggle');
+  const chatForm = document.getElementById('chatbot-form');
+  const ideas = document.getElementById('chatbot-ideas');
+
+  function showChat(open) {
+    box.hidden = !open;
+    toggle.hidden = open;
+    toggle.setAttribute('aria-expanded', String(open));
+    if (open && !greeting) {
       greeting = addMessage('bot', '');
       showGreeting();
     }
+    if (open) chatForm.message.focus();
+    else toggle.focus();
+  }
+  toggle.onclick = () => showChat(true);
+  document.getElementById('chatbot-close').onclick = () => showChat(false);
+  box.addEventListener('keydown', (e) => { if (e.key === 'Escape') showChat(false); });
+  ideas.onclick = (e) => {
+    if (e.target.tagName !== 'BUTTON') return;
+    chatForm.message.value = e.target.textContent;
+    chatForm.requestSubmit();
   };
 
   function addMessage(who, text) {
@@ -45,6 +66,7 @@
     div.className = 'msg ' + who;
     div.textContent = text;
     list.appendChild(div);
+    list.scrollTop = list.scrollHeight;
     return div;
   }
 
@@ -56,9 +78,12 @@
     const body = new FormData(form);
     form.message.value = '';
     send.disabled = true;
+    ideas.hidden = true;
+    const waiting = addMessage('bot waiting', '...');
     try {
-      const res = await fetch(form.action, { method: 'POST', body: body, signal: AbortSignal.timeout(20000) });
+      const res = await fetch(form.action, { method: 'POST', body: body, signal: AbortSignal.timeout(60000) });
       const data = await res.json();
+      waiting.remove();
       const bubble = addMessage('bot', data.reply);
       (data.links || []).forEach((link) => {
         const a = document.createElement('a');
@@ -69,6 +94,7 @@
       });
       list.scrollTop = list.scrollHeight;
     } catch (err) {
+      waiting.remove();
       addMessage('bot', failure);
     } finally {
       send.disabled = false;
