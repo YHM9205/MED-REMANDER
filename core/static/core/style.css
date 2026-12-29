@@ -85,7 +85,9 @@ main > .consent.card { max-width: none; }
 .legal li { margin-bottom: .375rem; }
 .legal ul { padding-inline-start: 1.25rem; }
 .push { max-width: 40rem; }
-.push .actions { margin: 0 0 .75rem; }
+.push .actions { margin: 0; }
+.push .push-state { margin-bottom: .75rem; }
+.push .actions + .push-note { margin-top: 1rem; }
 .push .actions:not(:has(button:not([hidden]))) { display: none; }
 .push-note { margin: 0; font-size: .9375rem; }
 .tile > span { flex: 1; }
@@ -362,6 +364,7 @@ main > .user-card { padding: 0; margin-bottom: 1.5rem; }
   .today { padding: 1.25rem 1.25rem .5rem; }
   .next-dose { margin: 1rem 0 1.5rem; }
   .next-dose form, .next-dose button { width: 100%; }
+  .push .actions button { flex: 1; }
   .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: .25rem; }
   .welcome .strip { padding: .5rem; }
   .welcome .dome { width: 4.5rem; height: 4.5rem; }
