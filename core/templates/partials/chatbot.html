@@ -66,6 +66,7 @@
     const div = document.createElement('div');
     div.className = 'msg ' + who;
     div.textContent = text;
+    div.dir = 'auto';
     list.appendChild(div);
     list.scrollTop = list.scrollHeight;
     return div;

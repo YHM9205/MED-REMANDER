@@ -822,3 +822,7 @@ class VisitorButtonsTests(TestCase):
 
     def test_logged_in_user_gets_neither(self):
         self.assertEqual(chatbot.split_links('Hello [[signup]]', logged_in=True)[1], [])
+
+    def test_note_names_the_reply_language(self):
+        self.assertIn('not in Arabic', chatbot.note_for('Sing me in', False))
+        self.assertIn('Reply in Arabic', chatbot.note_for('شلون أضيف دوا', True))

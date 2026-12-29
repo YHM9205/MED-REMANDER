@@ -36,7 +36,7 @@ SYSTEM_INSTRUCTION = (
     'New account: press "Sign up" (أنشئ حساباً) on the home page, fill in the form, then '
     'press "Create account" (إنشاء الحساب). '
     'Existing account: press "Log in" (دخول) and type the username and password. "Sign in", '
-    '"sign me in", "sing me in", "log me in", "دخلني" and similar typos all mean this, not a new '
+    '"sign me in", "sing me in", "log me in" and similar typos all mean this, not a new '
     'account. You cannot log anyone in yourself, so point to the button. '
     'Forgot the password: "Log in" (دخول), then "Forgot my password" (نسيت كلمة المرور). '
     'After logging in, the menu has "Medicines" (الأدوية), "Calendar" (التقويم) and '
@@ -147,12 +147,18 @@ def clean_reply(text):
     return re.sub(r' {2,}', ' ', text).strip()
 
 
+def note_for(message, logged_in):
+    language = 'Reply in Arabic.' if re.search(r'[\u0600-\u06FF]', message) else (
+        'Reply in the language of this message, not in Arabic.')
+    return f"(The user is {'' if logged_in else 'not '}logged in. {language}) "
+
+
 def ask_model(model, message, api_key, logged_in=False):
     try:
         client = get_client(api_key)
         interaction = client.interactions.create(
             model=model,
-            input=('(The user is logged in.) ' if logged_in else '(The user is not logged in.) ') + message[:MAX_MESSAGE_LENGTH],
+            input=note_for(message, logged_in) + message[:MAX_MESSAGE_LENGTH],
             system_instruction=SYSTEM_INSTRUCTION,
             store=False,
             generation_config={'thinking_level': 'low', 'max_output_tokens': 400},
