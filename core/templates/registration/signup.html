@@ -2,6 +2,7 @@
 {% load i18n %}
 
 {% block content %}
+  {% url 'home' as to %}{% include 'partials/back.html' %}
   <h1>{% trans "Create your account" %}</h1>
   <p>{% include 'partials/icon.html' with n='lock' %} {% trans "Only you can see your things." %}</p>
   <form method="post">

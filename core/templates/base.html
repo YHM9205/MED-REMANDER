@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MED-Reminder</title>
   <link rel="icon" type="image/png" href="{% static 'core/favicon.png' %}">
-  <link rel="stylesheet" href="{% static 'core/style.css' %}?v=20261229">
+  <link rel="stylesheet" href="{% static 'core/style.css' %}?v=20261229b">
   <script src="{% static 'core/theme_init.js' %}"></script>
 </head>
 <body>
   <header class="navbar">
     <div class="navbar-inner">
       <button type="button" class="menu-btn" id="menuBtn" aria-label="{% trans "Menu" %}" aria-expanded="false" aria-controls="navDrawer">{% include 'partials/icon.html' with n='menu' %}</button>
+      {% if request.path != '/' %}<a class="nav-back" href="{% url 'home' %}"><span class="back">{% include 'partials/icon.html' with n='chevron-right' %}</span>{% trans "Back" %}</a>{% endif %}
       <a class="brand" href="{% url 'home' %}"><img src="{% static 'core/logo-icon.png' %}" alt="" width="40" height="40">MED-Reminder</a>
       <nav class="nav-links" id="navDrawer" aria-label="{% trans "Menu" %}">
         <a href="{% url 'home' %}">{% include 'partials/icon.html' with n='house' %} {% trans "Home" %}</a>
@@ -58,6 +59,9 @@
         return best;
       }
       var active = current();
+      var pageBack = document.querySelector('.back-link');
+      var navBack = document.querySelector('.nav-back');
+      if (pageBack && navBack) navBack.href = pageBack.href;
       if (active) { active.classList.add('active'); active.setAttribute('aria-current', 'page'); }
 
       menuBtn.addEventListener('click', function () { setDrawer(!drawer.classList.contains('open')); });

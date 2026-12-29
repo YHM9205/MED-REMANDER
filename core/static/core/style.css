@@ -114,6 +114,9 @@ html[data-theme="dark"] #theme-toggle .icon:first-child, html:not([data-theme="d
 .avatar-img { object-fit: cover; }
 .backdrop { display: none; }
 
+.nav-back { display: none; align-items: center; gap: .125rem; min-height: 2.75rem; padding: 0 .5rem 0 .25rem; border-radius: .625rem; color: var(--blue-ink); font-weight: 500; text-decoration: none; }
+[dir="rtl"] .nav-back { padding: 0 .25rem 0 .5rem; }
+
 /* Surfaces */
 .card, .list, .table-wrap { border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); box-shadow: var(--shadow); }
 .card { margin: 0 0 1rem; padding: 1.5rem; }
@@ -312,6 +315,9 @@ main > .user-card { padding: 0; margin-bottom: 1.5rem; }
   .container { padding: 1.5rem 1rem 6.5rem; }
   .navbar-inner { padding: .5rem; }
   .menu-btn { display: inline-flex; }
+  .nav-back { display: inline-flex; }
+  .nav-back ~ .brand { font-size: 0; gap: 0; }
+  .back-link { display: none; }
   .nav-name { display: none; }
   #theme-toggle { margin-inline-start: auto; }
   .night-mode { margin-inline-start: auto; }

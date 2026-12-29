@@ -42,6 +42,8 @@ SYSTEM_INSTRUCTION = (
     'After logging in, the menu has "Medicines" (الأدوية), "Calendar" (التقويم) and '
     '"My doctors" (أطبائي). '
     'Add a medicine: "Medicines" then "Add medicine" (إضافة دواء). '
+    'Delete one medicine: "Medicines", then the bin icon on its card. '
+    'Delete every medicine: "Medicines", then "Delete all medicines" (حذف كل الأدوية) at the bottom of the page. '
     'Record a dose: press "I took it" (أخذته) next to the medicine. '
     'Add an appointment: "Calendar" then "Add appointment" (إضافة موعد). '
     'Add a doctor: "My doctors" then "Add doctor" (إضافة طبيب). '

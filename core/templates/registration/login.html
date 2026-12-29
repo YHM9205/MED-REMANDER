@@ -2,6 +2,7 @@
 {% load i18n %}
 
 {% block content %}
+  {% url 'home' as to %}{% include 'partials/back.html' %}
   <h1>{% trans "Welcome back" %}</h1>
   <form method="post">
     {% csrf_token %}

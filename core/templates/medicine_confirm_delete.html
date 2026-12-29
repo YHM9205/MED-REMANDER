@@ -2,6 +2,7 @@
 {% load i18n %}
 
 {% block content %}
+  {% url 'medicine-list' as to %}{% include 'partials/back.html' %}
   <h1>{% blocktrans with name=object.name %}Delete {{ name }}?{% endblocktrans %}</h1>
   <p>{% trans "Its history goes away too and cannot come back." %}</p>
   <p><strong>{% trans "Do not stop taking your medicine without asking your doctor." %}</strong></p>

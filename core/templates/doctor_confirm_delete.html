@@ -2,6 +2,7 @@
 {% load i18n %}
 
 {% block content %}
+  {% url 'doctor-list' as to %}{% include 'partials/back.html' %}
   <h1>{% trans "Delete doctor" %}</h1>
   <p>{% blocktrans with name=object.name %}Remove {{ name }} from your doctors? Your appointments stay in your list.{% endblocktrans %}</p>
   <form method="post">
