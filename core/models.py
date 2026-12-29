@@ -69,6 +69,7 @@ class DoseLog(models.Model):
     scheduled_time = models.DateTimeField()
     taken = models.BooleanField(default=False)
     taken_at = models.DateTimeField(null=True, blank=True)
+    reminded = models.BooleanField(default=False, editable=False)
 
     class Meta:
         ordering = ['scheduled_time']
@@ -94,6 +95,7 @@ class Appointment(models.Model):
     location = models.CharField(max_length=100)
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    reminded = models.BooleanField(default=False, editable=False)
 
     @property
     def title(self):
@@ -130,6 +132,7 @@ class Profile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='profile')
     birth_date = models.DateField(null=True, blank=True)
     avatar_data = models.BinaryField(blank=True, default=b'', editable=False)
+    agreed_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     @property
     def has_avatar(self):
@@ -147,3 +150,26 @@ class Profile(models.Model):
         if (today.month, today.day) < (self.birth_date.month, self.birth_date.day):
             years -= 1
         return years
+
+
+class PushSubscription(models.Model):
+    """One phone or browser that asked for notifications."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='devices')
+    endpoint = models.URLField(max_length=1000, unique=True)
+    p256dh = models.CharField(max_length=100)
+    auth = models.CharField(max_length=50)
+    language = models.CharField(max_length=5, default='en')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'Device of {self.user}'
+
+
+class GoogleAccount(models.Model):
+    """The Google id that opens this account. The id never changes, the email can."""
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='google')
+    sub = models.CharField(max_length=255, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'Google account of {self.user}'

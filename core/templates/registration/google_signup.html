@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "One last step" %} | MED-Reminder{% endblock %}
+
+{% block content %}
+  {% url 'login' as to %}{% include 'partials/back.html' %}
+  <h1>{% trans "One last step" %}</h1>
+  <p>{% trans "Your email from Google:" %} <bdi>{{ email }}</bdi></p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">{% trans "Create account" %}</button>
+  </form>
+{% endblock %}

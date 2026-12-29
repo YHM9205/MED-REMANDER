@@ -9,7 +9,7 @@ MedReminder is a Django web app for keeping track of your medicines. Each user h
 ## Features
 
 **Account**
-- Sign up with a username, email, password and birth date. Log in, log out, and reset a forgotten password by email.
+- Sign up with a username, email and password (the birth date is optional). Log in, log out, and reset a forgotten password by email.
 - A profile page (click your name at the top right) with your picture, name, email, age, dose history, settings, language and log out.
 - Profile picture upload (PNG, JPG, WebP or GIF, up to 15 MB). Big photos are shrunk to 400 px and saved in the database, so they work on the live site too.
 - Settings: change your username, email or password, download your data, or delete your account.
@@ -32,12 +32,20 @@ MedReminder is a Django web app for keeping track of your medicines. Each user h
 - A summary box with your picture, name, email and age, the doses you have left today, your next appointment and a tip of the day.
 - Pill Flight, a one-minute browser game for when you are bored. It works with a finger, a mouse or the arrow keys, and needs no download. The best score stays on your device.
 
+**Reminders**
+- Phone and browser notifications (Web Push) for doses, and an hour before an appointment. They never show the medicine name. Turn them on in Settings. On iPhone, add the site to the Home Screen first.
+- A free Google Apps Script timer (`docs/reminders_timer.gs`) calls the site every 10 minutes with a secret header.
+
+**Privacy**
+- Privacy, terms and cookies pages in English and Arabic, and two separate agreements at sign up.
+- Optional login with Google. It asks for the email only.
+
 **Everywhere**
 - Works on PC and phone. On small screens the menu opens as a side panel.
 - English and Arabic, with right-to-left layout in Arabic. The language choice is remembered.
 - Light and dark mode. The first visit follows your device setting, and the choice is remembered.
 - Users aged 60 and over get a larger interface, 25% bigger, after they log in (based on the birth date).
-- A chatbot on every page, powered by Google Gemini (needs `GEMINI_API_KEY`). It only helps with using the app and never gives medical advice. Each visitor can send 10 messages a minute.
+- A chatbot on every page, powered by Google Gemini (needs `GEMINI_API_KEY`). It only helps with using the app and never gives medical advice. Each visitor can send 30 messages a minute.
 - Every page except the home page, the game, log in, sign up, password reset and the chatbot needs a login, and users only see their own data (other users get a 404).
 - Automated tests cover ownership, schedules, taking doses, profiles, sign up, password reset, pictures, doctors, appointments, the chatbot, search, languages and the home page. Run them with `python manage.py test`.
 
@@ -71,6 +79,8 @@ Marking a dose as taken lowers the stock by `dose_amount`, once. If the medicine
 | `whitenoise` | Serves CSS and images on the live server |
 | `psycopg2-binary` | Connects Django to PostgreSQL |
 | `dj-database-url` | Reads the database address from `DATABASE_URL` |
+| `pywebpush`, `cryptography` | Encrypt and send the notifications |
+| `google-auth`, `requests` | Check the answer from Google login |
 
 ## ERD
 
@@ -83,6 +93,8 @@ Marking a dose as taken lowers the stock by `dose_amount`, once. If the medicine
 | `DoseLog` | One scheduled dose of a medicine, marked taken or not |
 | `Doctor` | A doctor owned by a user, with specialty and contact info (full CRUD) |
 | `Appointment` | A medical visit, general appointment or reminder owned by a user; a medical one can be linked to a `Doctor` (full CRUD) |
+| `PushSubscription` | One device that asked for notifications |
+| `GoogleAccount` | One-to-one with `User`; the Google id that opens the account |
 | `Profile` | One-to-one with `User`; stores the birth date (used for the larger interface for ages 60 and over) and the profile picture (a small JPEG) |
 
 Relationships: one `User` has one `Profile`, many `Medicine`, many `Doctor` and many `Appointment`. One `Medicine` has many `DoseLog`. One `Doctor` has many `Appointment`. A doctor with no owner is shared by every user.
@@ -181,6 +193,10 @@ The steps below use Render. Any host that runs Python and PostgreSQL works the s
    | `DATABASE_URL` | The PostgreSQL URL from step 2 |
    | `SECURE_HTTPS` | `True` |
    | `GEMINI_API_KEY` | Your Gemini key (optional, only for the chatbot) |
+   | `NEON_DATABASE_URL` | A Neon address (optional). It replaces `DATABASE_URL`; on the first deploy everything is copied over |
+   | `REMINDER_KEY` | A long random value, the same one as in the Apps Script timer (for reminders) |
+   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | From Google Cloud (optional, only for Google login) |
+   | `CONTACT_EMAIL` | The email shown on the privacy page (optional) |
 
 7. Optional: create the admin account. Render's free plan has no shell, so let the build do it. Add these three variables to the Web Service:
 
@@ -216,7 +232,6 @@ On Render's free plan, the site sleeps after 15 minutes without visitors and tak
 ## Future features
 
 - Chatbot answers that use the user's own data
-- Email or Telegram reminders
 - A phone app
 - PDF reports to share with a doctor
 - Family accounts

@@ -50,6 +50,8 @@ SYSTEM_INSTRUCTION = (
     'Pressing their own name at the top opens their page: picture, "Edit name and email" '
     '(تعديل الاسم والبريد الإلكتروني), "Change password" (تغيير كلمة المرور), "History" (السجل) '
     'for past doses, "Settings" (الإعدادات), the language button and "Log out". '
+    'Reminders on the phone: "Settings", then "Turn on" (تشغيل) under "Reminders on this device" (التنبيهات على هذا الجهاز). '
+    'On iPhone they first press Share, then Add to Home Screen, and open the app from its new icon. '
     'Inside "Settings": "My birthday" (تاريخ ميلادي), "Save a copy" (احفظ نسخة) and '
     '"Delete my account" (حذف حسابي). '
     'When your answer points to a page, end it with up to two keys in double square '

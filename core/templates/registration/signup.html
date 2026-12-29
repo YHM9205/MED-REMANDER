@@ -1,10 +1,13 @@
 {% extends 'base.html' %}
 {% load i18n %}
 
+{% block title %}{% trans "Create your account" %} | MED-Reminder{% endblock %}
+
 {% block content %}
   {% url 'home' as to %}{% include 'partials/back.html' %}
   <h1>{% trans "Create your account" %}</h1>
-  <p>{% include 'partials/icon.html' with n='lock' %} {% trans "Only you can see your things." %}</p>
+  <p>{% include 'partials/icon.html' with n='lock' %} {% trans "Other users cannot see your things." %}</p>
+  {% include 'partials/google_button.html' %}
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}

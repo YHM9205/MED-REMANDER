@@ -1,6 +1,8 @@
 {% extends 'base.html' %}
 {% load i18n %}
 
+{% block title %}{% trans "Delete my account" %} | MED-Reminder{% endblock %}
+
 {% block content %}
   {% url 'settings' as to %}{% include 'partials/back.html' %}
   <h1>{% trans "Delete my account" %}</h1>
@@ -13,11 +15,13 @@
         <input type="text" name="confirm" autocomplete="off" required>
       </label>
     </p>
+    {% if user.has_usable_password %}
     <p>
       <label>{% trans "Your password" %}<br>
         <input type="password" name="password" autocomplete="current-password" required>
       </label>
     </p>
+    {% endif %}
     <button type="submit" class="danger-button">{% trans "Delete everything" %}</button>
   </form>
   <p><a class="button quiet-button" href="{% url 'settings' %}">{% trans "No, keep it" %}</a></p>

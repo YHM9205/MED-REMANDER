@@ -1,3 +1,4 @@
+import json
 from datetime import date, time, timedelta
 from time import sleep
 from unittest import mock
@@ -8,9 +9,9 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from . import chatbot
+from . import chatbot, push
 from .forms import MedicineForm
-from .models import Appointment, Doctor, DoseLog, Medicine, Profile
+from .models import Appointment, Doctor, DoseLog, GoogleAccount, Medicine, Profile, PushSubscription
 
 User = get_user_model()
 
@@ -187,14 +188,21 @@ class SignUpTests(TestCase):
 
     def test_signup_creates_profile_with_birth_date(self):
         birth = years_ago(25)
-        self.client.post(reverse('signup'), {**self.data, 'birth_date': birth.isoformat()})
+        self.client.post(reverse('signup'), {
+            **self.data, 'birth_date': birth.isoformat(), 'agree_terms': 'on', 'agree_data': 'on'})
         user = User.objects.get(username='newuser')
         self.assertEqual(user.profile.birth_date, birth)
 
-    def test_signup_requires_birth_date(self):
-        response = self.client.post(reverse('signup'), self.data)
-        self.assertEqual(response.status_code, 200)
-        self.assertFalse(User.objects.filter(username='newuser').exists())
+    def test_signup_works_without_a_birth_date(self):
+        self.client.post(reverse('signup'), {**self.data, 'agree_terms': 'on', 'agree_data': 'on'})
+        profile = Profile.objects.get()
+        self.assertIsNone(profile.birth_date)
+        self.assertIsNotNone(profile.agreed_at)
+
+    def test_signup_needs_both_agreements(self):
+        for only in ('agree_terms', 'agree_data'):
+            self.client.post(reverse('signup'), {**self.data, only: 'on'})
+            self.assertEqual(User.objects.count(), 0, only)
 
 
 class DoctorOwnershipTests(BaseCase):
@@ -826,3 +834,206 @@ class VisitorButtonsTests(TestCase):
     def test_note_names_the_reply_language(self):
         self.assertIn('not in Arabic', chatbot.note_for('Sing me in', False))
         self.assertIn('Reply in Arabic', chatbot.note_for('شلون أضيف دوا', True))
+
+
+class RulesTests(BaseCase):
+    def test_pages_open_for_visitors_in_both_languages(self):
+        for name in ('privacy', 'terms', 'cookies'):
+            self.assertContains(self.client.get(reverse(name)), '29 December 2026')
+            arabic = self.client.get(reverse(name), headers={'Accept-Language': 'ar'})
+            self.assertContains(arabic, '29 ديسمبر 2026')
+
+    def test_old_user_is_asked_once(self):
+        self.client.login(username='alice', password='pass12345')
+        self.assertContains(self.client.get('/'), 'consent_agree_data')
+        self.client.post(reverse('agree'), {'agree_terms': 'on'})
+        self.assertContains(self.client.get('/'), 'consent_agree_data')
+        self.client.post(reverse('agree'), {'agree_terms': 'on', 'agree_data': 'on'})
+        self.assertNotContains(self.client.get('/'), 'consent_agree_data')
+
+
+APPLE = 'https://web.push.apple.com/abc'
+
+
+class PushTests(BaseCase):
+    def setUp(self):
+        super().setUp()
+        cache.clear()
+        self.client.login(username='alice', password='pass12345')
+
+    def turn_on(self, endpoint=APPLE, **more):
+        return self.client.post(reverse('push-on'), {
+            'endpoint': endpoint, 'keys': {'p256dh': 'p', 'auth': 'a'}, **more}, content_type='application/json')
+
+    def test_only_real_push_services_are_saved(self):
+        for bad in ('http://web.push.apple.com/a', 'https://evil.com/a', 'https://127.0.0.1/a',
+                    'https://web.push.apple.com.evil.com/a', 'https://evilpush.apple.com/a',
+                    'https://web.push.apple.com:8000/a', 'https://x@fcm.googleapis.com/a',
+                    'https://evil.com/?https://fcm.googleapis.com', 'https://[bad', 5):
+            self.assertEqual(self.turn_on(bad).status_code, 400, bad)
+        self.assertEqual(self.turn_on().json(), {'ok': True})
+        self.assertEqual(self.turn_on('https://fcm.googleapis.com/fcm/send/x').json(), {'ok': True})
+        self.assertEqual(self.alice.devices.count(), 2)
+
+    def test_bad_body_and_visitors_are_refused(self):
+        response = self.client.post(reverse('push-on'), 'nonsense', content_type='application/json')
+        self.assertEqual(response.status_code, 400)
+        self.client.logout()
+        self.assertEqual(self.turn_on().status_code, 302)
+        self.assertEqual(PushSubscription.objects.count(), 0)
+
+    def test_other_user_cannot_turn_mine_off(self):
+        self.turn_on()
+        self.client.login(username='bob', password='pass12345')
+        self.client.post(reverse('push-off'), {'endpoint': APPLE}, content_type='application/json')
+        self.assertEqual(self.alice.devices.count(), 1)
+
+    def test_timer_needs_the_secret(self):
+        url = reverse('send-reminders')
+        key = 'k' * 32
+        self.assertEqual(self.client.post(url, headers={'X-Reminder-Key': ''}).status_code, 403)
+        with mock.patch.dict('os.environ', REMINDER_KEY=key):
+            self.assertEqual(self.client.post(url).status_code, 403)
+            self.assertEqual(self.client.post(url, headers={'X-Reminder-Key': 'wrong'}).status_code, 403)
+            self.assertEqual(self.client.get(url, headers={'X-Reminder-Key': key}).status_code, 405)
+            self.assertEqual(self.client.post(url, headers={'X-Reminder-Key': key}).json(), {'ok': True, 'sent': 0})
+
+    def test_due_things_are_sent_once_without_names(self):
+        self.turn_on()
+        now = timezone.now()
+        DoseLog.objects.all().delete()
+        for minutes, taken in ((5, False), (-10, False), (5, True), (30, False), (-90, False)):
+            DoseLog.objects.create(medicine=self.med, taken=taken, scheduled_time=now + timedelta(minutes=minutes))
+        Appointment.objects.filter(pk=self.appt.pk).update(appointment_time=now + timedelta(minutes=62))
+        Appointment.objects.create(owner=self.alice, kind='reminder', doctor_name='Secret',
+                                   appointment_time=now + timedelta(minutes=62))
+        with mock.patch('core.push.send', return_value=True) as send:
+            self.assertEqual(push.send_due(now), 2)
+            self.assertEqual(push.send_due(now), 0)
+        bodies = [call.args[1] for call in send.call_args_list]
+        self.assertEqual(bodies[0].count(':'), 3)  # the label and two times
+        self.assertIn('appointment', bodies[1])
+        self.assertNotIn('Panadol', ' '.join(bodies))
+        self.assertNotIn('Secret', ' '.join(bodies))
+
+    def test_message_is_in_the_language_of_the_device(self):
+        self.client.post(reverse('push-on'), {'endpoint': APPLE, 'keys': {'p256dh': 'p', 'auth': 'a'}},
+                         content_type='application/json', headers={'Accept-Language': 'ar'})
+        DoseLog.objects.update(scheduled_time=timezone.now())
+        with mock.patch('core.push.send', return_value=True) as send:
+            push.send_due()
+        self.assertIn('دوائك', send.call_args.args[1])
+
+    def test_other_users_are_not_reminded(self):
+        PushSubscription.objects.create(user=self.bob, endpoint=APPLE, p256dh='p', auth='a')
+        DoseLog.objects.update(scheduled_time=timezone.now())
+        with mock.patch('core.push.send', return_value=True) as send:
+            self.assertEqual(push.send_due(), 0)
+        send.assert_not_called()
+
+    def test_new_time_gives_a_new_reminder(self):
+        Appointment.objects.filter(pk=self.appt.pk).update(reminded=True)
+        self.client.post(reverse('appointment-update', args=[self.appt.pk]), {
+            'doctor': self.doctor.pk, 'appointment_time': '2030-01-01T10:00', 'location': 'Clinic'})
+        self.appt.refresh_from_db()
+        self.assertFalse(self.appt.reminded)
+
+    def test_real_encryption_opens_on_the_device_and_dead_devices_go_away(self):
+        import base64
+
+        import http_ece
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric import ec
+
+        def text(raw):
+            return base64.urlsafe_b64encode(raw).rstrip(b'=').decode()
+
+        phone = ec.generate_private_key(ec.SECP256R1())
+        public = phone.public_key().public_bytes(
+            serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)
+        device = PushSubscription.objects.create(
+            user=self.alice, endpoint=APPLE, p256dh=text(public), auth=text(b'1' * 16))
+        answer = mock.Mock(status_code=201, reason='', text='')
+        with mock.patch('requests.post', return_value=answer) as post:
+            self.assertTrue(push.send(device, 'hello', 'calendar'))
+        sent = post.call_args.kwargs
+        opened = json.loads(http_ece.decrypt(sent['data'], private_key=phone, auth_secret=b'1' * 16))
+        self.assertEqual(opened, {'title': 'MED-Reminder', 'body': 'hello', 'url': '/calendar/'})
+        self.assertIn('k=' + push.public_key(), {k.lower(): v for k, v in sent['headers'].items()}['authorization'])
+        answer.status_code = 410
+        with mock.patch('requests.post', return_value=answer):
+            self.assertFalse(push.send(device, 'hello'))
+        self.assertEqual(PushSubscription.objects.count(), 0)
+
+    def test_worker_and_manifest(self):
+        worker = self.client.get('/sw.js')
+        self.assertEqual(worker['Content-Type'], 'text/javascript')
+        self.assertEqual(self.client.get('/manifest.webmanifest').json()['display'], 'standalone')
+
+
+@mock.patch.dict('os.environ', GOOGLE_CLIENT_ID='id', GOOGLE_CLIENT_SECRET='secret')
+class GoogleTests(BaseCase):
+    def come_back(self, email='new@example.com', sub='1', state=None, verified=True, nonce=None):
+        start = self.client.post(reverse('google-start'))
+        self.assertTrue(start['Location'].startswith('https://accounts.google.com/'))
+        saved = self.client.session['google']
+        claims = {'sub': sub, 'email': email, 'email_verified': verified, 'nonce': nonce or saved['nonce']}
+        with mock.patch('core.google_login.exchange', return_value=claims):
+            return self.client.get(reverse('google-callback'), {'code': 'c', 'state': state or saved['state']})
+
+    def user_id(self):
+        return self.client.session.get('_auth_user_id')
+
+    def test_new_person_makes_an_account(self):
+        self.assertRedirects(self.come_back(), reverse('google-signup'))
+        self.client.post(reverse('google-signup'), {'username': 'newbie'})
+        self.assertFalse(User.objects.filter(username='newbie').exists())
+        self.client.post(reverse('google-signup'), {'username': 'newbie', 'agree_terms': 'on', 'agree_data': 'on'})
+        user = User.objects.get(username='newbie')
+        self.assertEqual((user.email, user.google.sub, user.has_usable_password()), ('new@example.com', '1', False))
+        self.assertEqual(self.user_id(), str(user.pk))
+        self.client.logout()
+        self.assertRedirects(self.come_back(email='changed@example.com'), '/')
+        self.assertEqual(self.user_id(), str(user.pk))
+        self.client.post(reverse('google-disconnect'))
+        self.assertTrue(GoogleAccount.objects.exists())  # no password yet, so it stays
+        self.assertNotContains(self.client.get(reverse('password-change')), 'old_password')
+        self.client.post(reverse('delete-account'), {'confirm': 'DELETE'})
+        self.assertFalse(User.objects.filter(username='newbie').exists())
+
+    def test_same_email_never_opens_the_old_account(self):
+        User.objects.filter(pk=self.alice.pk).update(email='New@example.com')
+        self.assertRedirects(self.come_back(), reverse('login'))
+        self.assertIsNone(self.user_id())
+        self.client.login(username='alice', password='pass12345')
+        self.assertRedirects(self.come_back(), reverse('settings'))
+        self.assertEqual(self.alice.google.sub, '1')
+        self.client.logout()
+        self.come_back()
+        self.assertEqual(self.user_id(), str(self.alice.pk))
+
+    def test_fake_answers_are_refused(self):
+        GoogleAccount.objects.create(user=self.alice, sub='1')
+        for wrong in ({'state': 'x'}, {'nonce': 'x'}, {'verified': False}):
+            self.assertRedirects(self.come_back(**wrong), reverse('login'))
+            self.assertIsNone(self.user_id())
+        response = self.client.get(reverse('google-callback'), {'code': 'c', 'state': 'x'})
+        self.assertRedirects(response, reverse('login'))
+
+    def test_one_google_account_opens_one_account(self):
+        GoogleAccount.objects.create(user=self.bob, sub='1')
+        self.client.login(username='alice', password='pass12345')
+        self.come_back()
+        self.assertFalse(GoogleAccount.objects.filter(user=self.alice).exists())
+
+    def test_blocked_user_stays_out(self):
+        GoogleAccount.objects.create(user=self.alice, sub='1')
+        User.objects.filter(pk=self.alice.pk).update(is_active=False)
+        self.come_back()
+        self.assertIsNone(self.user_id())
+
+    def test_hidden_without_keys(self):
+        self.assertContains(self.client.get(reverse('login')), reverse('google-start'))
+        with mock.patch.dict('os.environ', GOOGLE_CLIENT_ID=''):
+            self.assertNotContains(self.client.get(reverse('login')), reverse('google-start'))
+            self.assertEqual(self.client.post(reverse('google-start')).status_code, 404)

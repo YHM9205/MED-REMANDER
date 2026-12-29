@@ -1,6 +1,8 @@
 {% extends 'base.html' %}
 {% load i18n %}
 
+{% block title %}{{ object.name }} | MED-Reminder{% endblock %}
+
 {% block content %}
   {% url 'medicine-list' as to %}{% include 'partials/back.html' %}
   <h1><bdi>{{ object.name }}</bdi></h1>

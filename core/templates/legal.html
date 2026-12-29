@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% if page == 'privacy' %}{% trans "Privacy policy" %}{% elif page == 'terms' %}{% trans "Terms" %}{% else %}{% trans "Cookies" %}{% endif %} | MED-Reminder{% endblock %}
+
+{% block content %}
+  {% url 'home' as to %}{% include 'partials/back.html' %}
+  <article class="legal">
+    {% include body %}
+  </article>
+{% endblock %}

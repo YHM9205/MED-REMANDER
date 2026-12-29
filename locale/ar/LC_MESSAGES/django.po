@@ -998,3 +998,192 @@ msgstr "لا، اتركها"
 
 msgid "You have no medicines."
 msgstr "ليس لديك أدوية."
+
+msgid ""
+"I agree that the app saves the health information I write, like my medicines"
+" and appointments, on servers outside Bahrain (in the USA)."
+msgstr ""
+"أوافق أن يحفظ التطبيق المعلومات الصحية التي أكتبها، مثل أدويتي ومواعيدي، على"
+" خوادم خارج البحرين (في الولايات المتحدة)."
+
+msgid "I read and agree to the"
+msgstr "قرأت وأوافق على"
+
+msgid "Terms"
+msgstr "شروط الاستخدام"
+
+msgid "and the"
+msgstr "و"
+
+msgid "Privacy policy"
+msgstr "سياسة الخصوصية"
+
+msgid "Birth date (you can skip it)"
+msgstr "تاريخ الميلاد (تستطيع تركه)"
+
+msgid "Only used to make the text bigger from age 60."
+msgstr "نستخدمه فقط لتكبير الخط من عمر 60."
+
+msgid ""
+"Take an antibiotic exactly as your doctor wrote it. Ask before you stop it."
+msgstr "خذ المضاد الحيوي كما كتبه طبيبك بالضبط، واسأله قبل أن توقفه."
+
+msgid "Thank you. Your choice is saved."
+msgstr "شكراً لك، تم حفظ اختيارك."
+
+msgid "Tick both boxes to agree."
+msgstr "ضع علامة في المربعين لتوافق."
+
+msgid "Notifications work on this device."
+msgstr "التنبيهات تعمل على هذا الجهاز."
+
+msgid "Google login did not work. Please try again."
+msgstr "لم ينجح الدخول بقوقل. حاول مرة أخرى."
+
+msgid "This Google account opens another MED-Reminder account."
+msgstr "حساب قوقل هذا مرتبط بحساب آخر في MED-Reminder."
+
+msgid "Done. You can log in with Google now."
+msgstr "تم. تستطيع الآن الدخول بقوقل."
+
+msgid ""
+"You already have an account with this email. Log in with your password, then"
+" connect Google in Settings."
+msgstr "عندك حساب بهذا البريد. ادخل بكلمة المرور، ثم اربط قوقل من الإعدادات."
+
+msgid "Google is disconnected."
+msgstr "تم فصل قوقل."
+
+msgid "Make a password first, or you cannot log in again."
+msgstr "ضع كلمة مرور أولاً، وإلا لن تستطيع الدخول مرة أخرى."
+
+msgid "Time for your medicine: %s"
+msgstr "حان وقت دوائك: %s"
+
+msgid "You have an appointment at %s"
+msgstr "عندك موعد الساعة %s"
+
+msgid "You have a reminder at %s"
+msgstr "عندك تذكير الساعة %s"
+
+msgid "Skip to the page"
+msgstr "انتقل إلى الصفحة"
+
+msgid "Rules"
+msgstr "القوانين"
+
+msgid "Cookies"
+msgstr "ملفات الكوكيز"
+
+msgid ""
+"MED-Reminder helps you remember. It does not replace your doctor or "
+"pharmacist."
+msgstr "MED-Reminder يساعدك على التذكر، ولا يغني عن طبيبك أو الصيدلي."
+
+msgid "One question about your information"
+msgstr "سؤال واحد عن معلوماتك"
+
+msgid ""
+"We wrote clear rules about what the app saves. Please read them and choose. "
+"If you do not agree, you can save a copy and delete your account in "
+"Settings."
+msgstr ""
+"كتبنا قوانين واضحة عما يحفظه التطبيق. اقرأها واختر. إذا لم توافق تستطيع حفظ "
+"نسخة وحذف حسابك من الإعدادات."
+
+msgid "I agree"
+msgstr "أوافق"
+
+msgid "Continue with Google"
+msgstr "المتابعة بحساب قوقل"
+
+msgid "or"
+msgstr "أو"
+
+msgid "Other users cannot see your things."
+msgstr "المستخدمون الآخرون لا يرون أشياءك."
+
+msgid "One last step"
+msgstr "خطوة أخيرة"
+
+msgid "Your email from Google:"
+msgstr "بريدك من قوقل:"
+
+msgid "Google is connected"
+msgstr "قوقل مربوط"
+
+msgid "You can log in with Google"
+msgstr "تستطيع الدخول بقوقل"
+
+msgid "Disconnect"
+msgstr "فصل"
+
+msgid "Google"
+msgstr "قوقل"
+
+msgid "Log in without a password"
+msgstr "ادخل بدون كلمة مرور"
+
+msgid "Connect"
+msgstr "ربط"
+
+msgid "Reminders on this device"
+msgstr "التنبيهات على هذا الجهاز"
+
+msgid "Turn them on or off"
+msgstr "شغّلها أو أوقفها"
+
+msgid ""
+"A notification when it is time for a medicine, and an hour before an "
+"appointment. It never shows the medicine name."
+msgstr ""
+"تنبيه عند وقت الدواء، وقبل الموعد بساعة. لا يظهر فيه اسم الدواء أبداً."
+
+msgid "Reminders are on."
+msgstr "التنبيهات تعمل."
+
+msgid "Reminders are off."
+msgstr "التنبيهات متوقفة."
+
+msgid ""
+"Notifications are blocked. Allow them for this site in your browser "
+"settings, then come back."
+msgstr ""
+"التنبيهات محظورة. اسمح بها لهذا الموقع من إعدادات المتصفح ثم ارجع هنا."
+
+msgid ""
+"On iPhone: press Share, then Add to Home Screen. Open the app from its new "
+"icon and come back to this page."
+msgstr ""
+"على الآيفون: اضغط مشاركة، ثم «إضافة إلى الشاشة الرئيسية». افتح التطبيق من "
+"أيقونته الجديدة وارجع إلى هذه الصفحة."
+
+msgid "This browser cannot show notifications."
+msgstr "هذا المتصفح لا يعرض التنبيهات."
+
+msgid "It did not work. Please try again."
+msgstr "لم ينجح. حاول مرة أخرى."
+
+msgid "Sent. It arrives in a few seconds."
+msgstr "تم الإرسال. يصل خلال ثوانٍ."
+
+msgid "Turn on"
+msgstr "تشغيل"
+
+msgid "Turn off"
+msgstr "إيقاف"
+
+msgid "Try it now"
+msgstr "جرّب الآن"
+
+msgid ""
+"Reminders come between 6 in the morning and midnight, and can be a few "
+"minutes early. Do not depend on them alone for an important medicine."
+msgstr ""
+"تصل التنبيهات من 6 صباحاً حتى منتصف الليل، وقد تأتي قبل الوقت بدقائق. لا "
+"تعتمد عليها وحدها لدواء مهم."
+
+msgid ""
+"Answers come from Google AI and can be wrong. Do not write private or health"
+" details here."
+msgstr "الردود من ذكاء قوقل وقد تكون خاطئة. لا تكتب هنا معلومات خاصة أو صحية."

@@ -49,6 +49,10 @@
         </section>
         <nav class="list">
           {% include 'partials/user_card.html' %}
+          <a class="tile" href="{% url 'settings' %}#reminders">
+            {% include 'partials/icon.html' with n='bell' %}
+            <span><strong>{% trans "Reminders on this device" %}</strong><small>{% trans "Turn them on or off" %}</small></span>
+          </a>
           {% include 'partials/game_link.html' %}
         </nav>
       </aside>

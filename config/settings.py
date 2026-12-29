@@ -67,11 +67,20 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 
-if os.environ.get('DATABASE_URL'):
-    import dj_database_url 
-    DATABASES = {
-        'default': dj_database_url.config(conn_max_age=600, ssl_require=True)
-    }
+if os.environ.get('NEON_DATABASE_URL') or os.environ.get('DATABASE_URL'):
+    import dj_database_url
+
+    def database(name):
+        # The health check opens a new connection when the free database went to sleep
+        return dj_database_url.parse(
+            os.environ[name], conn_max_age=600, conn_health_checks=True, ssl_require=True)
+
+    if os.environ.get('NEON_DATABASE_URL'):
+        DATABASES = {'default': database('NEON_DATABASE_URL')}
+        if os.environ.get('DATABASE_URL'):
+            DATABASES['old'] = database('DATABASE_URL')  # only read, see core/move.py
+    else:
+        DATABASES = {'default': database('DATABASE_URL')}
 else:
     DATABASES = {
         'default': {
@@ -119,6 +128,10 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+
+# Shown on the privacy page. Without it, the page points to GitHub
+CONTACT_EMAIL = os.environ.get('CONTACT_EMAIL', '')
 
 
 EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')

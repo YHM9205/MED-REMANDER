@@ -1,9 +1,13 @@
 {% extends 'base.html' %}
 {% load i18n %}
 
+{% block title %}{% trans "Settings" %} | MED-Reminder{% endblock %}
+
 {% block content %}
   {% url 'user-card' as to %}{% include 'partials/back.html' %}
   <h1>{% trans "Settings" %}</h1>
+
+  {% include 'partials/notifications.html' %}
 
   <nav class="list" aria-label="{% trans "Settings" %}">
     <a class="tile" href="{% url 'user-card' %}">
@@ -14,13 +18,28 @@
       {% include 'partials/icon.html' with n='cake' %}
       <span><strong>{% trans "My birthday" %}</strong><small>{% trans "So the app knows your age" %}</small></span>
     </a>
+    {% if google_account %}
+      <form method="post" action="{% url 'google-disconnect' %}" class="tile">
+        {% csrf_token %}
+        {% include 'partials/icon.html' with n='link' %}
+        <span><strong>{% trans "Google is connected" %}</strong><small>{% trans "You can log in with Google" %}</small></span>
+        <button type="submit" class="quiet-button">{% trans "Disconnect" %}</button>
+      </form>
+    {% elif google_ready %}
+      <form method="post" action="{% url 'google-start' %}" class="tile">
+        {% csrf_token %}
+        {% include 'partials/icon.html' with n='link' %}
+        <span><strong>{% trans "Google" %}</strong><small>{% trans "Log in without a password" %}</small></span>
+        <button type="submit" class="quiet-button">{% trans "Connect" %}</button>
+      </form>
+    {% endif %}
     <a class="tile" href="{% url 'export-data' %}">
       {% include 'partials/icon.html' with n='download' %}
       <span><strong>{% trans "Save a copy" %}</strong><small>{% trans "Download everything I wrote here" %}</small></span>
     </a>
   </nav>
 
-  <p class="muted">{% include 'partials/icon.html' with n='lock' %} {% trans "Only you can see your things." %}</p>
+  <p class="muted">{% include 'partials/icon.html' with n='lock' %} {% trans "Other users cannot see your things." %}</p>
 
   <nav class="list" aria-label="{% trans "Delete my account" %}">
     <a class="tile tile-danger" href="{% url 'delete-account' %}">

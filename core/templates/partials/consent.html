@@ -1,0 +1,7 @@
+{% load i18n %}<form method="post" action="{% url 'agree' %}" class="card consent">
+  {% csrf_token %}
+  <h2>{% include 'partials/icon.html' with n='shield-check' %} {% trans "One question about your information" %}</h2>
+  <p>{% trans "We wrote clear rules about what the app saves. Please read them and choose. If you do not agree, you can save a copy and delete your account in Settings." %}</p>
+  {% for field in consent_form %}<p>{{ field }} {{ field.label_tag }}</p>{% endfor %}
+  <button type="submit">{% trans "I agree" %}</button>
+</form>

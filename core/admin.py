@@ -1,6 +1,6 @@
 from django.contrib import admin
 from .limits import AdminLoginForm
-from .models import Appointment, Doctor, DoseLog, Medicine, Profile
+from .models import Appointment, Doctor, DoseLog, GoogleAccount, Medicine, Profile, PushSubscription
 
 
 admin.site.login_form = AdminLoginForm
@@ -39,3 +39,15 @@ class ProfileAdmin(admin.ModelAdmin):
 @admin.register(Doctor)
 class DoctorAdmin(admin.ModelAdmin):
     list_display = ('name', 'specialty', 'contact_info', 'owner')
+
+
+@admin.register(PushSubscription)
+class PushSubscriptionAdmin(admin.ModelAdmin):
+    list_display = ('user', 'language', 'created_at')
+    fields = ('user', 'language')
+
+
+@admin.register(GoogleAccount)
+class GoogleAccountAdmin(admin.ModelAdmin):
+    list_display = ('user', 'created_at')
+    fields = ('user',)

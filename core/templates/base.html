@@ -3,12 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MED-Reminder</title>
+  <title>{% block title %}MED-Reminder{% endblock %}</title>
+  <link rel="manifest" href="{% url 'manifest' %}">
+  <link rel="apple-touch-icon" href="{% static 'core/app-icon-180.png' %}">
+  <meta name="apple-mobile-web-app-title" content="MED-Reminder">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1a1e22" media="(prefers-color-scheme: dark)">
   <link rel="icon" type="image/png" href="{% static 'core/favicon.png' %}">
-  <link rel="stylesheet" href="{% static 'core/style.css' %}?v=20261229b">
+  <link rel="stylesheet" href="{% static 'core/style.css' %}?v=20261229c">
   <script src="{% static 'core/theme_init.js' %}"></script>
 </head>
 <body>
+  <a class="skip-link" href="#content">{% trans "Skip to the page" %}</a>
   <header class="navbar">
     <div class="navbar-inner">
       <button type="button" class="menu-btn" id="menuBtn" aria-label="{% trans "Menu" %}" aria-expanded="false" aria-controls="navDrawer">{% include 'partials/icon.html' with n='menu' %}</button>
@@ -33,9 +39,19 @@
     </div>
   </header>
   <div class="backdrop" id="backdrop" hidden></div>
-  <main class="container">
+  <main class="container" id="content" tabindex="-1">
+    {% for message in messages %}<p class="notice{% if message.tags == 'error' %} notice-error{% endif %}" role="status">{{ message }}</p>{% endfor %}
+    {% if consent_form %}{% include 'partials/consent.html' %}{% endif %}
     {% block content %}{% endblock %}
   </main>
+  <footer class="footer">
+    <nav aria-label="{% trans "Rules" %}">
+      <a href="{% url 'privacy' %}">{% trans "Privacy policy" %}</a>
+      <a href="{% url 'terms' %}">{% trans "Terms" %}</a>
+      <a href="{% url 'cookies' %}">{% trans "Cookies" %}</a>
+    </nav>
+    <p>{% trans "MED-Reminder helps you remember. It does not replace your doctor or pharmacist." %}</p>
+  </footer>
   {% include 'partials/chatbot.html' %}
   <script>
     (function () {

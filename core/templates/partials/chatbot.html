@@ -12,6 +12,7 @@
       <button type="button">{% trans "How do I add an appointment?" %}</button>
       <button type="button">{% trans "How do I change the language?" %}</button>
     </div>
+    <p class="chatbot-note">{% trans "Answers come from Google AI and can be wrong. Do not write private or health details here." %} <a href="{% url 'privacy' %}">{% trans "Privacy policy" %}</a></p>
     <form id="chatbot-form" method="post" action="{% url 'chatbot' %}">
       {% csrf_token %}
       <input name="message" placeholder="{% trans "Ask me anything about the app" %}" autocomplete="off" required>

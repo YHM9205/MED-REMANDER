@@ -2,19 +2,47 @@ import io
 
 from django import forms
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.db.models import Q
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
-from .models import Appointment, Doctor, DoseLog, Medicine, Profile
+from .models import Appointment, Doctor, DoseLog, GoogleAccount, Medicine, Profile
 
 
-class SignUpForm(UserCreationForm):
-    email = forms.EmailField(label=_('Email'), required=True)
-    birth_date = forms.DateField(
-        label=_('Birth date'),
-        widget=forms.DateInput(attrs={'type': 'date'})
+class ConsentForm(forms.Form):
+    """Two separate yeses, both empty at the start. Health data needs its own clear yes."""
+    agree_terms = forms.BooleanField()
+    agree_data = forms.BooleanField(label=_(
+        'I agree that the app saves the health information I write, like my medicines and '
+        'appointments, on servers outside Bahrain (in the USA).'))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['agree_terms'].label = format_html(
+            '{} <a href="{}" target="_blank">{}</a> {} <a href="{}" target="_blank">{}</a>',
+            _('I read and agree to the'), reverse('terms'), _('Terms'),
+            _('and the'), reverse('privacy'), _('Privacy policy'))
+        for name in ('agree_terms', 'agree_data'):
+            self.fields[name].label_suffix = ''
+
+
+def birth_date_field():
+    return forms.DateField(
+        label=_('Birth date (you can skip it)'),
+        help_text=_('Only used to make the text bigger from age 60.'),
+        required=False,
+        widget=forms.DateInput(attrs={'type': 'date'}),
     )
+
+
+class SignUpForm(ConsentForm, UserCreationForm):
+    email = forms.EmailField(label=_('Email'), required=True)
+    birth_date = birth_date_field()
+    field_order = ['username', 'email', 'password1', 'password2', 'birth_date', 'agree_terms', 'agree_data']
 
     class Meta(UserCreationForm.Meta):
         fields = ('username', 'email')
@@ -23,7 +51,30 @@ class SignUpForm(UserCreationForm):
         user = super().save(commit=False)
         if commit:
             user.save()
-            Profile.objects.create(user=user, birth_date=self.cleaned_data['birth_date'])
+            Profile.objects.create(
+                user=user, birth_date=self.cleaned_data['birth_date'], agreed_at=timezone.now())
+        return user
+
+
+class GoogleSignUpForm(ConsentForm, forms.ModelForm):
+    """The last step for a new person who came from Google: no password needed."""
+    birth_date = birth_date_field()
+    field_order = ['username', 'birth_date', 'agree_terms', 'agree_data']
+
+    class Meta:
+        model = User
+        fields = ['username']
+        labels = {'username': _('Username')}
+
+    def save_with(self, sub, email):
+        user = super().save(commit=False)
+        user.email = email
+        user.set_unusable_password()
+        with transaction.atomic():
+            user.save()
+            GoogleAccount.objects.create(user=user, sub=sub)
+            Profile.objects.create(
+                user=user, birth_date=self.cleaned_data['birth_date'], agreed_at=timezone.now())
         return user
 
 

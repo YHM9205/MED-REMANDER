@@ -1,6 +1,8 @@
 {% extends 'base.html' %}
 {% load i18n %}
 
+{% block title %}{% trans "Username and email" %} | MED-Reminder{% endblock %}
+
 {% block content %}
   {% url 'user-card' as to %}{% include 'partials/back.html' %}
   <h1>{% trans "Username and email" %}</h1>

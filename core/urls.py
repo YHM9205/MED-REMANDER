@@ -63,4 +63,21 @@ urlpatterns = [
     path('settings/password/', views.PasswordChange.as_view(), name='password-change'),
     path('settings/export/', views.export_data, name='export-data'),
     path('settings/delete/', views.delete_account, name='delete-account'),
+
+    path('privacy/', views.legal_page, {'page': 'privacy'}, name='privacy'),
+    path('terms/', views.legal_page, {'page': 'terms'}, name='terms'),
+    path('cookies/', views.legal_page, {'page': 'cookies'}, name='cookies'),
+    path('agree/', views.agree, name='agree'),
+
+    path('sw.js', views.service_worker, name='service-worker'),
+    path('manifest.webmanifest', views.manifest, name='manifest'),
+    path('notifications/on/', views.push_on, name='push-on'),
+    path('notifications/off/', views.push_off, name='push-off'),
+    path('notifications/test/', views.push_test, name='push-test'),
+    path('reminders/send/', views.send_reminders, name='send-reminders'),
+
+    path('accounts/google/', views.google_start, name='google-start'),
+    path('accounts/google/callback/', views.google_callback, name='google-callback'),
+    path('accounts/google/signup/', views.google_signup, name='google-signup'),
+    path('accounts/google/disconnect/', views.google_disconnect, name='google-disconnect'),
 ]

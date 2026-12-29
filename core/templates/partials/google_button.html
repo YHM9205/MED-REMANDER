@@ -1,0 +1,5 @@
+{% load i18n %}{% if google_ready %}<form method="post" action="{% url 'google-start' %}" class="google-form">
+  {% csrf_token %}
+  <button type="submit" class="quiet-button">{% trans "Continue with Google" %}</button>
+</form>
+<p class="or"><span>{% trans "or" %}</span></p>{% endif %}
