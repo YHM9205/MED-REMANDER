@@ -789,3 +789,36 @@ class ChatbotColdStartTests(TestCase):
             answers = [chatbot.pool.submit(chatbot.get_client, 'x') for _ in range(4)]
             clients = {id(answer.result()) for answer in answers}
         self.assertEqual((len(made), len(clients)), (1, 1))
+
+
+class DeleteAllMedicinesTests(BaseCase):
+    def setUp(self):
+        super().setUp()
+        self.other = Medicine.objects.create(
+            owner=self.bob, name='Bob pill', dosage='1 mg', quantity=5,
+            start_date=date.today(), first_dose_time=time(8, 0))
+        self.url = reverse('medicine-delete-all')
+
+    def test_needs_login(self):
+        self.assertEqual(self.client.post(self.url).status_code, 302)
+        self.assertEqual(Medicine.objects.count(), 2)
+
+    def test_opening_the_page_deletes_nothing(self):
+        self.client.force_login(self.alice)
+        self.assertContains(self.client.get(self.url), 'Panadol')
+        self.assertTrue(Medicine.objects.filter(owner=self.alice).exists())
+
+    def test_deletes_only_my_medicines(self):
+        self.client.force_login(self.alice)
+        self.assertRedirects(self.client.post(self.url), reverse('medicine-list'))
+        self.assertEqual(list(Medicine.objects.all()), [self.other])
+        self.assertFalse(DoseLog.objects.filter(pk=self.dose.pk).exists())
+
+
+class VisitorButtonsTests(TestCase):
+    def test_visitor_gets_log_in_first_and_sign_up(self):
+        links = chatbot.split_links('Hello [[signup]]')[1]
+        self.assertEqual([link['url'] for link in links], [reverse('login'), reverse('signup')])
+
+    def test_logged_in_user_gets_neither(self):
+        self.assertEqual(chatbot.split_links('Hello [[signup]]', logged_in=True)[1], [])

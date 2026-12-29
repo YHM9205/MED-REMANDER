@@ -35,6 +35,9 @@ SYSTEM_INSTRUCTION = (
     'Arabic reply. '
     'New account: press "Sign up" (أنشئ حساباً) on the home page, fill in the form, then '
     'press "Create account" (إنشاء الحساب). '
+    'Existing account: press "Log in" (دخول) and type the username and password. "Sign in", '
+    '"sign me in", "sing me in", "log me in", "دخلني" and similar typos all mean this, not a new '
+    'account. You cannot log anyone in yourself, so point to the button. '
     'Forgot the password: "Log in" (دخول), then "Forgot my password" (نسيت كلمة المرور). '
     'After logging in, the menu has "Medicines" (الأدوية), "Calendar" (التقويم) and '
     '"My doctors" (أطبائي). '
@@ -128,6 +131,8 @@ GUEST_ONLY = {'signup', 'login', 'forgot'}
 def split_links(text, logged_in=False):
     keys = re.findall(r'\[\[([a-z-]+)\]\]', text)
     text = re.sub(r'\s*\[\[[a-z-]+\]\]', '', text)
+    if keys and set(keys) <= {'login', 'signup'}:
+        keys = ['login', 'signup']  # a visitor gets both doors
     links = []
     for key in dict.fromkeys(keys):
         if key in PAGES and len(links) < 2 and not (logged_in and key in GUEST_ONLY):

@@ -34,9 +34,9 @@
               <p class="{% if m.days_left < 3 %}muted-warning{% else %}muted{% endif %}">{% if m.days_left < 3 %}{% trans "Buy more soon" %}{% else %}{% trans "Enough" %}{% endif %}</p>
             </div>
             <footer class="row-buttons">
-              <a class="text-button" href="{% url 'medicine-update' m.pk %}">{% include 'partials/icon.html' with n='pencil' %} {% trans "Edit" %}</a>
-              <a class="text-button" href="{% url 'medicine-delete' m.pk %}">{% include 'partials/icon.html' with n='trash-2' %} {% trans "Delete" %}</a>
-              <a class="more" href="{% url 'medicine-detail' m.pk %}">{% trans "See more" %} {% include 'partials/icon.html' with n='chevron-right' %}</a>
+              <a class="text-button" href="{% url 'medicine-update' m.pk %}">{% include 'partials/icon.html' with n='pencil' %} <span>{% trans "Edit" %}</span></a>
+              <a class="text-button" href="{% url 'medicine-delete' m.pk %}">{% include 'partials/icon.html' with n='trash-2' %} <span>{% trans "Delete" %}</span></a>
+              <a class="more" href="{% url 'medicine-detail' m.pk %}"><span>{% trans "See more" %}</span> {% include 'partials/icon.html' with n='chevron-right' %}</a>
             </footer>
           </article>
         {% endfor %}
@@ -50,6 +50,11 @@
         <p>{% trans "Add a medicine and the app shows you when to take it." %}</p>
         <a class="button" href="{% url 'medicine-create' %}">{% trans "Add your first medicine" %}</a>
       </div>
+    {% endif %}
+    {% if object_list %}
+      <p class="delete-all">
+        <a class="button quiet-button" href="{% url 'medicine-delete-all' %}">{% include 'partials/icon.html' with n='trash-2' %} {% trans "Delete all medicines" %}</a>
+      </p>
     {% endif %}
   </section>
 {% endblock %}

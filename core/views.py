@@ -277,6 +277,15 @@ def dose_add(request, pk):
     return render(request, 'dose_form.html', {'form': form, 'medicine': medicine})
 
 
+@login_required
+def medicine_delete_all(request):
+    medicines = Medicine.objects.filter(owner=request.user)
+    if request.method == 'POST':
+        medicines.delete()
+        return redirect('medicine-list')
+    return render(request, 'medicine_delete_all.html', {'medicines': medicines})
+
+
 class MedicineDelete(OwnedMedicineMixin, DeleteView):
     template_name = 'medicine_confirm_delete.html'
     success_url = reverse_lazy('medicine-list')

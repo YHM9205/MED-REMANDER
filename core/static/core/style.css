@@ -232,6 +232,9 @@ main > .user-card { padding: 0; margin-bottom: 1.5rem; }
 .medicine-empty-state .dome { margin: 0 auto 1rem; }
 .medicine-empty-state p { color: var(--muted); }
 
+.delete-all { display: flex; justify-content: center; margin: 2rem 0 0; }
+.delete-all .button { min-width: 16rem; color: var(--warning-text); }
+
 /* Calendar */
 .calendar-month-navigation { display: flex; align-items: center; justify-content: space-between; margin: 1.5rem 0 .75rem; }
 .calendar-month-navigation h2 { margin: 0; font-size: 1.25rem; }
@@ -272,6 +275,8 @@ main > .user-card { padding: 0; margin-bottom: 1.5rem; }
 .chatbot { position: fixed; bottom: 1.25rem; inset-inline-end: 1.25rem; z-index: 50; display: flex; flex-direction: column-reverse; align-items: flex-end; gap: .75rem; }
 #chatbot-toggle { min-height: 3.25rem; padding: 0 1.25rem; border-radius: 2rem; box-shadow: var(--float); }
 #chatbot-toggle .icon { width: 1.375rem; height: 1.375rem; }
+#chatbot-toggle.small { width: 3.25rem; padding: 0; }
+#chatbot-toggle.small span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #chatbot-box { display: flex; flex-direction: column; width: 24rem; height: min(36rem, calc(100dvh - 7rem)); overflow: hidden; border: 1px solid var(--line); border-radius: 1.25rem; background: var(--surface); box-shadow: var(--float); }
 .chatbot-head { display: flex; align-items: center; gap: .75rem; padding: .75rem 1rem; border-bottom: 1px solid var(--line); }
 .chatbot-head input { flex: 1; min-width: 0; min-height: 2.75rem; padding: 0 .5rem; border: 0; border-radius: .5rem; background: none; color: var(--text); font: inherit; font-size: 1.0625rem; font-weight: 600; }
@@ -328,7 +333,18 @@ main > .user-card { padding: 0; margin-bottom: 1.5rem; }
   .welcome .capsule { width: 3.25rem; height: 1.375rem; }
   .card, .list.doctors .row { padding-inline: 1.25rem; }
   .data-table th, .data-table td { padding: .75rem 1rem; }
-  .medicine-grid { grid-template-columns: minmax(0, 1fr); }
+  .medicine-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .medicine-card { padding: 1rem 1rem .25rem; }
+  .medicine-card-heading { display: block; }
+  .medicine-card-heading h2 { font-size: 1.0625rem; }
+  .medicine-card p { font-size: .875rem; }
+  .medicine-stock { margin: .75rem 0 .5rem; }
+  .medicine-stock p > .muted { float: none; display: block; margin: 0; }
+  .medicine-card .row-buttons { flex-wrap: nowrap; gap: 0; margin-inline: -.75rem; padding-top: .25rem; }
+  .medicine-card .row-buttons a { flex: 1; justify-content: center; padding: 0; }
+  .medicine-card .row-buttons a > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .big-ui .medicine-grid { grid-template-columns: minmax(0, 1fr); }
+  .row-main { flex-basis: 6rem; }
   .calendar-weekdays div { padding: .5rem 0; overflow: hidden; font-size: .6875rem; text-align: center; }
   .calendar-day { min-height: 4.5rem; padding: .25rem .125rem; }
   .calendar-day-number { margin: 0 auto; }

@@ -978,3 +978,23 @@ msgstr "كيف أضيف موعداً؟"
 
 msgid "How do I change the language?"
 msgstr "كيف أغيّر اللغة؟"
+
+msgid "Delete all"
+msgstr "حذف الكل"
+
+msgid "Delete all medicines"
+msgstr "حذف كل الأدوية"
+
+msgid ""
+"These medicines and their dose history will be deleted. This cannot be "
+"undone."
+msgstr "سيتم حذف هذه الأدوية وسجل جرعاتها، ولا يمكن استرجاعها."
+
+msgid "Yes, delete all"
+msgstr "نعم، احذف الكل"
+
+msgid "No, keep them"
+msgstr "لا، اتركها"
+
+msgid "You have no medicines."
+msgstr "ليس لديك أدوية."
