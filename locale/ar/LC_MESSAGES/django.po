@@ -1187,3 +1187,6 @@ msgid ""
 "Answers come from Google AI and can be wrong. Do not write private or health"
 " details here."
 msgstr "الردود من ذكاء قوقل وقد تكون خاطئة. لا تكتب هنا معلومات خاصة أو صحية."
+
+msgid "Get a reminder on this phone"
+msgstr "فعّل التنبيه على هذا الهاتف"

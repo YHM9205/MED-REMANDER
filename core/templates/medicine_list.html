@@ -10,6 +10,8 @@
       <a class="button" href="{% url 'medicine-create' %}">{% include 'partials/icon.html' with n='plus' %} {% trans "Add medicine" %}</a>
     </header>
 
+    {% if object_list %}{% include 'partials/notifications.html' with compact=1 %}{% endif %}
+
     <div class="card today-card">
       <h2>{% trans "Take today" %}</h2>
       {% include 'partials/today_doses.html' %}

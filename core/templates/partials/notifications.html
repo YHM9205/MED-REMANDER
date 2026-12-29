@@ -1,6 +1,6 @@
-{% load i18n %}<section class="card push" id="reminders" data-key="{{ push_key }}" data-worker="{% url 'service-worker' %}"
+{% load i18n %}<section class="card push" id="reminders" {% if compact %}data-compact hidden {% endif %}data-key="{{ push_key }}" data-worker="{% url 'service-worker' %}"
   data-on="{% url 'push-on' %}" data-off="{% url 'push-off' %}" data-test="{% url 'push-test' %}">
-  <h2>{% include 'partials/icon.html' with n='bell' %} {% trans "Reminders on this device" %}</h2>
+  <h2>{% include 'partials/icon.html' with n='bell' %} {% if compact %}{% trans "Get a reminder on this phone" %}{% else %}{% trans "Reminders on this device" %}{% endif %}</h2>
   <p class="muted">{% trans "A notification when it is time for a medicine, and an hour before an appointment. It never shows the medicine name." %}</p>
   <p role="status" class="push-state">
     <span data-state="on" hidden>{% trans "Reminders are on." %}</span>
@@ -17,7 +17,7 @@
     <button type="button" data-do="test" hidden>{% trans "Try it now" %}</button>
     <button type="button" data-do="off" class="quiet-button" hidden>{% trans "Turn off" %}</button>
   </form>
-  <p class="muted push-note">{% trans "Reminders come between 6 in the morning and midnight, and can be a few minutes early. Do not depend on them alone for an important medicine." %}</p>
+  {% if not compact %}<p class="muted push-note">{% trans "Reminders come between 6 in the morning and midnight, and can be a few minutes early. Do not depend on them alone for an important medicine." %}</p>{% endif %}
 </section>
 <script>
   (function () {
@@ -25,7 +25,11 @@
     var token = card.querySelector('[name=csrfmiddlewaretoken]').value;
     var ready = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 
+    var first = true;
     function show(state, on) {
+      // On other pages the box is only for people who did not turn reminders on yet
+      if ('compact' in card.dataset && first) card.hidden = ['on', 'none', 'blocked'].indexOf(state) > -1;
+      first = false;
       card.querySelectorAll('[data-state]').forEach(function (el) { el.hidden = el.dataset.state !== state; });
       card.querySelectorAll('[data-do]').forEach(function (el) {
         el.hidden = on === null || (el.dataset.do === 'on') === on;

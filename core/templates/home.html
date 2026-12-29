@@ -4,6 +4,7 @@
 {% block content %}
   {% if user.is_authenticated %}
     <h1>{% now "l j F" %}</h1>
+    {% if today_doses or next_appointment %}{% include 'partials/notifications.html' with compact=1 %}{% endif %}
     <div class="home">
       <section class="card today">
         <header class="card-head">

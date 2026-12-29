@@ -82,6 +82,7 @@ def home(request):
         context['today_doses'] = today_doses
         context['doses_left'] = len(waiting)
         context['next_dose'] = waiting[0] if waiting else None
+        context['push_key'] = push.public_key()
     return render(request, 'home.html', context)
 
 
@@ -256,6 +257,7 @@ class MedicineList(SearchMixin, OwnedMedicineMixin, ListView):
             medicine__owner=self.request.user,
             scheduled_time__date=timezone.localdate(),
         ).select_related('medicine')
+        context['push_key'] = push.public_key()
         return context
 
 

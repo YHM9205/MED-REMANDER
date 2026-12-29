@@ -965,6 +965,12 @@ class PushTests(BaseCase):
             self.assertFalse(push.send(device, 'hello'))
         self.assertEqual(PushSubscription.objects.count(), 0)
 
+    def test_box_is_offered_next_to_the_medicines(self):
+        for url in (reverse('medicine-list'), '/'):
+            self.assertContains(self.client.get(url), 'data-key="' + push.public_key())
+        self.client.login(username='bob', password='pass12345')
+        self.assertNotContains(self.client.get(reverse('medicine-list')), 'id="reminders"')
+
     def test_worker_and_manifest(self):
         worker = self.client.get('/sw.js')
         self.assertEqual(worker['Content-Type'], 'text/javascript')
